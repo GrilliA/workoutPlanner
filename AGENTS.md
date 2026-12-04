@@ -30,7 +30,7 @@ cd landing && npm run dev         # :4321
 cd landing && npm run check && npm run build
 ```
 
-**CI:** push or PR to `main` → GitHub Actions (`.github/workflows/ci.yml`): `be` typecheck + test, `fe` lint + build, `mobile` typecheck, `landing` check + build (Node 22), `android` lint + unit tests + assembleDebug (JDK 17).
+**CI:** push or PR to `main` → GitHub Actions (`.github/workflows/ci.yml`): `be` typecheck + test, `fe` lint + build, `mobile` typecheck, `landing` check + build (Node 22), `android` lint + unit tests + assembleDebug (JDK 17), module boundaries (`node scripts/check-module-boundaries.mjs`).
 
 **GitHub Pages** (`.github/workflows/pages.yml`): one artifact. Coach panel at https://grillia.github.io/workoutPlanner/, waitlist at https://grillia.github.io/workoutPlanner/landing/.
 

@@ -161,6 +161,21 @@ jobs:
       - name: Lint, unit tests, assemble
         run: ./gradlew lintDebug testDebugUnitTest assembleDebug
 
+  modules:
+    name: Module boundaries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Check module boundaries
+        run: node scripts/check-module-boundaries.mjs
+
   contrast:
     name: Contrast
     runs-on: ubuntu-latest
