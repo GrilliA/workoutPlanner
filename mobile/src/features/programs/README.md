@@ -7,5 +7,5 @@ The athlete builds and edits their own programs: days, exercises, prescribed set
 - **Depends on:** `catalog` (`ExerciseMediaFlip`)
 - **Backend:** `be/src/modules/programs` (`/workouts/*`, `/exercises/:id`)
 - **Tables:** `workouts`, `workoutdays`, `workoutdayweekdays`, `exercises`, `exercisesets`
-- **Contract:** `src/api/schemas/workout.ts`, `workoutday.ts`, `exercise.ts` (equal to the web copies)
-- **Touches also:** `src/schedatxt/parseSchedaTxt.ts`, the mobile copy of the web parser (kept equal by `fe/src/features/programs/schedatxt/gold.test.ts`)
+- **Contract:** `packages/shared/src/contracts/` (re-exported by `src/api/schemas`)
+- **Touches also:** `packages/shared/src/schedaTxt` (TXT parser shared with the web)

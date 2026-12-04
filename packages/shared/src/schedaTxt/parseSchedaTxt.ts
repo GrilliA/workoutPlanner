@@ -3,17 +3,50 @@ import {
   REST_SEC_OPTIONS,
   WORKOUT_TYPE_OPTIONS,
   type WorkoutSettings,
-} from "@api/schemas/workout";
-import { MAX_SETS_PER_EXERCISE } from "@api/schemas/exercise";
-import { weekdaySchema, type Weekday } from "@api/schemas/workoutday";
-import {
-  DEFAULT_WORKOUT_SETTINGS,
-  type DraftExercise,
-  type DraftSetPrescription,
-  type DraftWorkoutDay,
-  type LoadUnit,
-} from "../types";
+} from "../contracts/workout";
+import { MAX_SETS_PER_EXERCISE, type LoadUnit } from "../contracts/exercise";
+import { weekdaySchema, type Weekday } from "../contracts/workoutday";
 import catalogPromptExercises from "./catalogPromptExercises.json" with { type: "json" };
+
+
+// Draft shapes the parser returns. Web and mobile drafts are supersets of these.
+export type DraftSetPrescription = {
+  setNumber: number;
+  reps: number;
+  repsMax: number | null;
+  loadValue: number | null;
+  loadUnit: LoadUnit;
+  rir: number | null;
+  restSec: number;
+};
+
+export type DraftExercise = {
+  clientId: string;
+  serverId?: number;
+  name: string;
+  catalogId: string | null;
+  nameIt?: string | null;
+  nameEn?: string | null;
+  imageUrl?: string | null;
+  imageUrlEnd?: string | null;
+  notes: string;
+  setPrescriptions: DraftSetPrescription[];
+};
+
+export type DraftWorkoutDay = {
+  clientId: string;
+  serverId?: number;
+  name: string;
+  sortOrder: number;
+  weekdays: Weekday[];
+  exercises: DraftExercise[];
+};
+
+export const DEFAULT_WORKOUT_SETTINGS: WorkoutSettings = {
+  defaultRestSec: 90,
+  workoutType: "Forza + Ipertrofia",
+  frequency: "3× a settimana",
+};
 
 export type ParsedScheda = {
   name: string;

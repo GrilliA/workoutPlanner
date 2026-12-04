@@ -51,6 +51,7 @@ workoutPlanner/
 ├── mobile/             # Expo React Native (athlete)
 ├── landing/            # Astro static waitlist (GitHub Pages /landing/)
 ├── apps/android/       # Kotlin + Compose (athlete, native)
+├── packages/shared/    # TS shared by fe and mobile: Zod contracts, parsers (@shared/…)
 ├── docs/guidelines/    # conventions split by area
 ├── WORKBOOK.md
 └── AGENTS.md

@@ -16,7 +16,7 @@ import {
   catalogImageUrlsFromId,
   deriveImageUrlEnd,
 } from "../../api/catalogMedia";
-import type { ParsedScheda } from "../../schedatxt/parseSchedaTxt";
+import type { ParsedScheda } from "@shared/schedaTxt";
 import { exerciseHeading } from "./exerciseDisplay";
 import {
   prescriptionsFromServer,

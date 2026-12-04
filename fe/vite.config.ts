@@ -1,10 +1,11 @@
 import { copyFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, searchForWorkspaceRoot, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const sharedSource = path.resolve(__dirname, "../packages/shared/src");
 
 /** Project site: https://grillia.github.io/workoutPlanner/ */
 const pagesBase = "/workoutPlanner/";
@@ -45,11 +46,16 @@ export default defineConfig(({ mode }) => {
         "@pages": path.resolve(__dirname, "./src/pages"),
         "@pages/*": path.resolve(__dirname, "./src/pages/*"),
         "@features": path.resolve(__dirname, "./src/features"),
+        "@shared": sharedSource,
         "@auth": path.resolve(__dirname, "./src/auth"),
         "@auth/*": path.resolve(__dirname, "./src/auth/*"),
       },
+      // packages/shared has no node_modules: its "zod" resolves to this app's copy.
+      dedupe: ["zod"],
     },
     server: {
+      // Let the dev server read ../packages/shared.
+      fs: { allow: [searchForWorkspaceRoot(process.cwd()), sharedSource] },
       proxy: {
         "/api": {
           target: "http://localhost:3005",

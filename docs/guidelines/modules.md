@@ -26,10 +26,11 @@ Order: one module per branch, **vertical** (web + backend + mobile together). Vi
 
 1. **One name, three places.** `fe/src/features/<module>/`, `mobile/src/features/<module>/`, `be/src/modules/<module>/`. Android: `feature/<module>/`.
 2. **Enter through the index.** Outside a module, import only its index: `@features/<module>` on the web, `../<module>` (or `src/features/<module>` from `app/`) on mobile, `../modules/<module>` on the backend. On the web a deep import fails ESLint (`no-restricted-imports` in `fe/eslint.config.js`); mobile and backend have no ESLint yet, so there it is a review rule.
-3. **Dependencies go one way.** A module lists what it depends on in its README. No cycles: if two modules need the same thing, it moves to shared code.
-4. **Pages compose, modules don't nest.** The client detail page puts `clients`, `subscriptions` and `analytics` side by side; `clients` does not import `subscriptions`.
-5. **Every table has one owner** (see below). Other modules read it only through the owner's services.
-6. **The contract is the boundary.** Clients never see database rows, only the module's Zod contract.
+3. **Shared code.** Pure code both apps need (contracts, parsers, mappers) lives in `packages/shared`, imported as `@shared/…`.
+4. **Dependencies go one way.** A module lists what it depends on in its README. No cycles: if two modules need the same thing, it moves to shared code.
+5. **Pages compose, modules don't nest.** The client detail page puts `clients`, `subscriptions` and `analytics` side by side; `clients` does not import `subscriptions`.
+6. **Every table has one owner** (see below). Other modules read it only through the owner's services.
+7. **The contract is the boundary.** Clients never see database rows, only the module's Zod contract.
 
 ## Data and contracts
 
@@ -46,7 +47,7 @@ fe / mobile  features/<module>          ← parse responses with the contract
 - **Change the database** (column, table, index): schema + migration + the owner's service mapping. The contract stays the same, so web and mobile do not change.
 - **Change the contract**: it is an API change. Update backend, web and mobile in the same PR.
 - The schema stays in `be/src/db/schema/`, one file per table, as today.
-- Until `packages/shared` exists, contracts live in `fe/src/api/schemas/` and `mobile/src/api/schemas/` (kept equal). After, both import `packages/shared/contracts/<module>`.
+- Contracts move into `packages/shared/src/contracts/` one module at a time (see [`packages/shared/README.md`](../../packages/shared/README.md)); `fe/src/api/schemas/` and `mobile/src/api/schemas/` re-export them. Moved: `programs` (workout, workoutday, exercise). Still two copies: the others; `catalog` differs on purpose (mobile accepts missing fields).
 - API URLs stay as they are today (`/coach/clients`, `/workouts`…). Modules own them; renaming them is a separate decision.
 
 ### Table owners

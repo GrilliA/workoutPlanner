@@ -7,5 +7,5 @@ Program builder: the coach builds templates and client programs, the athlete bui
 - **Depends on:** `catalog` (`ExercisePicker`, `CatalogFlip`, `PickerExercise`)
 - **Backend:** `be/src/modules/programs` (`/workouts/*`, `/exercises/:id`, `/coach/templates/*`); `/coach/clients/:athleteId/programs/:workoutId` still in `routes/coach.ts`
 - **Tables:** `workouts`, `workoutdays`, `workoutdayweekdays`, `exercises`, `exercisesets`
-- **Contract:** `fe/src/api/schemas/workout.ts`, `workoutday.ts`, `exercise.ts` (and the mobile copies), to move into `packages/shared`
+- **Contract:** `packages/shared/src/contracts/` (workout, workoutday, exercise); TXT parser in `packages/shared/src/schedaTxt`
 - **Touches also:** `pages/coach/templates`, `pages/coach/programs`, `pages/coach/assignments/new` (thin pages that compose this module)

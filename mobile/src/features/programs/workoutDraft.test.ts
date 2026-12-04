@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import type { DraftPrescription } from "./prescriptionDraft";
 import type { Exercise, WorkoutDay, WorkoutDetail } from "../../api/schemas";
 import type { CatalogExercise } from "../../api/schemas/catalog";
-import type { ParsedScheda } from "../../schedatxt/parseSchedaTxt";
+import type { ParsedScheda } from "@shared/schedaTxt";
 import {
   emptyWorkoutDraft,
   newWorkoutDraftDay,
