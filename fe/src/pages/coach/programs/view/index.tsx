@@ -1,7 +1,6 @@
 import { Link, useRoute } from "wouter";
 import { ApiError, getCoachClientProgram, useQuery, type WorkoutDetail } from "@api";
-import { WEEKDAY_LABELS_SHORT } from "@pages/coach/programbuilder/types";
-import { ExerciseRow } from "@pages/coach/programbuilder/exerciserow";
+import { ExerciseRow, WEEKDAY_LABELS_SHORT } from "@features/programs";
 import { PageHeader } from "@components/pageHeader";
 import { CoachCard, CoachCardList, CoachCardListSkeleton } from "../../coachCard";
 import "../../style.css";

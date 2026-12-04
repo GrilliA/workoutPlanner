@@ -1,6 +1,5 @@
 import { useRoute } from "wouter";
-import { CreateWorkout } from "@pages/coach/programbuilder/createworkout";
-import { loadTemplateDraft, saveUpdatedTemplate } from "../../programapi";
+import { CreateWorkout, loadTemplateDraft, saveUpdatedTemplate } from "@features/programs";
 
 export default function EditTemplatePage() {
   const [, params] = useRoute("/templates/:id/edit");

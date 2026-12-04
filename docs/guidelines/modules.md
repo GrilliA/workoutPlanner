@@ -1,0 +1,104 @@
+# Modules
+
+Every feature is a **module** with one English name, used in every app. When you touch `clients` you work in `fe/src/features/clients`, `mobile/src/features/clients` and `be/src/modules/clients`, and nothing else unless the module README says so.
+
+## Modules
+
+| Module | What it does | Web | Mobile | Backend | Depends on | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `auth` | Login, register, tokens, password, profile | ✓ | ✓ | ✓ | — | to move |
+| `today` | Coach inbox and activity feed | ✓ | | ✓ | clients | to move |
+| `clients` | Client list and detail, invite code, athlete's "my coach" | ✓ | ✓ | ✓ | — | to move |
+| `subscriptions` | Subscriptions, payments, pauses, offers | ✓ | | ✓ | clients | to move |
+| `business` | Coach money KPIs | ✓ | | ✓ | subscriptions | to move |
+| `analytics` | Coach KPIs and alerts, athlete progress | ✓ | ✓ | ✓ | sessions | to move |
+| `programs` | Program builder: templates, client programs, athlete programs | ✓ | ✓ | ✓ | catalog | web moved |
+| `assignments` | Program assigned to a client, athlete's active program | ✓ | ✓ | ✓ | programs, clients | to move |
+| `catalog` | Exercise catalog search, media, i18n | ✓ | ✓ | ✓ | — | to move |
+| `schedule` | Today's program day, week, overrides | | ✓ | ✓ | programs | to move |
+| `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, clients | to move |
+| `sessions` | Live session, rest timer, offline log and sync | | ✓ | ✓ | programs | to move |
+| `waitlist` | Landing waitlist signups | | | ✓ | — | to move |
+
+Order: one module per branch, **vertical** (web + backend + mobile together). Visual map: the "Architettura a moduli" artifact.
+
+## Rules
+
+1. **One name, three places.** `fe/src/features/<module>/`, `mobile/src/features/<module>/`, `be/src/modules/<module>/`. Android: `feature/<module>/`.
+2. **Enter through the index.** Outside a module, import only `@features/<module>` (web). A deep import fails ESLint (`no-restricted-imports` in `fe/eslint.config.js`). Mobile and backend get the same check when their first module moves.
+3. **Dependencies go one way.** A module lists what it depends on in its README. No cycles: if two modules need the same thing, it moves to shared code.
+4. **Pages compose, modules don't nest.** The client detail page puts `clients`, `subscriptions` and `analytics` side by side; `clients` does not import `subscriptions`.
+5. **Every table has one owner** (see below). Other modules read it only through the owner's services.
+6. **The contract is the boundary.** Clients never see database rows, only the module's Zod contract.
+
+## Data and contracts
+
+```
+db/schema (Drizzle, all tables)        ← one place, migrations in be/drizzle
+        ↓ only the owner module's services read and write
+be/src/modules/<module>/services       ← map rows → contract shape
+        ↓
+Zod contract  <module>                  ← request and response shapes
+        ↓ same schema on both sides
+fe / mobile  features/<module>          ← parse responses with the contract
+```
+
+- **Change the database** (column, table, index): schema + migration + the owner's service mapping. The contract stays the same, so web and mobile do not change.
+- **Change the contract**: it is an API change. Update backend, web and mobile in the same PR.
+- The schema stays in `be/src/db/schema/`, one file per table, as today.
+- Until `packages/shared` exists, contracts live in `fe/src/api/schemas/` and `mobile/src/api/schemas/` (kept equal). After, both import `packages/shared/contracts/<module>`.
+- API URLs stay as they are today (`/coach/clients`, `/workouts`…). Modules own them; renaming them is a separate decision.
+
+### Table owners
+
+| Module | Tables (`be/src/db/schema/`) |
+| --- | --- |
+| `auth` | `users`, `refreshTokens`, `passwordResetTokens` |
+| `today` | `coachinboxhandled` |
+| `clients` | `coachathletes`, `coachinvitecodes` |
+| `subscriptions` | `clientsubscriptions`, `subscriptionpayments`, `subscriptionpauses`, `coachoffers` |
+| `programs` | `workouts`, `workoutdays`, `workoutdayweekdays`, `exercises`, `exercisesets` |
+| `catalog` | `exercisecatalog` |
+| `assignments` | `programassignments` |
+| `schedule` | `workoutscheduleoverrides` |
+| `sessions` | `workoutsessions`, `loggedsets` |
+| `waitlist` | waitlist signups (`be/src/waitlist/schema.ts`, to move into `db/schema`) |
+
+`users` is read by many modules (names, roles): they read it through `auth` services or a join in their own query, never write it.
+
+## Anatomy
+
+```
+fe/src/features/<module>/          be/src/modules/<module>/
+├── index.ts      public API       ├── index.ts      exports the router
+├── README.md                      ├── README.md
+├── api/          data hooks       ├── routes.ts     thin handlers
+├── mappers/      pure + tests     ├── services/     logic, row → contract
+├── types.ts                       └── access.ts     who can see what
+└── <component>/
+```
+
+Mobile mirrors the web layout. Middleware, `db/` and config stay where they are in `be/src/`.
+
+## Module README
+
+Each module starts its `README.md` with:
+
+```md
+# <module>
+
+<one line: what it does>
+
+- **Used by:** coach web · athlete mobile · …
+- **Public API:** what `index.ts` exports
+- **Depends on:** other modules, or —
+- **Backend:** routes and URLs
+- **Tables:** owned tables
+- **Contract:** where its Zod schemas live
+```
+
+## Before a PR
+
+- Every changed file is inside the module you named in the branch, or in its README's "touches also" list.
+- `npm run lint` in `fe` passes (boundary rule).
+- If you changed a contract, backend, web and mobile change together.

@@ -13,9 +13,11 @@ import { Input } from "@components/input";
 import { Select } from "@components/select";
 import { toast } from "@components/toast";
 import { PageHeader } from "@components/pageHeader";
-import { SchedaTxtPaste } from "@pages/coach/programbuilder/schedatxt";
-import type { ParsedScheda } from "@pages/coach/programbuilder/schedatxt/parseSchedaTxt";
-import { mapDraftToProgramInput } from "@pages/coach/programbuilder/mappers/mapProgramInput";
+import {
+  mapDraftToProgramInput,
+  SchedaTxtPaste,
+  type ParsedScheda,
+} from "@features/programs";
 import { CoachCardListSkeleton } from "../../coachCard";
 import "../../style.css";
 

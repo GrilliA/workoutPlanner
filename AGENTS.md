@@ -59,6 +59,7 @@ workoutPlanner/
 | Path | Purpose |
 | --- | --- |
 | `fe/src/pages/` | Screen + feature folder (not under `components/`) |
+| `fe/src/features/` | Feature modules; import only via `@features/<module>`. See [`docs/guidelines/modules.md`](docs/guidelines/modules.md) |
 | `fe/src/components/` | Shared UI primitives (`appShell/`, `errorBoundary/`) |
 | `mobile/app/` | Expo Router routes |
 | `mobile/src/api/` | HTTP + Zod (same contract as web, mobile auth) |
@@ -72,6 +73,7 @@ FE component folders are **camelCase** (`errorBoundary/ErrorBoundary.tsx`). Deta
 | Area | File |
 | --- | --- |
 | Agent process (names, finish check, ask with options) | [`docs/guidelines/agents.md`](docs/guidelines/agents.md) |
+| Modules (one name per feature in web, mobile, backend; contracts; table owners) | [`docs/guidelines/modules.md`](docs/guidelines/modules.md) |
 | Code style, all packages (names, simple code, pragmatic functional) | [`docs/guidelines/code-style.md`](docs/guidelines/code-style.md) |
 | Git / branch / commit | [`docs/guidelines/git.md`](docs/guidelines/git.md) |
 | Frontend web (folders, React, CSS, API) | [`docs/guidelines/fe.md`](docs/guidelines/fe.md) |

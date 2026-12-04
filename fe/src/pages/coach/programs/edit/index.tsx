@@ -1,9 +1,9 @@
 import { useRoute } from "wouter";
-import { CreateWorkout } from "@pages/coach/programbuilder/createworkout";
 import {
+  CreateWorkout,
   loadClientProgramDraft,
   saveUpdatedClientProgram,
-} from "../../programapi";
+} from "@features/programs";
 
 export default function EditClientProgramPage() {
   const [, params] = useRoute("/clients/:athleteId/programs/:workoutId/edit");

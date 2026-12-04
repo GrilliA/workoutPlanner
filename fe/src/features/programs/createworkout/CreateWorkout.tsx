@@ -16,7 +16,7 @@ import {
 } from "../useCreateWorkout";
 import type { WorkoutDraftSeed } from "../workoutForm";
 import { SchedaTxtPaste } from "../schedatxt";
-import { CoachCardListSkeleton } from "../../coachCard";
+import { CoachCardListSkeleton } from "@pages/coach/coachCard";
 import "./style.css";
 
 export type CreateWorkoutProps = {
