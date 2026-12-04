@@ -2,9 +2,9 @@ import { type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import type { Exercise } from "../../api";
 import { AppText, Card, Meta } from "../../components";
-import { ExerciseMediaFlip } from "../session/ExerciseMediaFlip";
-import { colors, radii, spacing } from "../../theme";
+import { ExerciseMediaFlip } from "../catalog";
 import { exerciseEnglishLine, exerciseHeading } from "./exerciseDisplay";
+import { colors, radii, spacing } from "../../theme";
 import type { DraftPrescription } from "./prescriptionDraft";
 
 type ProgramExerciseCardProps = {

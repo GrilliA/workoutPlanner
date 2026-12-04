@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { validateExerciseNotes, validateSetPrescriptions } from "./exerciseSetValidation";
-import { MAX_SETS_PER_EXERCISE } from "./sessionValidation";
+import { MAX_SETS_PER_EXERCISE } from "../../../services/sessionValidation";
 
 describe("validateSetPrescriptions", () => {
   it("fills the new fields with null and the rest with the workout default", () => {

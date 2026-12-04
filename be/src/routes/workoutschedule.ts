@@ -5,9 +5,9 @@ import {
   resolveWorkoutDayForDate,
   resolveWorkoutDaysForWeek,
   upsertScheduleOverride,
-} from "../services/workoutDayAccess";
-import { validateScheduleOverrideInput } from "../services/workoutDayValidation";
-import { findWorkoutForUser } from "../services/workoutAccess";
+  validateScheduleOverrideInput,
+  findWorkoutForUser,
+} from "../modules/programs";
 import { getRomeWeekday, parseScheduledDate, toRomeDateKey } from "../services/workoutSchedule";
 import { getAuthUser } from "../types/auth";
 

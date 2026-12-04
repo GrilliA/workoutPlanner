@@ -6,6 +6,7 @@ import {
 } from "@api/schemas/workout";
 import type { LoadUnit } from "@api/schemas/exercise";
 import type { Weekday } from "@api/schemas/workoutday";
+import type { PickerExercise } from "@features/catalog";
 
 export type { WorkoutSettings, Weekday, LoadUnit };
 
@@ -44,23 +45,6 @@ export type DraftSetPrescription = {
   restSec: number;
 };
 
-export type PickerExercise = {
-  name: string;
-  catalogId: string | null;
-  nameIt?: string | null;
-  nameEn?: string | null;
-  imageUrl?: string | null;
-  imageUrlEnd?: string | null;
-};
-
-export const EMPTY_PICKER_EXERCISE: PickerExercise = {
-  name: "",
-  catalogId: null,
-  nameIt: null,
-  nameEn: null,
-  imageUrl: null,
-  imageUrlEnd: null,
-};
 
 export function pickerExerciseFrom(source: {
   name: string;

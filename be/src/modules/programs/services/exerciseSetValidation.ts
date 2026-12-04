@@ -1,5 +1,5 @@
-import { LOAD_UNITS, type LoadUnit } from "../db/schema/exercisesets";
-import { MAX_SETS_PER_EXERCISE } from "./sessionValidation";
+import { LOAD_UNITS, type LoadUnit } from "../../../db/schema/exercisesets";
+import { MAX_SETS_PER_EXERCISE } from "../../../services/sessionValidation";
 
 export type SetPrescription = {
   setNumber: number;

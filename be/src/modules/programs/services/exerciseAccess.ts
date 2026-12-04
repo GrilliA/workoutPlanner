@@ -1,6 +1,6 @@
 import { eq, inArray } from "drizzle-orm";
-import { db } from "../db";
-import { exerciseCatalog, exercises, exerciseSets } from "../db/schema";
+import { db } from "../../../db";
+import { exerciseCatalog, exercises, exerciseSets } from "../../../db/schema";
 import {
   getSetPrescriptionsByExerciseIds,
 } from "./exerciseSetAccess";
@@ -10,8 +10,8 @@ import {
   validateSetPrescriptions,
   type SetPrescription,
 } from "./exerciseSetValidation";
-import { deriveImageUrlEnd } from "./catalogI18n";
-import { MAX_SETS_PER_EXERCISE } from "./sessionValidation";
+import { deriveImageUrlEnd } from "../../catalog";
+import { MAX_SETS_PER_EXERCISE } from "../../../services/sessionValidation";
 
 type ExerciseRow = typeof exercises.$inferSelect;
 

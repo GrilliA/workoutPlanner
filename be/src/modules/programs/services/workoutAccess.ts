@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import { db } from "../db";
-import { exercises, workouts } from "../db/schema";
+import { db } from "../../../db";
+import { exercises, workouts } from "../../../db/schema";
 
 export async function findWorkoutForUser(
   workoutId: number,

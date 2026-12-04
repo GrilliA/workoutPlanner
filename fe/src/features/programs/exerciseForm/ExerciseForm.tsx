@@ -3,12 +3,10 @@ import { EXERCISE_NOTES_MAX_LENGTH } from "@api/schemas/exercise";
 import { Button } from "@components/button";
 import {
   createDefaultSetPrescriptions,
-  EMPTY_PICKER_EXERCISE,
   pickerExerciseFrom,
   type NewExerciseInput,
-  type PickerExercise,
 } from "../types";
-import { ExercisePicker } from "../exercisepicker";
+import { EMPTY_PICKER_EXERCISE, ExercisePicker, type PickerExercise } from "@features/catalog";
 import { SetPrescriptionEditor } from "../setprescriptioneditor";
 import "./style.css";
 

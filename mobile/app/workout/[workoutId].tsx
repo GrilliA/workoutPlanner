@@ -20,7 +20,7 @@ import {
   WorkoutBuilder,
   workoutDraftFromServer,
   type WorkoutDraft,
-} from "../../src/features/workoutprogram";
+} from "../../src/features/programs";
 
 const isSelfProgram = (workout: WorkoutDetail, userId: number) =>
   workout.createdByUserId == null || workout.createdByUserId === userId;

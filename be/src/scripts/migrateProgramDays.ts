@@ -2,7 +2,7 @@ import "dotenv/config";
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "../db";
 import { exercises, workouts } from "../db/schema";
-import { ensureDefaultWorkoutDay } from "../services/workoutDayAccess";
+import { ensureDefaultWorkoutDay } from "../modules/programs";
 
 async function migrateWorkout(workoutId: number) {
   const day = await ensureDefaultWorkoutDay(workoutId, "Giorno 1");

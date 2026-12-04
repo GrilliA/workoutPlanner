@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { eq } from "drizzle-orm";
-import { db } from "../db";
-import { exercises, workoutDays, workouts } from "../db/schema";
+import { db } from "../../../db";
+import { exercises, workoutDays, workouts } from "../../../db/schema";
 import {
   createExerciseWithSets,
   enrichExercises,
@@ -21,7 +21,7 @@ import {
   validateUpdateWorkoutDayInput,
 } from "../services/workoutDayValidation";
 import { findWorkoutForUser } from "../services/workoutAccess";
-import { getAuthUser } from "../types/auth";
+import { getAuthUser } from "../../../types/auth";
 
 export const workoutDaysRouter = Router({ mergeParams: true });
 

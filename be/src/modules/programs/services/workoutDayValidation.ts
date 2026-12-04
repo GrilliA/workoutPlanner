@@ -1,4 +1,4 @@
-import { isWeekday, parseScheduledDate, type Weekday } from "./workoutSchedule";
+import { isWeekday, parseScheduledDate, type Weekday } from "../../../services/workoutSchedule";
 
 export type CreateWorkoutDayInput = {
   name: string;

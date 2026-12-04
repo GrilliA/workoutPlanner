@@ -12,8 +12,8 @@ import type { Exercise } from "../../api";
 import type { SetSummary } from "../../api/schemas";
 import { AppText, BottomSheet, fontForWeight, Meta } from "../../components";
 import { colors, radii, shadows, spacing } from "../../theme";
-import { exerciseEnglishLine, exerciseHeading } from "../workoutprogram/exerciseDisplay";
-import { ExerciseMediaFlip } from "./ExerciseMediaFlip";
+import { ExerciseMediaFlip } from "../catalog";
+import { exerciseEnglishLine, exerciseHeading } from "../programs";
 import {
   formatSetTargetExtras,
   formatTargetRepsForSet,
