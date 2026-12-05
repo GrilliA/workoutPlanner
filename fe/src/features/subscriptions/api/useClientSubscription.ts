@@ -38,7 +38,6 @@ export function useClientSubscription(athleteId: number) {
         throw error;
       }
     },
-    fallback: "Impossibile caricare l'abbonamento",
     keepPreviousData: true,
   });
 
@@ -48,7 +47,6 @@ export function useClientSubscription(athleteId: number) {
       const loadedPayments = await getCoachClientPayments(athleteId, { signal });
       return { payments: loadedPayments, reloadCount };
     },
-    fallback: PAYMENTS_ERROR,
     throwOnError: false,
     keepPreviousData: true,
     onError: (error) => {
@@ -66,7 +64,6 @@ export function useClientSubscription(athleteId: number) {
   const offers = useQuery({
     queryKey: [athleteId, reloadCount],
     queryFn: ({ signal }) => getCoachOffers({ signal }),
-    fallback: OFFERS_ERROR,
     throwOnError: false,
     keepPreviousData: true,
     onError: (error) => {

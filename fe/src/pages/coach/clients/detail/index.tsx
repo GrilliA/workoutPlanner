@@ -3,45 +3,21 @@ import { Link, useLocation, useRoute } from "wouter";
 import {
   ApiError,
   resetCoachClientPassword,
-  revokeCoachAssignment,
   unlinkCoachClient,
-  updateCoachAssignment,
   useMutation,
   type CoachAssignment,
 } from "@api";
 import { Button } from "@components/button";
 import { ConfirmDialog } from "@components/confirmDialog";
 import { Input } from "@components/input";
+import { formatInstantDate } from "@utils/romeCalendar";
 import { toast } from "@components/toast";
 import { PageHeader } from "@components/pageHeader";
 import { CoachCard, CoachCardList, CoachCardListSkeleton } from "../../coachCard";
 import { ClientAnalyticsSection } from "./analytics/clientanalytics";
+import { AssignmentCard } from "@features/assignments";
 import { ClientTabs, useClientDetail } from "@features/clients";
 import "../../style.css";
-
-const statusLabel: Record<CoachAssignment["status"], string> = {
-  scheduled: "Programmata",
-  active: "Attiva",
-  expired: "Scaduta",
-  revoked: "Revocata",
-};
-
-type AssignmentDraft = {
-  startsAt: string;
-  expiresAt: string;
-};
-
-const toDraft = (assignment: CoachAssignment): AssignmentDraft => ({
-  startsAt: assignment.startsAt,
-  expiresAt: assignment.expiresAt,
-});
-
-const formatSessionDate = (value: string) =>
-  new Date(value).toLocaleDateString("it-IT", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
 
 // Postgres `integer`: a larger id is not a client, and the API would refuse it.
 const MAX_DATABASE_ID = 2_147_483_647;
@@ -67,9 +43,8 @@ export default function ClientDetailPage() {
 function ClientDetailLoaded({ athleteId }: { athleteId: number }) {
   const [, setLocation] = useLocation();
   const { detail, setDetail, loading } = useClientDetail(athleteId);
-  const [drafts, setDrafts] = useState<Record<number, AssignmentDraft>>({});
   const [password, setPassword] = useState("");
-  const [assignmentToRevoke, setAssignmentToRevoke] = useState<CoachAssignment | null>(null);
+  const [isUnlinkOpen, setIsUnlinkOpen] = useState(false);
 
   const client = detail?.client ?? null;
   const assignments = detail?.assignments ?? [];
@@ -88,13 +63,11 @@ function ClientDetailLoaded({ athleteId }: { athleteId: number }) {
         ),
       };
     });
-    setDrafts((existing) => ({ ...existing, [updated.id]: toDraft(updated) }));
   };
 
   const resetPassword = useMutation({
     mutationFn: (nextPassword: string) =>
       resetCoachClientPassword(athleteId, { password: nextPassword }),
-    fallback: "Reset password fallito",
     onSuccess: () => {
       setPassword("");
       toast.success("Password aggiornata");
@@ -104,40 +77,8 @@ function ClientDetailLoaded({ athleteId }: { athleteId: number }) {
     },
   });
 
-  const saveDates = useMutation({
-    mutationFn: (assignment: CoachAssignment) => {
-      const draft = drafts[assignment.id] ?? toDraft(assignment);
-      return updateCoachAssignment(assignment.id, {
-        startsAt: draft.startsAt !== assignment.startsAt ? draft.startsAt : undefined,
-        expiresAt:
-          draft.expiresAt !== assignment.expiresAt ? draft.expiresAt : undefined,
-      });
-    },
-    fallback: "Salvataggio date fallito",
-    onSuccess: (updated) => {
-      replaceAssignment(updated);
-      toast.success("Date aggiornate");
-    },
-    onError: (err) => {
-      toast.error(ApiError.messageFrom(err, "Salvataggio date fallito"));
-    },
-  });
-
-  const revoke = useMutation({
-    mutationFn: revokeCoachAssignment,
-    fallback: "Revoca fallita",
-    onSuccess: (updated) => {
-      replaceAssignment(updated);
-      toast.success("Scheda revocata");
-    },
-    onError: (err) => {
-      toast.error(ApiError.messageFrom(err, "Revoca fallita"));
-    },
-  });
-
   const unlink = useMutation<void, Awaited<ReturnType<typeof unlinkCoachClient>>>({
     mutationFn: () => unlinkCoachClient(athleteId),
-    fallback: "Scollegamento fallito",
     onSuccess: () => {
       toast.success("Cliente scollegato");
       setLocation("/clients");
@@ -150,39 +91,6 @@ function ClientDetailLoaded({ athleteId }: { athleteId: number }) {
   const handleResetPassword = (event: FormEvent) => {
     event.preventDefault();
     resetPassword.mutate(password);
-  };
-
-  const handleUnlink = () => {
-    const confirmed = window.confirm(
-      "Scollegare questo cliente? Le schede assegnate verranno revocate. L'account atleta resterà attivo.",
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    unlink.mutate();
-  };
-
-  const revokedWorkoutName = assignmentToRevoke?.workoutName ?? "La scheda";
-  const revokeMessage = `«${revokedWorkoutName}» verrà revocata: non potrai più modificarla né cambiarne le date.`;
-
-  const confirmRevoke = () => {
-    if (assignmentToRevoke) {
-      revoke.mutate(assignmentToRevoke.id);
-    }
-    setAssignmentToRevoke(null);
-  };
-
-  const updateDraft = (assignment: CoachAssignment, patch: Partial<AssignmentDraft>) => {
-    setDrafts((existing) => ({
-      ...existing,
-      [assignment.id]: {
-        ...toDraft(assignment),
-        ...existing[assignment.id],
-        ...patch,
-      },
-    }));
   };
 
   return (
@@ -224,7 +132,7 @@ function ClientDetailLoaded({ athleteId }: { athleteId: number }) {
                   <CoachCard
                     key={session.sessionId}
                     title={session.workoutName}
-                    subtitle={`${formatSessionDate(session.completedAt)} · ${session.durationMin} min · ${Math.round(session.volumeKg)} kg`}
+                    subtitle={`${formatInstantDate(session.completedAt)} · ${session.durationMin} min · ${Math.round(session.volumeKg)} kg`}
                   />
                 ))}
               </CoachCardList>
@@ -261,99 +169,14 @@ function ClientDetailLoaded({ athleteId }: { athleteId: number }) {
               <p className="coach-empty">Nessuna scheda assegnata</p>
             ) : (
               <CoachCardList>
-                {assignments.map((assignment) => {
-                  const draft = drafts[assignment.id] ?? toDraft(assignment);
-                  const canEditDates = assignment.status !== "revoked";
-                  const canRevoke =
-                    assignment.status === "active" || assignment.status === "scheduled";
-                  const datesChanged =
-                    draft.startsAt !== assignment.startsAt ||
-                    draft.expiresAt !== assignment.expiresAt;
-                  const programHref = `/clients/${athleteId}/programs/${assignment.workoutId}`;
-
-                  return (
-                    <CoachCard key={assignment.id}>
-                      <h2>
-                        <Link href={programHref} className="coach-card__title-link">
-                          {assignment.workoutName ?? `Scheda #${assignment.workoutId}`}
-                        </Link>
-                      </h2>
-                      <p className="coach-card__status">
-                        <span className={`coach-status ${assignment.status}`}>
-                          {statusLabel[assignment.status]}
-                        </span>
-                      </p>
-
-                      {canEditDates ? (
-                        <div className="coach-card-dates">
-                          <Input
-                            id={`client-detail-assignment-${assignment.id}-start`}
-                            label="Inizio"
-                            type="date"
-                            value={draft.startsAt}
-                            onChange={(event) =>
-                              updateDraft(assignment, { startsAt: event.target.value })
-                            }
-                          />
-                          <Input
-                            id={`client-detail-assignment-${assignment.id}-end`}
-                            label="Fine"
-                            type="date"
-                            value={draft.expiresAt}
-                            onChange={(event) =>
-                              updateDraft(assignment, { expiresAt: event.target.value })
-                            }
-                          />
-                        </div>
-                      ) : (
-                        <p>
-                          {assignment.startsAt} → {assignment.expiresAt}
-                        </p>
-                      )}
-
-                      <div className="coach-card-actions">
-                        <Link href={programHref} className="coach-link">
-                          Vedi scheda
-                        </Link>
-                        {assignment.status !== "revoked" ? (
-                          <Link href={`${programHref}/edit`} className="coach-link">
-                            Modifica scheda
-                          </Link>
-                        ) : null}
-                        {canEditDates && datesChanged ? (
-                          <button
-                            type="button"
-                            className="coach-text-action"
-                            onClick={() => saveDates.mutate(assignment)}
-                            disabled={
-                              saveDates.isPending &&
-                              saveDates.variables?.id === assignment.id
-                            }
-                          >
-                            {saveDates.isPending &&
-                            saveDates.variables?.id === assignment.id
-                              ? "Salvataggio…"
-                              : "Salva date"}
-                          </button>
-                        ) : null}
-                        {canRevoke ? (
-                          <button
-                            type="button"
-                            className="coach-text-action coach-text-action--danger"
-                            onClick={() => setAssignmentToRevoke(assignment)}
-                            disabled={
-                              revoke.isPending && revoke.variables === assignment.id
-                            }
-                          >
-                            {revoke.isPending && revoke.variables === assignment.id
-                              ? "Revoca…"
-                              : "Revoca"}
-                          </button>
-                        ) : null}
-                      </div>
-                    </CoachCard>
-                  );
-                })}
+                {assignments.map((assignment) => (
+                  <AssignmentCard
+                    key={assignment.id}
+                    assignment={assignment}
+                    athleteId={athleteId}
+                    onUpdated={replaceAssignment}
+                  />
+                ))}
               </CoachCardList>
             )}
           </section>
@@ -367,7 +190,7 @@ function ClientDetailLoaded({ athleteId }: { athleteId: number }) {
             <Button
               variant="secondary"
               loading={unlink.isPending}
-              onClick={handleUnlink}
+              onClick={() => setIsUnlinkOpen(true)}
             >
               Scollega cliente
             </Button>
@@ -376,12 +199,15 @@ function ClientDetailLoaded({ athleteId }: { athleteId: number }) {
       ) : null}
 
       <ConfirmDialog
-        isOpen={assignmentToRevoke !== null}
-        title="Revocare la scheda?"
-        message={revokeMessage}
-        confirmLabel="Revoca"
-        onConfirm={confirmRevoke}
-        onCancel={() => setAssignmentToRevoke(null)}
+        isOpen={isUnlinkOpen}
+        title="Scollegare il cliente?"
+        message="Le schede assegnate verranno revocate. L'account atleta resterà attivo."
+        confirmLabel="Scollega"
+        onConfirm={() => {
+          setIsUnlinkOpen(false);
+          unlink.mutate();
+        }}
+        onCancel={() => setIsUnlinkOpen(false)}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import type { AthleteAnalytics, CoachAthleteAnalytics } from "@api";
+import { toRomeDateKey } from "@utils/romeCalendar";
 import { buildPortfolioWeeklyChart } from "../../../../analytics/mappers/buildWeeklyChart";
 import {
   formatDateKeyLabel,
@@ -38,8 +39,8 @@ const mapInsight = (analytics: AthleteAnalytics): string => {
 const mapKpis = (analytics: AthleteAnalytics): ClientAnalyticsViewModel["kpis"] => {
   const rangeLabel = getRangeOption(analytics.range).periodLabel;
   const lastSession = analytics.recentSessions[0]?.completedAt ?? null;
-  const lastSessionKey =
-    typeof lastSession === "string" ? lastSession.slice(0, 10) : null;
+  // completedAt is a UTC instant: a session at 23:30 in Rome belongs to that Rome day.
+  const lastSessionKey = lastSession === null ? null : toRomeDateKey(new Date(lastSession));
 
   return [
     {

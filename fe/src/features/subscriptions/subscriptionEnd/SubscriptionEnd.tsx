@@ -50,7 +50,6 @@ export function SubscriptionEnd({
   const save = useMutation({
     mutationFn: (nextEndedOn: string | null) =>
       saveCoachClientSubscription(athleteId, { endedOn: nextEndedOn }),
-    fallback: SAVE_ERROR,
     onSuccess: (detail, nextEndedOn) => {
       toast.success(nextEndedOn === null ? "Abbonamento ripreso" : "Abbonamento chiuso");
       onSaved(detail);

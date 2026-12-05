@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { Redirect, useLocation } from "wouter";
+import { Redirect } from "wouter";
 import { BrandLogo } from "@components/brandLogo";
 import { Button } from "@components/button";
 import { useAuth } from "./useAuth";
@@ -11,7 +11,6 @@ type RequireAuthProps = {
 
 export function RequireAuth({ children }: RequireAuthProps) {
   const { status, user, retryBootstrap, logout } = useAuth();
-  const [, setLocation] = useLocation();
 
   if (status === "loading") {
     return (
@@ -63,7 +62,8 @@ export function RequireAuth({ children }: RequireAuthProps) {
             type="button"
             className="submit"
             onClick={() => {
-              void logout().then(() => setLocation("/login"));
+              // Signed out, the status turns anonymous and the redirect above sends to /login.
+              void logout();
             }}
           >
             Esci

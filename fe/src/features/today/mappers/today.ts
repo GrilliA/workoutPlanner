@@ -1,5 +1,5 @@
 import type { ChurnRisk, CoachDashboardActivityItem, CoachToday, InboxItem } from "@api";
-import { formatShortDate, withDatePreposition } from "@utils/romeCalendar";
+import { formatInstantDate, formatShortDate, withDatePreposition } from "@utils/romeCalendar";
 import type { ActivityFeedItem, HandledRow, InboxChange } from "../types";
 
 type InboxSeverity = InboxItem["severity"];
@@ -138,10 +138,6 @@ export function mapRecentActivity(items: CoachDashboardActivityItem[]): Activity
     athleteId: item.athleteId,
     athleteLabel: athleteLabel(item.athleteName, item.athleteEmail),
     workoutName: item.workoutName,
-    completedAtLabel: new Date(item.completedAt).toLocaleDateString("it-IT", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }),
+    completedAtLabel: formatInstantDate(item.completedAt),
   }));
 }

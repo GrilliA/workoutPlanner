@@ -55,6 +55,15 @@ const MILLISECONDS_PER_DAY = 86_400_000;
 /** Today in Europe/Rome, the "today" of the API. */
 export const todayInRome = (): string => toRomeDateKey(new Date());
 
+/** The Rome day of an instant from the API ("2026-12-04T22:30:00Z" → "04 dic 2026"). */
+export const formatInstantDate = (instant: string): string =>
+  new Date(instant).toLocaleDateString("it-IT", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: ROME_TIME_ZONE,
+  });
+
 /** A real calendar day between 2000 and 2099, the range the API accepts. */
 export const isValidDateKey = (value: string): boolean => {
   if (!DATE_KEY_PATTERN.test(value)) {

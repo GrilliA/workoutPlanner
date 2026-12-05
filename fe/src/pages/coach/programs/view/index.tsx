@@ -102,7 +102,6 @@ function ViewClientProgramLoaded({
         throw err;
       }
     },
-    fallback: "Impossibile caricare la scheda",
   });
   const editHref = `/clients/${athleteId}/programs/${workoutId}/edit`;
   const clientHref = `/clients/${athleteId}`;

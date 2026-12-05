@@ -17,7 +17,6 @@ import "../style.css";
 export default function CoachClientsPage() {
   const { data, isPending } = useQuery({
     queryFn: getCoachClients,
-    fallback: "Impossibile caricare i clienti",
   });
   const [searchParams, setSearchParams] = useSearchParams();
   const clients = data ?? [];

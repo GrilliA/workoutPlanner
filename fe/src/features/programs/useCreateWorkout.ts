@@ -71,7 +71,6 @@ export function useWorkoutDraft(
         throw err;
       }
     },
-    fallback: "Impossibile caricare la scheda",
   });
 
   return {

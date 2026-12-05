@@ -7,7 +7,6 @@ type MutationFnContext = {
 
 type MutationOptions<TVars, TData> = {
   mutationFn: (variables: TVars, context: MutationFnContext) => Promise<TData>;
-  fallback: string;
   onSuccess?: (data: TData, variables: TVars) => void;
   onError?: (error: ApiError, variables: TVars) => void;
 };
@@ -19,7 +18,6 @@ type MutationState<TVars> = {
 
 export function useMutation<TVars = void, TData = unknown>({
   mutationFn,
-  fallback,
   onSuccess,
   onError,
 }: MutationOptions<TVars, TData>) {
@@ -35,41 +33,47 @@ export function useMutation<TVars = void, TData = unknown>({
     };
   }, []);
 
-  const mutateAsync = async (variables: TVars): Promise<TData> => {
+  const run = async (variables: TVars) => {
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
     setState({ status: "pending", variables });
 
-    try {
-      const data = await mutationFn(variables, { signal: controller.signal });
+    const result = await mutationFn(variables, { signal: controller.signal }).then(
+      (data) => ({ ok: true as const, data }),
+      (error: unknown) => ({ ok: false as const, error }),
+    );
 
-      if (controller.signal.aborted) {
-        return data;
-      }
-
-      setState({ status: "idle", variables });
-      onSuccess?.(data, variables);
-      return data;
-    } catch (err: unknown) {
-      if (controller.signal.aborted || isAbortError(err)) {
-        throw err;
-      }
-
-      const error = ApiError.from(err, fallback);
-      setState({ status: "idle", variables });
-      onError?.(error, variables);
-      throw error;
+    if (controller.signal.aborted) {
+      return;
     }
+
+    setState({ status: "idle", variables });
+
+    if (result.ok) {
+      onSuccess?.(result.data, variables);
+      return;
+    }
+
+    if (isAbortError(result.error)) {
+      return;
+    }
+
+    // apiRequest turns every network, HTTP and response failure into an ApiError: anything
+    // else is a bug, left unhandled so it shows up instead of becoming an error toast.
+    if (!(result.error instanceof ApiError)) {
+      throw result.error;
+    }
+
+    onError?.(result.error, variables);
   };
 
   const mutate = (variables: TVars) => {
-    void mutateAsync(variables).catch(() => undefined);
+    void run(variables);
   };
 
   return {
     mutate,
-    mutateAsync,
     isPending: state.status === "pending",
     variables: state.variables,
   };

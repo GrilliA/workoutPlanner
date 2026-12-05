@@ -34,7 +34,6 @@ export function NewAssignmentPage() {
   const { data, isPending } = useQuery({
     queryFn: ({ signal }) =>
       Promise.all([getCoachClients({ signal }), getCoachTemplates({ signal })]),
-    fallback: "Impossibile caricare i dati di assegnazione",
   });
   const clients = data?.[0] ?? [];
   const templates = data?.[1] ?? [];
@@ -59,7 +58,6 @@ export function NewAssignmentPage() {
   const [parsedTxt, setParsedTxt] = useState<ParsedScheda | null>(null);
   const createAssignment = useMutation({
     mutationFn: createCoachAssignment,
-    fallback: "Assegnazione fallita",
     onSuccess: (result, variables) => {
       toast.success("Scheda assegnata");
       setLocation(
@@ -78,10 +76,11 @@ export function NewAssignmentPage() {
       startsAt,
       expiresAt,
       templateId: templateId ? Number(templateId) : undefined,
-      name: templateId ? undefined : parsedTxt?.name.trim() || name,
+      name: templateId ? undefined : name,
+      // The name field wins over the TXT title: the coach may rename a pasted program.
       program:
         !templateId && parsedTxt
-          ? mapDraftToProgramInput(parsedTxt.name, parsedTxt.settings, parsedTxt.days)
+          ? mapDraftToProgramInput(name, parsedTxt.settings, parsedTxt.days)
           : undefined,
     });
   };
@@ -137,11 +136,8 @@ export function NewAssignmentPage() {
             <Input
               id="assignment-workout-name"
               label="Nome scheda"
-              value={parsedTxt?.name ?? name}
-              onChange={(event) => {
-                setParsedTxt(null);
-                setName(event.target.value);
-              }}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
               required
             />
 

@@ -60,7 +60,6 @@ function NewPause({
 
   const create = useMutation({
     mutationFn: (dates: PauseDates) => createCoachClientPause(athleteId, dates),
-    fallback: CREATE_ERROR,
     onSuccess: (created) => {
       toast.success("Pausa registrata");
       setPause({ startsOn: today, endsOn: "" });
@@ -173,7 +172,6 @@ function ActivePause({
 
   const remove = useMutation({
     mutationFn: () => removeCoachClientPause(athleteId),
-    fallback: REMOVE_ERROR,
     onSuccess: () => {
       toast.success(isCancellable ? "Pausa annullata" : "Pausa terminata");
       onChanged();

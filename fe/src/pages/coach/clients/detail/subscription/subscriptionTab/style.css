@@ -1,17 +1,17 @@
 .subscription-tab {
-  & .loading {
+  & .subscription-tab__loading {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
   }
 
-  & .content {
+  & .subscription-tab__content {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
   }
 
-  & .ended-notice {
+  & .subscription-tab__ended-notice {
     margin: 0;
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-lg);
@@ -21,14 +21,14 @@
     background: var(--accent-bg);
   }
 
-  & .overview {
+  & .subscription-tab__overview {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     align-items: start;
   }
 
-  & .column {
+  & .subscription-tab__column {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -37,7 +37,7 @@
 }
 
 @container page (width >= 48rem) {
-  .subscription-tab .overview {
+  .subscription-tab__overview {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }

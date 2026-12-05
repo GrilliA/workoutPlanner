@@ -3,7 +3,6 @@ import { getCoachAssignments, useQuery, type CoachAssignment } from "@api";
 export function useAssignments() {
   const { data, isPending, setData } = useQuery({
     queryFn: getCoachAssignments,
-    fallback: "Impossibile caricare le assegnazioni",
   });
 
   const setAssignments = (

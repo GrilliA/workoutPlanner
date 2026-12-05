@@ -6,7 +6,6 @@ import { SettingsTabs } from "../../settingsTabs";
 import { OfferForm, OfferTable } from "@features/subscriptions";
 import "./style.css";
 
-const LOAD_ERROR = "Impossibile caricare il listino";
 const ARCHIVE_ERROR = "Impossibile aggiornare l'offerta";
 
 export function OffersSettings() {
@@ -17,7 +16,6 @@ export function OffersSettings() {
   const { data: offers } = useQuery({
     queryKey: [reloadCount],
     queryFn: ({ signal }) => getCoachOffers({ signal }),
-    fallback: LOAD_ERROR,
     keepPreviousData: true,
   });
 
@@ -35,7 +33,6 @@ export function OffersSettings() {
   const toggleArchive = useMutation({
     mutationFn: (offer: Offer) =>
       updateCoachOffer(offer.id, { archived: offer.archivedAt === null }),
-    fallback: ARCHIVE_ERROR,
     onSuccess: (updated) => {
       const message = updated.archivedAt === null ? "Offerta ripristinata" : "Offerta archiviata";
       toast.success(message);

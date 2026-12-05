@@ -6,13 +6,13 @@ import {
   unmarkClientHandled,
   useMutation,
   useQuery,
+  type CoachToday,
   type InboxItem,
 } from "@api";
 import { toast } from "@components/toast";
 import { hideHandledItem, restoreHandledItem } from "../mappers/today";
 import type { HandledRow, InboxChange } from "../types";
 
-const LOAD_ERROR = "Impossibile caricare Oggi";
 const MARK_ERROR = "Impossibile segnare come gestito";
 const UNMARK_ERROR = "Impossibile annullare Gestito";
 
@@ -33,7 +33,6 @@ export function useCoachToday() {
       const coachToday = await getCoachToday({ signal });
       return { coachToday, reloadCount };
     },
-    fallback: LOAD_ERROR,
     keepPreviousData: true,
   });
 
@@ -41,6 +40,13 @@ export function useCoachToday() {
   const isRefreshing = query.data !== undefined && query.data.reloadCount !== reloadCount;
 
   const reload = () => setReloadCount((count) => count + 1);
+
+  // From the latest data, not the one captured at click: a reload may have arrived meanwhile.
+  const changeRows = (change: (current: CoachToday) => CoachToday) => {
+    query.setData((current) =>
+      current === undefined ? current : { ...current, coachToday: change(current.coachToday) },
+    );
+  };
 
   // 404: the client was unlinked meanwhile, so the rows on screen are stale.
   const reportWriteError = (error: ApiError, fallback: string) => {
@@ -54,11 +60,10 @@ export function useCoachToday() {
 
   const mark = useMutation({
     mutationFn: (item: InboxItem) => markClientHandled(item.athleteId),
-    fallback: MARK_ERROR,
     onSuccess: (_, item) => {
       if (coachToday !== undefined) {
         const position = coachToday.items.findIndex((candidate) => candidate.athleteId === item.athleteId);
-        query.setData({ coachToday: hideHandledItem(coachToday, item.athleteId), reloadCount });
+        changeRows((current) => hideHandledItem(current, item.athleteId));
         setLastChange({ kind: "handled", row: { item, position: Math.max(position, 0) } });
       }
 
@@ -69,10 +74,9 @@ export function useCoachToday() {
 
   const unmark = useMutation({
     mutationFn: (row: HandledRow) => unmarkClientHandled(row.item.athleteId),
-    fallback: UNMARK_ERROR,
     onSuccess: (_, row) => {
       if (coachToday !== undefined) {
-        query.setData({ coachToday: restoreHandledItem(coachToday, row), reloadCount });
+        changeRows((current) => restoreHandledItem(current, row));
       }
 
       setLastChange({ kind: "restored", row });
