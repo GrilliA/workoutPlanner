@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from "express";
-import { todayInRome } from "../../services/assignmentStatus";
+import { todayInRome } from "../../utils/romeCalendar";
 import { findCoachAthleteLink } from "../coaching";
 import {
   createOffer,

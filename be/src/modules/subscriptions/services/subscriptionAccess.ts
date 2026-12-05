@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { db, type Tx } from "../../../db";
 import { isUniqueViolation } from "../../../db/errors";
-import { todayInRome } from "../../../services/assignmentStatus";
+import { todayInRome } from "../../../utils/romeCalendar";
 import {
   clientSubscriptions,
   coachAthletes,

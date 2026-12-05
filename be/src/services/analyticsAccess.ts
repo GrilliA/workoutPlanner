@@ -7,7 +7,7 @@ import {
   workoutSessions,
   workouts,
 } from "../db/schema";
-import { todayInRome } from "./assignmentStatus";
+import { todayInRome } from "../utils/romeCalendar";
 import {
   buildAnalyticsSummary,
   buildExerciseProgressionsFromLoggedSets,

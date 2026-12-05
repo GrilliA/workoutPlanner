@@ -4,7 +4,7 @@ import { once } from "node:events";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
-import { todayInRome } from "../services/assignmentStatus";
+import { todayInRome } from "../utils/romeCalendar";
 
 type JsonObject = Record<string, unknown>;
 

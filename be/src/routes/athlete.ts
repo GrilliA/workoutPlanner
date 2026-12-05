@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
-import { todayInRome } from "../services/assignmentStatus";
+import { todayInRome } from "../utils/romeCalendar";
 import { loadAthleteCoaching, loadAthleteHome } from "../services/athleteHome";
 import {
   getAthleteCoach,

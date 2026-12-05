@@ -1,7 +1,7 @@
 import { and, eq, ne } from "drizzle-orm";
 import { db } from "../db";
 import { programAssignments } from "../db/schema";
-import { todayInRome } from "./assignmentStatus";
+import { todayInRome } from "../utils/romeCalendar";
 import {
   buildCoachAlerts,
   buildRangePeriods,

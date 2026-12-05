@@ -8,13 +8,13 @@ Every feature is a **module** with one English name (14 modules), used in every 
 | --- | --- | --- | --- | --- | --- | --- |
 | `auth` | Login, register, tokens, password, profile | ✓ | ✓ | ✓ | — | to move |
 | `coaching` | Coach–athlete link: invite code, link, unlink | ✓ | ✓ | ✓ | — | web + backend moved; mobile "il mio coach" moves with `auth` |
-| `today` | Coach inbox and activity feed | ✓ | | ✓ | clients | to move |
+| `today` | Coach inbox and activity feed | ✓ | | ✓ | clients, subscriptions, assignments | moved |
 | `clients` | Coach's client list with status (subscription, activity, risk), client detail pieces | ✓ | | ✓ | coaching, subscriptions | moved |
 | `subscriptions` | Subscriptions, payments, pauses, offers, coaching status for the athlete | ✓ | | ✓ | coaching | moved |
-| `business` | Coach money KPIs | ✓ | | ✓ | subscriptions | to move |
+| `business` | Coach money KPIs | ✓ | | ✓ | subscriptions | moved |
 | `analytics` | Coach KPIs and alerts, athlete progress | ✓ | ✓ | ✓ | sessions | to move |
 | `programs` | Program builder: templates, client programs, athlete programs | ✓ | ✓ | ✓ | catalog | moved |
-| `assignments` | Program assigned to a client, athlete's active program | ✓ | ✓ | ✓ | programs, coaching | to move |
+| `assignments` | Program assigned to a client, athlete's active program, programs of a client | ✓ | ✓ | ✓ | programs, coaching | moved |
 | `catalog` | Exercise catalog search, media, i18n | ✓ | ✓ | ✓ | — | moved |
 | `schedule` | Today's program day, week, overrides | | ✓ | ✓ | programs | to move |
 | `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, coaching, subscriptions | to move |
@@ -81,7 +81,7 @@ fe/src/features/<module>/          be/src/modules/<module>/
 └── <component>/
 ```
 
-Mobile mirrors the web layout. Middleware, `db/` and config stay where they are in `be/src/`. When a module has several route files, use `routes/` instead of `routes.ts` (see `modules/programs`).
+Mobile mirrors the web layout. Middleware, `db/`, config and `utils/` (helpers every module uses, such as `utils/romeCalendar.ts`, like the web and mobile ones) stay in `be/src/`. When a module has several route files, use `routes/` instead of `routes.ts` (see `modules/programs`).
 
 On mobile, pure files that are unit-tested (`*Draft.ts`, mappers) import siblings by relative path, not through an index that also exports React Native components: an index pulls those components into the Node test run.
 

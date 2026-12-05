@@ -6,10 +6,9 @@ import { coachRouter } from "./coach";
 import { exerciseByIdRouter, workoutsRouter } from "../modules/programs";
 import { sessionsRouter, sessionSetsRouter } from "./sessions";
 import { statsRouter } from "./stats";
-import { assignmentsRouter } from "./assignments";
+import { assignmentsRouter, revokeCoachAssignments } from "../modules/assignments";
 import { setUnlinkSteps } from "../modules/coaching";
 import { endOpenSubscription } from "../modules/subscriptions";
-import { revokeCoachAssignments } from "../services/programAssignment";
 
 // Unlinking a coach and an athlete also ends the open subscription (kept for the business
 // numbers) and revokes the coach's assignments, in this order, in the unlink transaction.

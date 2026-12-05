@@ -18,7 +18,7 @@ import {
   findWorkoutForUser,
   isCoachAuthoredProgram,
 } from "../modules/programs";
-import { getActiveAssignmentForAthlete } from "../services/coachDashboard";
+import { getActiveAssignmentForAthlete } from "../modules/assignments";
 import {
   loadSessionHistoryPage,
   parseSessionHistoryLimit,

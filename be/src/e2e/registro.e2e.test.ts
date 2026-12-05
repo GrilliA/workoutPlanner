@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import { after, before, describe, it, mock } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { and, eq, sql } from "drizzle-orm";
-import { todayInRome } from "../services/assignmentStatus";
+import { todayInRome } from "../utils/romeCalendar";
 
 type JsonObject = Record<string, unknown>;
 type ApiResponse = { status: number; body: unknown };
