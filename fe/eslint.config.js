@@ -22,8 +22,8 @@ export default defineConfig([
       // Module boundary: see docs/guidelines/modules.md
       'no-restricted-imports': ['error', {
         patterns: [{
-          group: ['@features/*/**', '**/features/*/**'],
-          message: 'Import a module only from its public index: "@features/<module>".',
+          group: ['@features/*/**', '!@features/*/mappers', '**/features/*/**', '!**/features/*/mappers'],
+          message: 'Import a module only from "@features/<module>" (or its pure helpers: "@features/<module>/mappers").',
         }],
       }],
     },

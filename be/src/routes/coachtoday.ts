@@ -6,7 +6,7 @@ import {
   unmarkClientHandled,
 } from "../services/coachTodayAccess";
 import { getAuthUser } from "../types/auth";
-import { findClientAthleteId } from "./coachsubscriptions";
+import { findClientAthleteId } from "../modules/subscriptions";
 
 /** The Today inbox and its "Gestito". Mounted inside `coachRouter`, after its auth. */
 export const coachTodayRouter = Router();

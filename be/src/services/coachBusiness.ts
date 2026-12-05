@@ -1,5 +1,5 @@
 import type { PeriodUnit } from "../db/schema/coachoffers";
-import { addPeriods, hasSubscriptionEnded, subscriptionState, type PauseDates } from "./subscription";
+import { addPeriods, hasSubscriptionEnded, subscriptionState, type PauseDates } from "../modules/subscriptions";
 import { addRomeDays } from "./stats";
 
 /** The months of the business page: the current one and the ones before it. */

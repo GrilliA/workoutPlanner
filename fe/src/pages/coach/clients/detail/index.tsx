@@ -16,8 +16,7 @@ import { toast } from "@components/toast";
 import { PageHeader } from "@components/pageHeader";
 import { CoachCard, CoachCardList, CoachCardListSkeleton } from "../../coachCard";
 import { ClientAnalyticsSection } from "./analytics/clientanalytics";
-import { ClientTabs } from "./clientTabs";
-import { useClientDetail } from "./api/useClientDetail";
+import { ClientTabs, useClientDetail } from "@features/clients";
 import "../../style.css";
 
 const statusLabel: Record<CoachAssignment["status"], string> = {

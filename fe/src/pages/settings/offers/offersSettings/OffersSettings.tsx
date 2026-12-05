@@ -3,8 +3,7 @@ import { ApiError, getCoachOffers, updateCoachOffer, useMutation, useQuery, type
 import { Skeleton } from "@components/skeleton";
 import { toast } from "@components/toast";
 import { SettingsTabs } from "../../settingsTabs";
-import { OfferForm } from "../offerForm";
-import { OfferTable } from "../offerTable";
+import { OfferForm, OfferTable } from "@features/subscriptions";
 import "./style.css";
 
 const LOAD_ERROR = "Impossibile caricare il listino";

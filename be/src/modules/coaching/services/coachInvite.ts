@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { db } from "../db";
-import { coachAthletes, coachInviteCodes, users } from "../db/schema";
+import { db } from "../../../db";
+import { coachAthletes, coachInviteCodes, users } from "../../../db/schema";
 import { unlinkCoachAthlete } from "./coachAthleteAccess";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

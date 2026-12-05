@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { Offer, Subscription } from "../../../../../../api/schemas/subscription.ts";
-import type { Pause, Payment } from "../../../../../../api/schemas/subscription.ts";
+import type { Offer, Subscription } from "../../../api/schemas/subscription.ts";
+import type { Pause, Payment } from "../../../api/schemas/subscription.ts";
 import {
   doesChangeAdvanceRevision,
   draftFromSubscription,

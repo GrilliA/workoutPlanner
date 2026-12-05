@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { CoachClientListItem } from "../../../../api/schemas/coach.ts";
+import type { CoachClientListItem } from "../../../api/schemas/coach.ts";
 import {
   CLIENT_FILTERS,
   clientFilterFromSearch,
