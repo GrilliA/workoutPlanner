@@ -26,7 +26,7 @@ import { colors, radii, spacing } from "../../../theme";
 import { formatInitials } from "../../../utils/initials";
 import { toRomeDateKey } from "../../../utils/romeCalendar";
 import { ChangeWorkoutSheet } from "../changeworkoutsheet";
-import { CoachingStatusRow } from "../coachingstatus";
+import { CoachingStatusRow } from "../../coaching";
 import {
   formatGreeting,
   formatLastSession,

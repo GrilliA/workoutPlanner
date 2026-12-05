@@ -6,10 +6,10 @@ Every feature is a **module** with one English name (14 modules), used in every 
 
 | Module | What it does | Web | Mobile | Backend | Depends on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `auth` | Login, register, tokens, password, profile | ✓ | ✓ | ✓ | — | to move |
-| `coaching` | Coach–athlete link: invite code, link, unlink | ✓ | ✓ | ✓ | — | web + backend moved; mobile "il mio coach" moves with `auth` |
+| `auth` | Login, register, tokens, password, profile, Account screens | ✓ | ✓ | ✓ | — | moved (web and mobile: screens only; the session in `src/auth` stays app core, like `@api`) |
+| `coaching` | Coach–athlete link: invite code, link, unlink | ✓ | ✓ | ✓ | — (mobile: `auth` for the sub-screen layout) | moved |
 | `today` | Coach inbox and activity feed | ✓ | | ✓ | clients, subscriptions, assignments, analytics | moved |
-| `clients` | Coach's client list with status (subscription, activity, risk), client detail pieces | ✓ | | ✓ | coaching, subscriptions | moved |
+| `clients` | Coach's client list with status (subscription, activity, risk), client detail pieces | ✓ | | ✓ | coaching, subscriptions, auth | moved |
 | `subscriptions` | Subscriptions, payments, pauses, offers, coaching status for the athlete | ✓ | | ✓ | coaching | moved |
 | `business` | Coach money KPIs | ✓ | | ✓ | subscriptions | moved |
 | `analytics` | Coach KPIs and alerts, athlete progress | ✓ | ✓ | ✓ | sessions, coaching | moved |
@@ -19,7 +19,7 @@ Every feature is a **module** with one English name (14 modules), used in every 
 | `schedule` | Today's program day, week, overrides | | | ✓ | programs | moved (backend only: no screen calls `/schedule`; the week strip is part of `home`) |
 | `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, analytics, assignments, coaching, subscriptions | moved |
 | `sessions` | Live session, rest timer, offline log and sync, session history | | ✓ | ✓ | programs, schedule, assignments | moved |
-| `waitlist` | Landing waitlist signups | | | ✓ | — | to move |
+| `waitlist` | Landing waitlist signups | | | ✓ | — | moved |
 
 Order: one module per branch, **vertical** (web + backend + mobile together). Visual map: the "Architettura a moduli" artifact.
 
@@ -65,7 +65,7 @@ fe / mobile  features/<module>          ← parse responses with the contract
 | `assignments` | `programassignments` |
 | `schedule` | `workoutscheduleoverrides` |
 | `sessions` | `workoutsessions`, `loggedsets` |
-| `waitlist` | waitlist signups (`be/src/waitlist/schema.ts`, to move into `db/schema`) |
+| `waitlist` | `waitlistsignups` |
 
 `users` is read by many modules (names, roles): they read it through `auth` services or a join in their own query, never write it.
 

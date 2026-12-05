@@ -2,7 +2,7 @@ import { Router, type RequestHandler } from "express";
 import { requireAuth } from "../middleware/requireAuth";
 import { getAuthUser } from "../types/auth";
 import { athleteRouter } from "./athlete";
-import { authRouter } from "./auth";
+import { authRouter } from "../modules/auth";
 import { catalogRouter } from "../modules/catalog";
 import { coachRouter } from "./coach";
 import { exerciseByIdRouter, findWorkoutForUser, workoutsRouter } from "../modules/programs";

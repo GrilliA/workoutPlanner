@@ -1,4 +1,4 @@
-import { WAITLIST_ROLES, type WaitlistRole } from "./schema";
+import { WAITLIST_ROLES, type WaitlistRole } from "../../../db/schema";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REF_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;

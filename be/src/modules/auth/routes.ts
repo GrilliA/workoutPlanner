@@ -1,18 +1,18 @@
 import { Router, type Request, type Response } from "express";
 import { and, eq, isNull } from "drizzle-orm";
-import { db } from "../db";
-import { refreshTokens, users } from "../db/schema";
-import { authRateLimit } from "../middleware/authRateLimit";
-import { sessionRequestOriginAllowed } from "../middleware/cors";
-import { requireAuth } from "../middleware/requireAuth";
-import { signAccessToken, toAuthUser } from "../services/accessToken";
-import { hashPassword, verifyPassword } from "../services/password";
+import { db } from "../../db";
+import { refreshTokens, users } from "../../db/schema";
+import { authRateLimit } from "../../middleware/authRateLimit";
+import { sessionRequestOriginAllowed } from "../../middleware/cors";
+import { requireAuth } from "../../middleware/requireAuth";
+import { signAccessToken, toAuthUser } from "./services/accessToken";
+import { hashPassword, verifyPassword } from "./services/password";
 import {
   validateLoginInput,
   validateRegisterInput,
   validateUpdateProfileInput,
   validateChangePasswordInput,
-} from "../services/authValidation";
+} from "./services/authValidation";
 import {
   REFRESH_COOKIE_NAME,
   clearRefreshCookie,
@@ -22,8 +22,8 @@ import {
   rotateRefreshSession,
   setRefreshCookie,
   startAuthSession,
-} from "../services/refreshToken";
-import type { AuthenticatedRequest } from "../types/auth";
+} from "./services/refreshToken";
+import type { AuthenticatedRequest } from "../../types/auth";
 
 export const authRouter = Router();
 
