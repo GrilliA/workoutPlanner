@@ -29,7 +29,7 @@ Every feature is a module in `src/features/<module>/`, with the same name on mob
 - Inside the module, relative paths as usual.
 - Pages in `pages/` stay thin: they read the route and compose modules.
 
-Modules moved so far: `programs`, `catalog`, `clients`, `subscriptions`, `coaching`. The others still live under their page and move one per branch.
+Modules moved so far: `programs`, `catalog`, `clients`, `subscriptions`, `coaching`, `today`, `business`, `assignments`, `analytics`. The others still live under their page and move one per branch.
 
 ## Folders and files
 

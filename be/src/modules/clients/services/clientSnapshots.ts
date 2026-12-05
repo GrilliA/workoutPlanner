@@ -12,7 +12,7 @@ import {
 import { listCoachAthletes } from "../../coaching";
 import { churnRisk } from "./churnRisk";
 import { FREQUENCY_WINDOW_DAYS, trainingFrequency } from "./clientActivity";
-import { addRomeDays, toRomeDateKey } from "../../../services/stats";
+import { addRomeDays, toRomeDateKey } from "../../../utils/romeCalendar";
 import {
   subscriptionState,
   type PauseDates,

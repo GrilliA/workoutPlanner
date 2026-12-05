@@ -11,7 +11,7 @@ import {
   type SetPrescription,
 } from "./exerciseSetValidation";
 import { deriveImageUrlEnd } from "../../catalog";
-import { MAX_SETS_PER_EXERCISE } from "../../../services/sessionValidation";
+import { MAX_SETS_PER_EXERCISE } from "./exerciseSetValidation";
 
 type ExerciseRow = typeof exercises.$inferSelect;
 

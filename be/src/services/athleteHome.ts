@@ -7,12 +7,8 @@ import {
   getUpcomingAssignmentForAthlete,
 } from "../modules/assignments";
 import { getAthleteCoach } from "../modules/coaching";
-import {
-  ROLLING_WINDOW_DAYS,
-  computeSessionVolumeKg,
-  groupLoggedSetsBySession,
-  isWithinRollingWindow,
-} from "./stats";
+import { isWithinRollingWindow, ROLLING_WINDOW_DAYS } from "../modules/analytics";
+import { computeSessionVolumeKg, groupLoggedSetsBySession } from "../modules/sessions";
 import {
   listEnrichedWorkoutDays,
   resolveWorkoutDayForDate,

@@ -1,9 +1,9 @@
 import { INBOX_SEVERITIES, type InboxSeverity } from "../../../db/schema/coachinboxhandled";
-import { computeE1RM } from "../../../services/analytics";
+import { computeE1RM } from "../../analytics";
 import { daysUntilExpiry } from "../../assignments";
 import { churnRisk, STATUSES_WITH_DUE_DATE, type ChurnRisk } from "../../clients";
 import type { TrainingFrequency, ClientSubscriptionSummary } from "../../clients";
-import { addRomeDays, toRomeDateKey } from "../../../services/stats";
+import { addRomeDays, toRomeDateKey } from "../../../utils/romeCalendar";
 
 /** Rome days of the record window, today included. The record query reads from one day earlier. */
 export const PERSONAL_RECORD_WINDOW_DAYS = 7;

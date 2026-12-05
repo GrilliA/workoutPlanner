@@ -10,7 +10,6 @@ import { getAuthUser } from "../../../types/auth";
 import { exercisesRouter } from "./exercises";
 import { workoutDaysRouter } from "./workoutdays";
 import { workoutScheduleRouter } from "../../../routes/workoutschedule";
-import { workoutSessionsRouter } from "../../../routes/sessions";
 import { ensureDefaultWorkoutDay, listEnrichedWorkoutDays } from "../services/workoutDayAccess";
 import {
   saveWorkoutProgram,
@@ -310,22 +309,3 @@ workoutsRouter.use("/:workoutId/schedule", async (req, res, next) => {
 
   next();
 }, workoutScheduleRouter);
-
-workoutsRouter.use("/:workoutId/sessions", async (req, res, next) => {
-  const user = getAuthUser(req);
-  const workoutId = Number(req.params.workoutId);
-
-  if (Number.isNaN(workoutId)) {
-    res.status(400).json({ error: "Invalid workout id" });
-    return;
-  }
-
-  const workout = await findWorkoutForUser(workoutId, user.id);
-
-  if (!workout) {
-    res.status(404).json({ error: "Workout not found" });
-    return;
-  }
-
-  next();
-}, workoutSessionsRouter);

@@ -16,14 +16,10 @@ import {
 import { coachingRouter, getCoachAthlete } from "../modules/coaching";
 import { clientsRouter, validateResetPasswordInput } from "../modules/clients";
 import { coachTemplatesRouter } from "../modules/programs";
-import { loadSessionHistoryPage } from "../services/sessionHistoryAccess";
+import { coachAnalyticsRouter } from "../modules/analytics";
+import { loadSessionHistoryPage } from "../modules/sessions";
 import { hashPassword } from "../services/password";
 import { getAuthUser } from "../types/auth";
-import {
-  loadCoachAnalyticsOverview,
-  loadCoachAthleteAnalytics,
-  parseStatsRange,
-} from "../services/coachAnalytics";
 
 export const coachRouter = Router();
 
@@ -35,6 +31,7 @@ coachRouter.use(coachTemplatesRouter);
 coachRouter.use(coachingRouter);
 coachRouter.use(clientsRouter);
 coachRouter.use(coachAssignmentsRouter);
+coachRouter.use(coachAnalyticsRouter);
 
 
 coachRouter.get("/dashboard", async (req, res) => {
@@ -44,33 +41,6 @@ coachRouter.get("/dashboard", async (req, res) => {
     listCoachRecentActivity(coach.id),
   ]);
   res.json({ ...stats, recentActivity });
-});
-
-coachRouter.get("/analytics/overview", async (req, res) => {
-  const coach = getAuthUser(req);
-  const range = parseStatsRange(req.query.range) ?? "4w";
-  const overview = await loadCoachAnalyticsOverview(coach.id, range);
-  res.json(overview);
-});
-
-coachRouter.get("/analytics/clients/:athleteId", async (req, res) => {
-  const coach = getAuthUser(req);
-  const athleteId = Number(req.params.athleteId);
-  const range = parseStatsRange(req.query.range) ?? "4w";
-
-  if (!Number.isInteger(athleteId) || athleteId < 1) {
-    res.status(400).json({ error: "Invalid athlete id" });
-    return;
-  }
-
-  const detail = await loadCoachAthleteAnalytics(coach.id, athleteId, range);
-
-  if (!detail) {
-    res.status(404).json({ error: "Client not found" });
-    return;
-  }
-
-  res.json(detail);
 });
 
 coachRouter.get("/clients/:athleteId", async (req, res) => {

@@ -121,7 +121,7 @@ Se qualcosa non torna: screenshot + ora + passo, e da USB `adb logcat -d | grep 
 
 ### 2026-10-16 — Allenamento offline
 
-- **Cosa:** durante la sessione le serie stanno nel diario sul telefono (`src/features/session/offlineSessionLog.ts`, file `Documents/session/<userId>/offline-log.json`), scritto a ogni azione. TERMINA mette in coda la chiusura e manda tutto in un `PATCH` quando c'è rete (`offlineSessionStore.ts`, `offlineSessionSync.ts`). La schermata si apre da `bundle.json` anche senza rete; l'app parte offline con l'utente salvato; Home mostra "Riprendi", l'attesa di sincronizzazione o il conflitto.
+- **Cosa:** durante la sessione le serie stanno nel diario sul telefono (`src/features/sessions/offlineSessionLog.ts`, file `Documents/session/<userId>/offline-log.json`), scritto a ogni azione. TERMINA mette in coda la chiusura e manda tutto in un `PATCH` quando c'è rete (`offlineSessionStore.ts`, `offlineSessionSync.ts`). La schermata si apre da `bundle.json` anche senza rete; l'app parte offline con l'utente salvato; Home mostra "Riprendi", l'attesa di sincronizzazione o il conflitto.
 - **Perché:** in palestra la rete manca spesso; prima una serie offline dava errore e si perdeva chiudendo l'app. Una sola richiesta a fine allenamento è più semplice di una coda per serie e il server la accetta anche ripetuta. Dettaglio e alternative scartate in `WORKBOOK.md` (decisione 2026-10-16).
 
 ### 2026-08-25 — Card esercizio con movimento

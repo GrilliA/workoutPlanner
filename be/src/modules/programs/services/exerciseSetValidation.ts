@@ -1,5 +1,7 @@
 import { LOAD_UNITS, type LoadUnit } from "../../../db/schema/exercisesets";
-import { MAX_SETS_PER_EXERCISE } from "../../../services/sessionValidation";
+
+/** Highest setNumber an athlete can log, and the most sets a coach can prescribe per exercise. */
+export const MAX_SETS_PER_EXERCISE = 30;
 
 export type SetPrescription = {
   setNumber: number;

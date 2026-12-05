@@ -1,6 +1,6 @@
 import type { PeriodUnit } from "../../../db/schema/coachoffers";
 import { addPeriods, hasSubscriptionEnded, subscriptionState, type PauseDates } from "../../subscriptions";
-import { addRomeDays } from "../../../services/stats";
+import { addRomeDays } from "../../../utils/romeCalendar";
 
 /** The months of the business page: the current one and the ones before it. */
 const BUSINESS_RANGES = ["6m", "12m"] as const;

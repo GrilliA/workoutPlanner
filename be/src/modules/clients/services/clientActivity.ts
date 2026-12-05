@@ -1,4 +1,4 @@
-import { addRomeDays } from "../../../services/stats";
+import { addRomeDays } from "../../../utils/romeCalendar";
 
 /** Days of the window, today included. R5 reuses this rule for the drop-out risk. */
 export const FREQUENCY_WINDOW_DAYS = 14;

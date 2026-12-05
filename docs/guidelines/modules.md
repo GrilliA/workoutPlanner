@@ -8,17 +8,17 @@ Every feature is a **module** with one English name (14 modules), used in every 
 | --- | --- | --- | --- | --- | --- | --- |
 | `auth` | Login, register, tokens, password, profile | ✓ | ✓ | ✓ | — | to move |
 | `coaching` | Coach–athlete link: invite code, link, unlink | ✓ | ✓ | ✓ | — | web + backend moved; mobile "il mio coach" moves with `auth` |
-| `today` | Coach inbox and activity feed | ✓ | | ✓ | clients, subscriptions, assignments | moved |
+| `today` | Coach inbox and activity feed | ✓ | | ✓ | clients, subscriptions, assignments, analytics | moved |
 | `clients` | Coach's client list with status (subscription, activity, risk), client detail pieces | ✓ | | ✓ | coaching, subscriptions | moved |
 | `subscriptions` | Subscriptions, payments, pauses, offers, coaching status for the athlete | ✓ | | ✓ | coaching | moved |
 | `business` | Coach money KPIs | ✓ | | ✓ | subscriptions | moved |
-| `analytics` | Coach KPIs and alerts, athlete progress | ✓ | ✓ | ✓ | sessions | to move |
+| `analytics` | Coach KPIs and alerts, athlete progress | ✓ | ✓ | ✓ | sessions, coaching | moved |
 | `programs` | Program builder: templates, client programs, athlete programs | ✓ | ✓ | ✓ | catalog | moved |
 | `assignments` | Program assigned to a client, athlete's active program, programs of a client | ✓ | ✓ | ✓ | programs, coaching | moved |
 | `catalog` | Exercise catalog search, media, i18n | ✓ | ✓ | ✓ | — | moved |
 | `schedule` | Today's program day, week, overrides | | ✓ | ✓ | programs | to move |
 | `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, coaching, subscriptions | to move |
-| `sessions` | Live session, rest timer, offline log and sync | | ✓ | ✓ | programs | to move |
+| `sessions` | Live session, rest timer, offline log and sync, session history | | ✓ | ✓ | programs, assignments | moved |
 | `waitlist` | Landing waitlist signups | | | ✓ | — | to move |
 
 Order: one module per branch, **vertical** (web + backend + mobile together). Visual map: the "Architettura a moduli" artifact.
@@ -48,7 +48,7 @@ fe / mobile  features/<module>          ← parse responses with the contract
 - **Change the database** (column, table, index): schema + migration + the owner's service mapping. The contract stays the same, so web and mobile do not change.
 - **Change the contract**: it is an API change. Update backend, web and mobile in the same PR.
 - The schema stays in `be/src/db/schema/`, one file per table, as today.
-- Contracts move into `packages/shared/src/contracts/` one module at a time (see [`packages/shared/README.md`](../../packages/shared/README.md)); `fe/src/api/schemas/` and `mobile/src/api/schemas/` re-export them. Moved: `programs` (workout, workoutday, exercise). Still two copies: the others; `catalog` differs on purpose (mobile accepts missing fields).
+- Contracts move into `packages/shared/src/contracts/` one module at a time (see [`packages/shared/README.md`](../../packages/shared/README.md)); `fe/src/api/schemas/` and `mobile/src/api/schemas/` re-export them. Moved: `programs` (workout, workoutday, exercise). Shared mappers: `analytics` (weekly chart, period options, labels in `@shared/analytics`). Still two copies: the others; `catalog` differs on purpose (mobile accepts missing fields).
 - API URLs stay as they are today (`/coach/clients`, `/workouts`…). Modules own them; renaming them is a separate decision.
 
 ### Table owners

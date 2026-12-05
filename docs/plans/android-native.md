@@ -212,7 +212,7 @@ Fonte: `mobile/app/(app)/workouts.tsx`, `mobile/app/workout/[workoutId].tsx`, `m
 
 ### N7 — Sessione: logging serie + recupero in-app
 
-Fonte: `mobile/app/session/[sessionId].tsx`, `mobile/src/features/session/`, `mobile/src/api/sessions.ts`.
+Fonte: `mobile/app/session/[sessionId].tsx`, `mobile/src/features/sessions/`, `mobile/src/api/sessions.ts`.
 
 - Pager esercizi, card esercizio con media (flip 0.jpg / 1.jpg), serie precedenti (`loadPreviousSets`), default di log (`logDefaults`), aggiungi / modifica / elimina serie, completa sessione → `SessionComplete`.
 - Timer di recupero **in-app** (card + haptics), stato che sopravvive a rotazione e process death (`SavedStateHandle` + orario di fine assoluto, come `useRestTimer`).
@@ -220,13 +220,13 @@ Fonte: `mobile/app/session/[sessionId].tsx`, `mobile/src/features/session/`, `mo
 
 ### N8 — Progressi
 
-Fonte: `mobile/app/(app)/stats.tsx`, `mobile/src/features/stats/`, `GET /stats?range=`, `GET /sessions/history`.
+Fonte: `mobile/app/(app)/stats.tsx`, `mobile/src/features/analytics/`, `GET /stats?range=`, `GET /sessions/history`.
 
 - Filtro periodo, KPI grid, grafico settimanale (Canvas Compose, niente librerie grafici salvo motivazione nella PR), card volume, progressione esercizio, storico sessioni. Porting dei mapper + `mapProgressStats.test.ts`.
 
 ### N9 — Notifica recupero + fine sessione + deep link
 
-Fonte: `mobile/modules/rest-timer-notification/` (Kotlin già scritto), `mobile/src/features/session/restTimerNotifications.ts`, `useRestNotificationRouting.ts`, `CelebrationView.tsx`, `mobile/app/session/complete.tsx`.
+Fonte: `mobile/modules/rest-timer-notification/` (Kotlin già scritto), `mobile/src/features/sessions/restTimerNotifications.ts`, `useRestNotificationRouting.ts`, `CelebrationView.tsx`, `mobile/app/session/complete.tsx`.
 
 - Notifica ongoing con countdown di sistema (riuso del codice Kotlin del modulo Expo, senza il bridge), Live Update Android 16, azione "Salta", notifica di fine anche ad app chiusa (`AlarmManager` esatto o `WorkManager`, scelta motivata), permesso `POST_NOTIFICATIONS`.
 - Deep link `traccia://session/<id>` (e `?rest=skip`) su `Session`. Schema `traccia` anche nell'app Expo: documentare nel README quale app lo riceve quando sono installate entrambe.
