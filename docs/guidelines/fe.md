@@ -67,7 +67,7 @@ Aliases: `@api`, `@api/*`, `@auth`, `@auth/*`, `@components/*`, `@features/*`, `
 - Pure mappers for data transforms (no I/O, no mutation)
 - Thin hooks live under the feature `api/` folder when they add something beyond `useQuery` (`useCoachToday` writes and reload, analytics range, 404 + `setData`). One-resource GET: call `useQuery` in the page. Mapping lives in `mappers/`. Page-level GET failure throws `ApiError` so `ErrorBoundary` shows `PageError` once (other throws stay generic); empty data is for empty success; 404 stays a not-found empty state. Section fetches toast via `useQuery({ throwOnError: false, onError })` and do not take down the page.
 - Separate components, not `StatCard.Skeleton = …`
-- No business logic in JSX or large `useEffect` blocks
+- Compute values derived from props and state during render. For example, `const visibleClients = clients.filter(matchesSelectedStatus)` keeps the filtered list in sync on each render. Put business decisions in pure functions, user-triggered writes in handlers, and synchronization with external systems in effects.
 - Fields that always move together = **one state object**, not N `useState`s
 - No default `useCallback` / `useMemo`. Use them only when a `memo()` child or a hook dependency array needs a stable identity. A handler passed to `Button`, `onClick`, or any unmemoized component does not. Cheap derived values (query parse, small map) stay inline.
 
