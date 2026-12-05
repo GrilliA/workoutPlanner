@@ -1,5 +1,5 @@
 import type { PeriodUnit } from "../../../db/schema/coachoffers";
-import { dayBefore } from "../../../services/assignmentStatus";
+import { dayBefore } from "../../../utils/romeCalendar";
 import { addRomeDays } from "../../../services/stats";
 
 const EXPIRING_WINDOW_DAYS = 7;

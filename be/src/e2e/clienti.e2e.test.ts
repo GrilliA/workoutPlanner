@@ -5,7 +5,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 import { eq } from "drizzle-orm";
-import { todayInRome } from "../services/assignmentStatus";
+import { todayInRome } from "../utils/romeCalendar";
 
 type JsonObject = Record<string, unknown>;
 type ApiResponse = { status: number; body: unknown };

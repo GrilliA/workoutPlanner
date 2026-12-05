@@ -1,6 +1,6 @@
 import { PERIOD_UNITS, type PeriodUnit } from "../../../db/schema/coachoffers";
 import { PAYMENT_METHODS, type PaymentMethod } from "../../../db/schema/subscriptionpayments";
-import { isValidIsoDate } from "../../../services/assignmentStatus";
+import { isValidIsoDate } from "../../../utils/romeCalendar";
 import { addRomeDays } from "../../../services/stats";
 import { PAYMENT_STARTS, pauseLengthDays, type PauseDates, type PaymentStart } from "./subscription";
 

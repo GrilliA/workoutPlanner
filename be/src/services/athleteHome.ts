@@ -2,7 +2,7 @@ import { and, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
 import { db } from "../db";
 import { loggedSets, workoutDays, workoutSessions, workouts } from "../db/schema";
 import { athleteCoachingFrom, type AthleteCoaching, loadSubscriptionDetail } from "../modules/subscriptions";
-import { getActiveAssignmentForAthlete } from "./coachDashboard";
+import { getActiveAssignmentForAthlete } from "../modules/assignments";
 import { getAthleteCoach } from "../modules/coaching";
 import {
   ROLLING_WINDOW_DAYS,

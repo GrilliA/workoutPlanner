@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { getAuthUser } from "../../types/auth";
-import { todayInRome } from "../../services/assignmentStatus";
+import { todayInRome } from "../../utils/romeCalendar";
 import { listCoachClientRows } from "./services/clientSnapshots";
 
 /** The coach's client list with subscription, activity and risk. Mounted by coachRouter. */

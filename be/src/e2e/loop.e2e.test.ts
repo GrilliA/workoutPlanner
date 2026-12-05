@@ -6,7 +6,7 @@ import type { AddressInfo } from "node:net";
 import { after, before, describe, it } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { sql } from "drizzle-orm";
-import { dayBefore, todayInRome } from "../services/assignmentStatus";
+import { dayBefore, todayInRome } from "../utils/romeCalendar";
 
 type JsonObject = Record<string, unknown>;
 

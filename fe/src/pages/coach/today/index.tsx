@@ -1,4 +1,4 @@
-import { TodayPage } from "./todayPage";
+import { TodayPage } from "@features/today";
 
 export default function CoachTodayPage() {
   return <TodayPage />;
