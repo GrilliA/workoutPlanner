@@ -67,7 +67,6 @@ export function SubscriptionForm({
 
   const save = useMutation({
     mutationFn: (input: SubscriptionInput) => saveCoachClientSubscription(athleteId, input),
-    fallback: SAVE_ERROR,
     onSuccess: (detail) => {
       toast.success(isEditing ? "Abbonamento aggiornato" : "Abbonamento creato");
       onSaved(detail);

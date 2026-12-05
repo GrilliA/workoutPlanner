@@ -51,7 +51,6 @@ export function OfferForm({ offer, onSaved, onCancel, onWriteError }: OfferFormP
 
   const create = useMutation({
     mutationFn: createCoachOffer,
-    fallback: CREATE_ERROR,
     onSuccess: () => {
       toast.success("Offerta aggiunta");
       setDraft(EMPTY_OFFER_DRAFT);
@@ -63,7 +62,6 @@ export function OfferForm({ offer, onSaved, onCancel, onWriteError }: OfferFormP
   const update = useMutation({
     mutationFn: (variables: { offerId: number; patch: OfferPatch }) =>
       updateCoachOffer(variables.offerId, variables.patch),
-    fallback: UPDATE_ERROR,
     onSuccess: () => {
       toast.success("Offerta aggiornata");
       onSaved();

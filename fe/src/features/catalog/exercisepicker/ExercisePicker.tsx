@@ -36,6 +36,8 @@ export function ExercisePicker({
   required = false,
   autoFocus = false,
 }: ExercisePickerProps) {
+  // Two pickers can be open at once (add form and edit form): each needs its own id.
+  const inputId = useId();
   const listId = useId();
   const resultId = (index: number) => `${listId}-result-${index}`;
   const inputRef = useRef<HTMLInputElement>(null);
@@ -118,7 +120,7 @@ export function ExercisePicker({
     <div className="exercise-picker">
       <Input
         ref={inputRef}
-        id="picker-exercise-name"
+        id={inputId}
         label="Nome esercizio"
         value={pickerExercise.name}
         onChange={(event) => handleInputChange(event.target.value)}

@@ -45,7 +45,6 @@ export function PaymentHistory({
 
   const undo = useMutation({
     mutationFn: (paymentId: number) => undoCoachClientPayment(athleteId, paymentId),
-    fallback: UNDO_ERROR,
     onSuccess: () => {
       toast.success("Pagamento annullato");
       onChanged();

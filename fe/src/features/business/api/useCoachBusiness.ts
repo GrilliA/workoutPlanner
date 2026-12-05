@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ApiError, getCoachBusiness, useQuery, type BusinessRange } from "@api";
 import { toast } from "@components/toast";
 import { mapCoachBusiness } from "../mappers/business";
-import { rangeFilterState, type RangeRequest } from "./rangeRequest";
+import { rangeFilterState, type RangeRequest } from "@utils/rangeRequest";
 
 const LOAD_ERROR = "Impossibile caricare i numeri business";
 
@@ -12,7 +12,7 @@ const LOAD_ERROR = "Impossibile caricare i numeri business";
  * and toasts.
  */
 export function useCoachBusiness() {
-  const [requested, setRequested] = useState<RangeRequest>({ range: "6m", id: 0 });
+  const [requested, setRequested] = useState<RangeRequest<BusinessRange>>({ range: "6m", id: 0 });
   const [failedRequestId, setFailedRequestId] = useState<number | null>(null);
 
   const { data } = useQuery({
@@ -22,7 +22,6 @@ export function useCoachBusiness() {
       // The range the server answered for, not the one asked: the filter follows the numbers.
       return { view: mapCoachBusiness(business), loaded: { range: business.range, id: requested.id } };
     },
-    fallback: LOAD_ERROR,
     keepPreviousData: true,
     throwOnError: (_error, current) => current === undefined,
     onError: (error) => {

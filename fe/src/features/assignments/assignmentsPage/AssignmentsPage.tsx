@@ -22,7 +22,6 @@ export function AssignmentsPage() {
   const { assignments, setAssignments, loading } = useAssignments();
   const revoke = useMutation({
     mutationFn: revokeCoachAssignment,
-    fallback: "Revoca fallita",
     onSuccess: (updated) => {
       setAssignments((rows) =>
         rows.map((row) => (row.id === updated.id ? updated : row)),

@@ -7,7 +7,6 @@ import "../style.css";
 export default function TemplatesPage() {
   const { data, isPending } = useQuery({
     queryFn: getCoachTemplates,
-    fallback: "Impossibile caricare i template",
   });
   const templates = data ?? [];
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@components/button";
+import { useTemporaryFlag } from "@utils/useTemporaryFlag";
 import {
   parseSchedaTxt,
   SCHEDA_TXT_AI_PROMPT,
@@ -7,6 +8,8 @@ import {
   type ParsedScheda,
 } from "@shared/schedaTxt";
 import "./style.css";
+
+const COPIED_MS = 2000;
 
 type SchedaTxtPasteProps = {
   onApply: (parsed: ParsedScheda) => void;
@@ -17,7 +20,7 @@ type SchedaTxtPasteProps = {
 export function SchedaTxtPaste({ onApply, compact = false }: SchedaTxtPasteProps) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, showCopied] = useTemporaryFlag(COPIED_MS);
 
   const handleParse = () => {
     const result = parseSchedaTxt(text);
@@ -33,8 +36,7 @@ export function SchedaTxtPaste({ onApply, compact = false }: SchedaTxtPasteProps
   const handleCopyPrompt = async () => {
     try {
       await navigator.clipboard.writeText(SCHEDA_TXT_AI_PROMPT);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      showCopied();
     } catch {
       setError("Impossibile copiare il prompt");
     }

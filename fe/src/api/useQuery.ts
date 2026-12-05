@@ -14,7 +14,6 @@ type ThrowOnError<T> =
 type QueryOptions<T> = {
   queryFn: (context: QueryFnContext) => Promise<T>;
   queryKey?: readonly unknown[];
-  fallback: string;
   throwOnError?: ThrowOnError<T>;
   onError?: (error: ApiError) => void;
   keepPreviousData?: boolean;
@@ -22,13 +21,13 @@ type QueryOptions<T> = {
 
 type QueryState<T> = {
   data: T | undefined;
-  error: ApiError | null;
+  /** An ApiError the options chose to throw, or a programming error (always thrown). */
+  error: Error | null;
   status: "pending" | "success";
 };
 
 type QueryLiveOptions<T> = {
   queryFn: (context: QueryFnContext) => Promise<T>;
-  fallback: string;
   throwOnError: ThrowOnError<T>;
   onError?: (error: ApiError) => void;
   keepPreviousData: boolean;
@@ -44,7 +43,6 @@ const shouldThrow = <T>(
 export function useQuery<T>({
   queryFn,
   queryKey = EMPTY_QUERY_KEY,
-  fallback,
   throwOnError = true,
   onError,
   keepPreviousData = false,
@@ -57,7 +55,6 @@ export function useQuery<T>({
   const dataRef = useRef(state.data);
   const optionsRef = useRef<QueryLiveOptions<T>>({
     queryFn,
-    fallback,
     throwOnError,
     onError,
     keepPreviousData,
@@ -67,12 +64,11 @@ export function useQuery<T>({
     dataRef.current = state.data;
     optionsRef.current = {
       queryFn,
-      fallback,
-      throwOnError,
+    throwOnError,
       onError,
       keepPreviousData,
     };
-  }, [state.data, queryFn, fallback, throwOnError, onError, keepPreviousData]);
+  }, [state.data, queryFn, throwOnError, onError, keepPreviousData]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -101,8 +97,16 @@ export function useQuery<T>({
         }
 
         const options = optionsRef.current;
-        const error = ApiError.from(err, options.fallback);
         const data = dataRef.current;
+
+        // apiRequest turns every network, HTTP and response failure into an ApiError: anything
+        // else is a bug in a queryFn or a mapper, and goes to the ErrorBoundary as it is.
+        if (!(err instanceof ApiError)) {
+          setState({ data, error: err instanceof Error ? err : new Error(String(err)), status: "success" });
+          return;
+        }
+
+        const error = err;
 
         if (shouldThrow(options.throwOnError, error, data)) {
           setState({
@@ -131,11 +135,11 @@ export function useQuery<T>({
     throw state.error;
   }
 
-  const setData = (update: T | ((prev: T | undefined) => T)) => {
+  const setData = (update: T | ((prev: T | undefined) => T | undefined)) => {
     setState((current) => ({
       data:
         typeof update === "function"
-          ? (update as (prev: T | undefined) => T)(current.data)
+          ? (update as (prev: T | undefined) => T | undefined)(current.data)
           : update,
       error: null,
       status: "success",

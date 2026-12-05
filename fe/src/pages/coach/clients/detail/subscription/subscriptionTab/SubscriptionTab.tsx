@@ -123,7 +123,7 @@ export function SubscriptionTab({ athleteId }: SubscriptionTabProps) {
       <ClientTabs athleteId={athleteId} activeTab="subscription" />
 
       {isLoading ? (
-        <div className="loading" role="status">
+        <div className="subscription-tab__loading" role="status">
           <span className="sr-only">Caricamento…</span>
           <Skeleton height="12rem" />
           <Skeleton height="8rem" />
@@ -155,15 +155,15 @@ export function SubscriptionTab({ athleteId }: SubscriptionTabProps) {
       ) : null}
 
       {detail !== null ? (
-        <div className="content">
+        <div className="subscription-tab__content">
           {isEnded ? (
-            <p className="ended-notice" id={ENDED_NOTICE_ID}>
+            <p className="subscription-tab__ended-notice" id={ENDED_NOTICE_ID}>
               Abbonamento chiuso: riprendilo per registrare pagamenti o pause
             </p>
           ) : null}
 
-          <div className="overview">
-            <div className="column">
+          <div className="subscription-tab__overview">
+            <div className="subscription-tab__column">
               {openForm === "edit" ? (
                 <SubscriptionForm
                   athleteId={athleteId}

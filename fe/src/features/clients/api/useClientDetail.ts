@@ -14,7 +14,6 @@ export function useClientDetail(athleteId: number) {
         throw err;
       }
     },
-    fallback: "Impossibile caricare il cliente",
   });
 
   const setDetail = (

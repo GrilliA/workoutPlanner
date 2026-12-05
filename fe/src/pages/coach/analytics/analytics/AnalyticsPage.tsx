@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { BusyRegion } from "@components/busyRegion";
 import { PageHeader } from "@components/pageHeader";
 import { AlertsTable } from "../alertstable";
 import { AnalyticsSkeleton } from "../analyticsskeleton";
@@ -10,24 +11,26 @@ import "../../style.css";
 import "./style.css";
 
 export function AnalyticsPage() {
-  const { data, loading, range, setRange } = useCoachAnalytics("4w");
+  const { view, range, isRefreshing, selectRange } = useCoachAnalytics();
+  const isEmpty = view !== undefined && view.isEmpty;
+  const hasNumbers = view !== undefined && !view.isEmpty;
 
   return (
     <div className="coach-page page-container page-container--wide analytics-page">
       <PageHeader
         title="Analisi"
         subtitle={
-          data
-            ? data.periodLabel
-            : "Monitoraggio attività e segnali del portafoglio"
+          view === undefined
+            ? "Monitoraggio attività e segnali del portafoglio"
+            : view.periodLabel
         }
       />
 
-      <PeriodFilter value={range} onChange={setRange} />
+      <PeriodFilter value={range} onChange={selectRange} />
 
-      {loading ? <AnalyticsSkeleton /> : null}
+      {view === undefined ? <AnalyticsSkeleton /> : null}
 
-      {!loading && (!data || data.isEmpty) ? (
+      {isEmpty ? (
         <section className="analytics-page__empty">
           <h2>Nessun cliente collegato</h2>
           <p className="coach-empty">
@@ -45,12 +48,12 @@ export function AnalyticsPage() {
         </section>
       ) : null}
 
-      {!loading && data && !data.isEmpty ? (
-        <>
-          <KpiGrid items={data.kpis} />
-          <WeeklyChart model={data.weeklyChart} />
-          <AlertsTable rows={data.alertRows} />
-        </>
+      {hasNumbers ? (
+        <BusyRegion busy={isRefreshing} label="Aggiornamento…">
+          <KpiGrid items={view.kpis} />
+          <WeeklyChart model={view.weeklyChart} />
+          <AlertsTable rows={view.alertRows} />
+        </BusyRegion>
       ) : null}
     </div>
   );

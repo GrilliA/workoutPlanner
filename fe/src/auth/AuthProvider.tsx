@@ -85,13 +85,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState(authenticatedState(user));
   };
 
+  // Leaving always works on this device: if the server is unreachable, its refresh token
+  // simply expires, so a failed request must not keep the coach signed in.
   const logout = async () => {
-    try {
-      await authApi.logout();
-    } finally {
-      authStore.clear();
-      setState(anonymousState());
-    }
+    await authApi.logout().catch(() => undefined);
+    authStore.clear();
+    setState(anonymousState());
   };
 
   const setUser = (user: AuthUser) => {

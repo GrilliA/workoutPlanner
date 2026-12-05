@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   ApiError,
   getCoachInviteCode,
@@ -9,20 +8,21 @@ import {
 } from "@api";
 import { Button } from "@components/button";
 import { toast } from "@components/toast";
+import { useTemporaryFlag } from "@utils/useTemporaryFlag";
 import { PageHeader } from "@components/pageHeader";
 import { CoachCard, CoachCardListSkeleton } from "@pages/coach/coachCard";
 import "@pages/coach/style.css";
 import "./style.css";
 
+const COPIED_MS = 2000;
+
 export function InviteClientPage() {
   const { data: code, isPending, setData: setCode } = useQuery({
     queryFn: async ({ signal }) => (await getCoachInviteCode({ signal })).code,
-    fallback: "Impossibile caricare il codice invito",
   });
-  const [copied, setCopied] = useState(false);
+  const [copied, showCopied] = useTemporaryFlag(COPIED_MS);
   const rotate = useMutation<void, CoachInviteCode>({
     mutationFn: () => rotateCoachInviteCode(),
-    fallback: "Rigenerazione fallita",
     onSuccess: (invite) => {
       setCode(invite.code);
       toast.success("Nuovo codice generato");
@@ -39,8 +39,7 @@ export function InviteClientPage() {
 
     try {
       await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      showCopied();
     } catch {
       toast.error("Impossibile copiare il codice");
     }

@@ -22,7 +22,6 @@ export function AccountSettings() {
 
   const saveProfile = useMutation({
     mutationFn: updateProfile,
-    fallback: "Impossibile aggiornare il profilo",
     onSuccess: ({ user: updated }) => {
       setUser(updated);
       setName(updated.name ?? "");
@@ -35,7 +34,6 @@ export function AccountSettings() {
 
   const savePassword = useMutation({
     mutationFn: changePassword,
-    fallback: "Impossibile aggiornare la password",
     onSuccess: () => {
       setCurrentPassword("");
       setNewPassword("");

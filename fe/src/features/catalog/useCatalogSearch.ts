@@ -65,7 +65,6 @@ export function useCatalogSearch(minChars = 2): CatalogSearchState {
         };
       }
     },
-    fallback: "Ricerca catalogo non disponibile",
     keepPreviousData: true,
     throwOnError: false,
   });

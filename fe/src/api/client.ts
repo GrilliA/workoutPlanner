@@ -17,9 +17,6 @@ export class ApiError extends Error {
     this.status = status;
   }
 
-  static from(err: unknown, fallback: string): ApiError {
-    return err instanceof ApiError ? err : new ApiError(400, fallback);
-  }
 
   static messageFrom(err: unknown, fallback: string): string {
     if (!(err instanceof ApiError)) {
@@ -60,9 +57,10 @@ type RequestOptions<TResponse> = {
   signal?: AbortSignal;
 };
 
-const AUTH_PATH_PREFIX = "/auth/";
+/** Endpoints that open or close the session: a 401 there is the answer, not an expired token. */
+const SESSION_PATHS = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"];
 
-const isAuthPath = (path: string): boolean => path.startsWith(AUTH_PATH_PREFIX);
+const isSessionPath = (path: string): boolean => SESSION_PATHS.includes(path);
 
 const parseJsonBody = async (response: Response): Promise<unknown> => {
   if (response.status === 204) {
@@ -184,7 +182,7 @@ async function sendRequest<TResponse>(
     throw new DOMException("Aborted", "AbortError");
   }
 
-  if (response.status === 401 && !isRetry && !isAuthPath(path)) {
+  if (response.status === 401 && !isRetry && !isSessionPath(path)) {
     const newToken = await refreshAccessToken();
 
     if (signal?.aborted) {

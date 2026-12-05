@@ -142,7 +142,6 @@ export function PaymentDialog({
         { signal },
       );
     },
-    fallback: PREVIEW_ERROR,
     throwOnError: false,
     onError: (error) => {
       toast.error(ApiError.messageFrom(error, PREVIEW_ERROR));
@@ -151,7 +150,6 @@ export function PaymentDialog({
 
   const record = useMutation({
     mutationFn: (input: PaymentInput) => recordCoachClientPayment(athleteId, input),
-    fallback: RECORD_ERROR,
     onSuccess: (recorded) => onRecorded(recorded.subscription),
     onError: (error) => onWriteError(error, RECORD_ERROR),
   });

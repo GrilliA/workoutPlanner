@@ -19,7 +19,6 @@ export function useClientAnalytics(
       mapClientAnalytics(
         await getCoachAthleteAnalytics(athleteId, range, { signal }),
       ),
-    fallback: "Impossibile caricare le analisi",
     throwOnError: false,
     keepPreviousData: true,
     onError: (error) => {

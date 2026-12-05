@@ -1,11 +1,9 @@
-import type { BusinessRange } from "@api";
+/** One read of a page with a period filter: the id tells two reads of the same range apart. */
+export type RangeRequest<Range extends string> = { range: Range; id: number };
 
-/** One read of the page: the id tells two reads of the same range apart. */
-export type RangeRequest = { range: BusinessRange; id: number };
-
-type RangeFilterState = {
+type RangeFilterState<Range extends string> = {
   /** The range the filter shows as selected. */
-  selectedRange: BusinessRange;
+  selectedRange: Range;
   /** A read for another range is on its way; the numbers on screen are the old ones. */
   isRefreshing: boolean;
 };
@@ -14,11 +12,11 @@ type RangeFilterState = {
  * While a read is on its way the filter shows the range asked for. When it fails, the filter
  * goes back to the range of the numbers on screen, so the two never disagree.
  */
-export const rangeFilterState = (input: {
-  requested: RangeRequest;
-  loaded: RangeRequest | undefined;
+export const rangeFilterState = <Range extends string>(input: {
+  requested: RangeRequest<Range>;
+  loaded: RangeRequest<Range> | undefined;
   failedRequestId: number | null;
-}): RangeFilterState => {
+}): RangeFilterState<Range> => {
   if (input.loaded === undefined) {
     return { selectedRange: input.requested.range, isRefreshing: false };
   }
