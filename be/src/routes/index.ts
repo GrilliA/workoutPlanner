@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import { requireAuth } from "../middleware/requireAuth";
 import { getAuthUser } from "../types/auth";
 import { athleteRouter } from "./athlete";
@@ -8,6 +8,7 @@ import { coachRouter } from "./coach";
 import { exerciseByIdRouter, findWorkoutForUser, workoutsRouter } from "../modules/programs";
 import { sessionsRouter, sessionSetsRouter, workoutSessionsRouter } from "../modules/sessions";
 import { statsRouter } from "../modules/analytics";
+import { workoutScheduleRouter } from "../modules/schedule";
 import { assignmentsRouter, revokeCoachAssignments } from "../modules/assignments";
 import { setUnlinkSteps } from "../modules/coaching";
 import { endOpenSubscription } from "../modules/subscriptions";
@@ -16,15 +17,8 @@ import { endOpenSubscription } from "../modules/subscriptions";
 // numbers) and revokes the coach's assignments, in this order, in the unlink transaction.
 setUnlinkSteps([endOpenSubscription, revokeCoachAssignments]);
 
-export const apiRouter = Router();
-
-apiRouter.use("/auth", authRouter);
-apiRouter.use("/athlete", athleteRouter);
-apiRouter.use("/coach", coachRouter);
-apiRouter.use("/assignments", assignmentsRouter);
-apiRouter.use("/catalog", catalogRouter);
-// The program must belong to the user (or be assigned to them) before a session starts on it.
-apiRouter.use("/workouts/:workoutId/sessions", requireAuth, async (req, res, next) => {
+/** The program must exist and belong to the user (or be assigned to them). */
+const requireOwnWorkout: RequestHandler = async (req, res, next) => {
   const user = getAuthUser(req);
   const workoutId = Number(req.params.workoutId);
 
@@ -41,8 +35,19 @@ apiRouter.use("/workouts/:workoutId/sessions", requireAuth, async (req, res, nex
   }
 
   next();
-}, workoutSessionsRouter);
+};
+
+export const apiRouter = Router();
+
+apiRouter.use("/auth", authRouter);
+apiRouter.use("/athlete", athleteRouter);
+apiRouter.use("/coach", coachRouter);
+apiRouter.use("/assignments", assignmentsRouter);
+apiRouter.use("/catalog", catalogRouter);
+apiRouter.use("/workouts/:workoutId/sessions", requireAuth, requireOwnWorkout, workoutSessionsRouter);
 apiRouter.use("/workouts", workoutsRouter);
+// After workoutsRouter: its athlete check keeps coach programs read-only, overrides included.
+apiRouter.use("/workouts/:workoutId/schedule", requireAuth, requireOwnWorkout, workoutScheduleRouter);
 apiRouter.use("/exercises", exerciseByIdRouter);
 apiRouter.use("/sessions", sessionsRouter);
 apiRouter.use("/sessions/:sessionId/sets", sessionSetsRouter);

@@ -1,26 +1,26 @@
 import { and, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
-import { db } from "../db";
-import { loggedSets, workoutDays, workoutSessions, workouts } from "../db/schema";
-import { athleteCoachingFrom, type AthleteCoaching, loadSubscriptionDetail } from "../modules/subscriptions";
+import { db } from "../../../db";
+import { loggedSets, workoutDays, workoutSessions, workouts } from "../../../db/schema";
+import { athleteCoachingFrom, type AthleteCoaching, loadSubscriptionDetail } from "../../subscriptions";
 import {
   getActiveAssignmentForAthlete,
   getUpcomingAssignmentForAthlete,
-} from "../modules/assignments";
-import { getAthleteCoach } from "../modules/coaching";
-import { isWithinRollingWindow, ROLLING_WINDOW_DAYS } from "../modules/analytics";
-import { computeSessionVolumeKg, groupLoggedSetsBySession } from "../modules/sessions";
+} from "../../assignments";
+import { getAthleteCoach } from "../../coaching";
+import { isWithinRollingWindow, ROLLING_WINDOW_DAYS } from "../../analytics";
+import { computeSessionVolumeKg, groupLoggedSetsBySession } from "../../sessions";
+import { listEnrichedWorkoutDays } from "../../programs";
 import {
-  listEnrichedWorkoutDays,
   resolveWorkoutDayForDate,
   resolveWorkoutDaysForWeek,
-} from "../modules/programs";
+  type ResolvedWorkoutDay,
+} from "../../schedule";
 import {
   addDaysToDateKey,
   getRomeWeekday,
   toRomeDateKey,
-  type ResolvedWorkoutDay,
   type Weekday,
-} from "./workoutSchedule";
+} from "../../../utils/romeCalendar";
 
 const MS_PER_DAY = 86_400_000;
 

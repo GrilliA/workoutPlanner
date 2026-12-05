@@ -6,7 +6,8 @@ import {
   type AthleteHomeSchedule,
   type AthleteHomeWorkout,
 } from "./athleteHome";
-import { addDaysToDateKey, getRomeWeekday, type ResolvedWorkoutDay } from "./workoutSchedule";
+import { addDaysToDateKey, getRomeWeekday } from "../../../utils/romeCalendar";
+import type { ResolvedWorkoutDay } from "../../schedule";
 
 const USER_ID = 10;
 const COACH_ID = 20;

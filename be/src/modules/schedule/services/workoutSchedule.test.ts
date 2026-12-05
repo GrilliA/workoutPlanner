@@ -4,9 +4,9 @@ import {
   addDaysToDateKey,
   getRomeWeekday,
   parseScheduledDate,
-  pickWorkoutDayForDate,
   toRomeDateKey,
-} from "./workoutSchedule";
+} from "../../../utils/romeCalendar";
+import { pickWorkoutDayForDate } from "./workoutSchedule";
 
 describe("parseScheduledDate", () => {
   it("accepts YYYY-MM-DD strings", () => {

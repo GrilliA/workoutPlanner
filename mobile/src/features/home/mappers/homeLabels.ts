@@ -1,6 +1,6 @@
 import type { AthleteHome } from "../../../api";
 import { addRomeDays, dateFromRomeDateKey } from "../../../utils/romeCalendar";
-import { formatKgValue } from "./mapHomeStats";
+import { formatKgValue } from "../../analytics/mappers";
 
 type LastSession = NonNullable<AthleteHome["lastSession"]>;
 type NextWorkout = NonNullable<AthleteHome["nextWorkout"]>;
