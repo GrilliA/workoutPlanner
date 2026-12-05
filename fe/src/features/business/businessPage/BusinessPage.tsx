@@ -24,13 +24,13 @@ export function BusinessPage() {
       {view === undefined ? <BusinessSkeleton /> : null}
 
       {isEmpty ? (
-        <section className="coach-dashboard__empty">
+        <section className="coach-page__empty">
           <h2>Ancora nessun abbonamento</h2>
           <p className="coach-empty">
             I numeri arrivano dal registro: crea l&apos;abbonamento di un cliente e segna i suoi
             pagamenti.
           </p>
-          <div className="coach-dashboard__actions">
+          <div className="coach-page__actions">
             <Link href="/clients" className="coach-btn-link coach-btn-link--primary">
               Vai ai clienti
             </Link>

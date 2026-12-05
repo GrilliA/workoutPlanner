@@ -1,7 +1,7 @@
 .business-page {
   /* Empty state: its two actions are touch targets. `.coach-link` and `.coach-btn-link` are shared
      with other pages, so the minimum height is set here and not on the shared classes. */
-  & .coach-dashboard__actions > * {
+  & .coach-page__actions > * {
     display: inline-flex;
     align-items: center;
     justify-content: center;
