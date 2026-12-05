@@ -1871,6 +1871,23 @@ describe("PT payment register smoke", { concurrency: false }, () => {
     assert.equal((await storedSubscription(coachA, client))?.revision, 2);
   });
 
+  it("concurrency: a creation that commits first is updated by the next PUT, same row", async () => {
+    const { coachA, inviteCodeA, monthlyOfferId } = setup();
+    const client = await newClient("serial-create", inviteCodeA);
+    const body = { offerId: monthlyOfferId, startedOn: today };
+
+    const created = await putSubscription(coachA, client, body);
+    assertStatus(created, 201);
+    const updated = await putSubscription(coachA, client, body);
+    assertStatus(updated, 200);
+
+    const createdSubscriptionId = asObject(asObject(created.body).subscription).id;
+    assert.equal(asObject(asObject(updated.body).subscription).id, createdSubscriptionId);
+    const stored = await storedSubscription(coachA, client);
+    assert.equal(stored?.id, createdSubscriptionId);
+    assert.equal(stored?.startedOn, today);
+  });
+
   it("concurrency: two creations at once give one 201 and one 409 or 200, never 500", async () => {
     const { coachA, inviteCodeA, monthlyOfferId, database, schema } = setup();
     const client = await newClient("parallel-create", inviteCodeA);
