@@ -25,8 +25,8 @@ Order: one module per branch, **vertical** (web + backend + mobile together). Vi
 ## Rules
 
 1. **One name, three places.** `fe/src/features/<module>/`, `mobile/src/features/<module>/`, `be/src/modules/<module>/`. Android: `feature/<module>/`.
-2. **Enter through the index.** Outside a module, import only its index: `@features/<module>` on the web, `../<module>` (or `src/features/<module>` from `app/`) on mobile, `../modules/<module>` on the backend. On the web a deep import fails ESLint (`no-restricted-imports` in `fe/eslint.config.js`); mobile and backend have no ESLint yet, so there it is a review rule.
-3. **Shared code.** Pure code both apps need (contracts, parsers, mappers) lives in `packages/shared`, imported as `@shared/…`.
+2. **Enter through the index.** Outside a module, import only its index: `@features/<module>` on the web, `../<module>` (or `src/features/<module>` from `app/`) on mobile, `../modules/<module>` on the backend. `node scripts/check-module-boundaries.mjs` checks all three apps in CI (job "Module boundaries"); on the web ESLint (`no-restricted-imports`) also flags it in the editor. A folder is checked once it has a `README.md`.
+3. **Shared code.** Pure code both apps need (contracts, parsers, mappers) lives in `packages/shared`, imported as `@shared/…`. No React, React Native or imports from the apps there (checked by the same script).
 4. **Dependencies go one way.** A module lists what it depends on in its README. No cycles: if two modules need the same thing, it moves to shared code.
 5. **Pages compose, modules don't nest.** The client detail page puts `clients`, `subscriptions` and `analytics` side by side; `clients` does not import `subscriptions`.
 6. **Every table has one owner** (see below). Other modules read it only through the owner's services.
@@ -103,5 +103,5 @@ Each module starts its `README.md` with:
 ## Before a PR
 
 - Every changed file is inside the module you named in the branch, or in its README's "touches also" list.
-- `npm run lint` in `fe` passes (boundary rule).
+- `node scripts/check-module-boundaries.mjs` passes (and `npm run lint` in `fe`).
 - If you changed a contract, backend, web and mobile change together.
