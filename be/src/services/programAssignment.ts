@@ -18,7 +18,7 @@ import {
 import {
   saveWorkoutProgram,
   type WorkoutProgramInput,
-} from "./workoutProgram";
+} from "../modules/programs";
 
 const setWorkoutActive = async (
   tx: Tx,

@@ -12,9 +12,9 @@ Every feature is a **module** with one English name, used in every app. When you
 | `subscriptions` | Subscriptions, payments, pauses, offers | ✓ | | ✓ | clients | to move |
 | `business` | Coach money KPIs | ✓ | | ✓ | subscriptions | to move |
 | `analytics` | Coach KPIs and alerts, athlete progress | ✓ | ✓ | ✓ | sessions | to move |
-| `programs` | Program builder: templates, client programs, athlete programs | ✓ | ✓ | ✓ | catalog | web moved |
+| `programs` | Program builder: templates, client programs, athlete programs | ✓ | ✓ | ✓ | catalog | moved |
 | `assignments` | Program assigned to a client, athlete's active program | ✓ | ✓ | ✓ | programs, clients | to move |
-| `catalog` | Exercise catalog search, media, i18n | ✓ | ✓ | ✓ | — | to move |
+| `catalog` | Exercise catalog search, media, i18n | ✓ | ✓ | ✓ | — | moved |
 | `schedule` | Today's program day, week, overrides | | ✓ | ✓ | programs | to move |
 | `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, clients | to move |
 | `sessions` | Live session, rest timer, offline log and sync | | ✓ | ✓ | programs | to move |
@@ -25,7 +25,7 @@ Order: one module per branch, **vertical** (web + backend + mobile together). Vi
 ## Rules
 
 1. **One name, three places.** `fe/src/features/<module>/`, `mobile/src/features/<module>/`, `be/src/modules/<module>/`. Android: `feature/<module>/`.
-2. **Enter through the index.** Outside a module, import only `@features/<module>` (web). A deep import fails ESLint (`no-restricted-imports` in `fe/eslint.config.js`). Mobile and backend get the same check when their first module moves.
+2. **Enter through the index.** Outside a module, import only its index: `@features/<module>` on the web, `../<module>` (or `src/features/<module>` from `app/`) on mobile, `../modules/<module>` on the backend. On the web a deep import fails ESLint (`no-restricted-imports` in `fe/eslint.config.js`); mobile and backend have no ESLint yet, so there it is a review rule.
 3. **Dependencies go one way.** A module lists what it depends on in its README. No cycles: if two modules need the same thing, it moves to shared code.
 4. **Pages compose, modules don't nest.** The client detail page puts `clients`, `subscriptions` and `analytics` side by side; `clients` does not import `subscriptions`.
 5. **Every table has one owner** (see below). Other modules read it only through the owner's services.
@@ -78,7 +78,9 @@ fe/src/features/<module>/          be/src/modules/<module>/
 └── <component>/
 ```
 
-Mobile mirrors the web layout. Middleware, `db/` and config stay where they are in `be/src/`.
+Mobile mirrors the web layout. Middleware, `db/` and config stay where they are in `be/src/`. When a module has several route files, use `routes/` instead of `routes.ts` (see `modules/programs`).
+
+On mobile, pure files that are unit-tested (`*Draft.ts`, mappers) import siblings by relative path, not through an index that also exports React Native components: an index pulls those components into the Node test run.
 
 ## Module README
 

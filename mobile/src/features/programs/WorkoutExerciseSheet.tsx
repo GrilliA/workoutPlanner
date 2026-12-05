@@ -25,11 +25,11 @@ import {
   SecondaryButton,
   SectionLabel,
 } from "../../components";
-import { ExerciseMediaFlip } from "../session/ExerciseMediaFlip";
+import { ExerciseMediaFlip } from "../catalog";
+import { exerciseEnglishLine, exerciseHeading } from "./exerciseDisplay";
 import { colors, radii, spacing } from "../../theme";
 import { useKeyboardVisible } from "../../utils/useKeyboardVisible";
 
-import { exerciseEnglishLine, exerciseHeading } from "./exerciseDisplay";
 import {
   prescriptionsFromUniform,
   validatePrescriptionDrafts,

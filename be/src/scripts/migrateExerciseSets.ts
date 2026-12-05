@@ -2,7 +2,7 @@ import "dotenv/config";
 import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { exercises, exerciseSets, workouts } from "../db/schema";
-import { replaceSetPrescriptionsForExercise } from "../services/exerciseSetAccess";
+import { replaceSetPrescriptionsForExercise } from "../modules/programs";
 
 async function migrateExerciseSets() {
   const rows = await db

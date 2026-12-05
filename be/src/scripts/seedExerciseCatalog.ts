@@ -7,7 +7,7 @@ import { exerciseCatalog } from "../db/schema";
 import {
   applyCatalogI18n,
   type CatalogI18nMap,
-} from "../services/catalogI18n";
+} from "../modules/catalog";
 
 type CatalogSeedRow = {
   id: string;

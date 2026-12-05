@@ -1,6 +1,6 @@
 import { and, asc, count, eq, ilike, or, sql, type SQL } from "drizzle-orm";
-import { db } from "../db";
-import { exerciseCatalog } from "../db/schema";
+import { db } from "../../../db";
+import { exerciseCatalog } from "../../../db/schema";
 import {
   parseCatalogSearchInput,
   toCatalogExercise,

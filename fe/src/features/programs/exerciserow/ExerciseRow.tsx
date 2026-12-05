@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { formatExerciseMeta } from "../mappers/mapExerciseMeta";
 import { exerciseEnglishLine, exerciseHeading } from "../mappers/mapExerciseDisplay";
 import type { ExerciseDisplay } from "../types";
-import { CatalogFlip } from "../catalogflip";
+import { CatalogFlip } from "@features/catalog";
 import "./style.css";
 
 export type ExerciseRowProps = {

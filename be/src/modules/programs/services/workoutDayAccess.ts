@@ -1,12 +1,12 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { db } from "../db";
+import { db } from "../../../db";
 import {
   exercises,
   workoutDayWeekdays,
   workoutDays,
   workoutScheduleOverrides,
   workouts,
-} from "../db/schema";
+} from "../../../db/schema";
 import { enrichExercises } from "./exerciseAccess";
 import {
   addDaysToDateKey,
@@ -15,7 +15,7 @@ import {
   toRomeDateKey,
   type ResolvedWorkoutDay,
   type Weekday,
-} from "./workoutSchedule";
+} from "../../../services/workoutSchedule";
 
 export type WorkoutDayRow = typeof workoutDays.$inferSelect;
 

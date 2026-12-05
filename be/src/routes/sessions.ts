@@ -11,11 +11,14 @@ import {
   findLoggedSetForSession,
   findSessionForUser,
 } from "../services/sessionAccess";
-import { findWorkoutDayForUser, resolveWorkoutDayForDate } from "../services/workoutDayAccess";
-import { validateStartSessionInput } from "../services/workoutDayValidation";
-import { findWorkoutForUser } from "../services/workoutAccess";
+import {
+  findWorkoutDayForUser,
+  resolveWorkoutDayForDate,
+  validateStartSessionInput,
+  findWorkoutForUser,
+  isCoachAuthoredProgram,
+} from "../modules/programs";
 import { getActiveAssignmentForAthlete } from "../services/coachDashboard";
-import { isCoachAuthoredProgram } from "../services/programOwnership";
 import {
   loadSessionHistoryPage,
   parseSessionHistoryLimit,

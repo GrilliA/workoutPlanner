@@ -1,12 +1,12 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { db, type Tx } from "../db";
+import { db, type Tx } from "../../../db";
 import {
   exercises,
   exerciseSets,
   workoutDays,
   workoutDayWeekdays,
   workouts,
-} from "../db/schema";
+} from "../../../db/schema";
 import { parseExerciseBody } from "./exerciseAccess";
 import { summarizeSetPrescriptions, type SetPrescription } from "./exerciseSetValidation";
 import {

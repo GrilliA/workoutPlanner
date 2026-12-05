@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { parseExerciseBody } from "./exerciseAccess";
-import { MAX_SETS_PER_EXERCISE } from "./sessionValidation";
+import { MAX_SETS_PER_EXERCISE } from "../../../services/sessionValidation";
 
 describe("parseExerciseBody with the old sets field", () => {
   it("turns sets up to the cap into that many prescriptions", () => {

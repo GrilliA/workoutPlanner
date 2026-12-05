@@ -15,7 +15,7 @@ import {
   listEnrichedWorkoutDays,
   resolveWorkoutDayForDate,
   resolveWorkoutDaysForWeek,
-} from "./workoutDayAccess";
+} from "../modules/programs";
 import {
   addDaysToDateKey,
   getRomeWeekday,

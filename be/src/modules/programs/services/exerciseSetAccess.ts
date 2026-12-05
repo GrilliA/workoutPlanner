@@ -1,6 +1,6 @@
 import { asc, eq, inArray } from "drizzle-orm";
-import { db } from "../db";
-import { exerciseSets } from "../db/schema";
+import { db } from "../../../db";
+import { exerciseSets } from "../../../db/schema";
 import type { SetPrescription } from "./exerciseSetValidation";
 
 export type ExerciseSetRow = typeof exerciseSets.$inferSelect;

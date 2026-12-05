@@ -1,16 +1,16 @@
 import { Router } from "express";
 import { and, count, eq } from "drizzle-orm";
-import { db } from "../db";
-import { exercises, workouts } from "../db/schema";
-import { requireAuth } from "../middleware/requireAuth";
+import { db } from "../../../db";
+import { exercises, workouts } from "../../../db/schema";
+import { requireAuth } from "../../../middleware/requireAuth";
 import { isAthleteEditableProgram } from "../services/programOwnership";
 import { findWorkoutForUser } from "../services/workoutAccess";
 import { validateCreateWorkoutInput, validateUpdateWorkoutInput } from "../services/workoutValidation";
-import { getAuthUser } from "../types/auth";
+import { getAuthUser } from "../../../types/auth";
 import { exercisesRouter } from "./exercises";
 import { workoutDaysRouter } from "./workoutdays";
-import { workoutScheduleRouter } from "./workoutschedule";
-import { workoutSessionsRouter } from "./sessions";
+import { workoutScheduleRouter } from "../../../routes/workoutschedule";
+import { workoutSessionsRouter } from "../../../routes/sessions";
 import { ensureDefaultWorkoutDay, listEnrichedWorkoutDays } from "../services/workoutDayAccess";
 import {
   saveWorkoutProgram,

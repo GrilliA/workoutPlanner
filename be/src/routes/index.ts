@@ -1,12 +1,11 @@
 import { Router } from "express";
 import { athleteRouter } from "./athlete";
 import { authRouter } from "./auth";
-import { catalogRouter } from "./catalog";
+import { catalogRouter } from "../modules/catalog";
 import { coachRouter } from "./coach";
-import { exerciseByIdRouter } from "./exercises";
+import { exerciseByIdRouter, workoutsRouter } from "../modules/programs";
 import { sessionsRouter, sessionSetsRouter } from "./sessions";
 import { statsRouter } from "./stats";
-import { workoutsRouter } from "./workouts";
 import { assignmentsRouter } from "./assignments";
 
 export const apiRouter = Router();
