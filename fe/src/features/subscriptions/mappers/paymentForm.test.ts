@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { PaymentPreview } from "../../../../../../api/schemas/subscription.ts";
-import type { Payment } from "../../../../../../api/schemas/subscription.ts";
+import type { PaymentPreview } from "../../../api/schemas/subscription.ts";
+import type { Payment } from "../../../api/schemas/subscription.ts";
 import {
   chosenPaymentOption,
   doesCoverageCrossPause,

@@ -1,13 +1,14 @@
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
-import { db, type Tx } from "../db";
-import { isUniqueViolation } from "../db/errors";
+import { db, type Tx } from "../../../db";
+import { isUniqueViolation } from "../../../db/errors";
+import { todayInRome } from "../../../services/assignmentStatus";
 import {
   clientSubscriptions,
   coachAthletes,
   coachOffers,
   subscriptionPauses,
   subscriptionPayments,
-} from "../db/schema";
+} from "../../../db/schema";
 import {
   applyPause,
   coverageForPayment,
@@ -797,3 +798,36 @@ export const removeActivePause = (coachId: number, athleteId: number, today: str
 
     return { ok: true as const, value: null };
   });
+
+/** A client who leaves is a lost client: the subscription stays, ended, for the business numbers. */
+export const endOpenSubscription = async (tx: Tx, coachId: number, athleteId: number) => {
+  const [subscription] = await tx
+    .select({
+      id: clientSubscriptions.id,
+      startedOn: clientSubscriptions.startedOn,
+      endedOn: clientSubscriptions.endedOn,
+    })
+    .from(clientSubscriptions)
+    .where(
+      and(
+        eq(clientSubscriptions.coachId, coachId),
+        eq(clientSubscriptions.athleteId, athleteId),
+      ),
+    )
+    .for("update");
+
+  const today = todayInRome();
+
+  if (!subscription || hasSubscriptionEnded(subscription.endedOn, today)) {
+    return;
+  }
+
+  // endedOn cannot precede startedOn (a database check) when the subscription starts later.
+  const startsLater = subscription.startedOn > today;
+  const endedOn = startsLater ? subscription.startedOn : today;
+
+  await tx
+    .update(clientSubscriptions)
+    .set({ endedOn, updatedAt: new Date() })
+    .where(eq(clientSubscriptions.id, subscription.id));
+};

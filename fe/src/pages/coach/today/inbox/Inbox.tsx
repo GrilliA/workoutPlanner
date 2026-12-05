@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "wouter";
 import type { InboxItem } from "@api";
 import { Button } from "@components/button";
-import { formatClientStatus } from "@pages/coach/clients/mappers/clientList";
+import { formatClientStatus } from "@features/clients";
 import {
   CHURN_RISK_LABELS,
   INBOX_SEVERITY_LABELS,

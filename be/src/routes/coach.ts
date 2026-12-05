@@ -11,8 +11,10 @@ import {
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { coachBusinessRouter } from "./coachbusiness";
-import { coachSubscriptionsRouter } from "./coachsubscriptions";
+import { coachSubscriptionsRouter } from "../modules/subscriptions";
 import { coachTodayRouter } from "./coachtoday";
+import { coachingRouter, getCoachAthlete } from "../modules/coaching";
+import { clientsRouter, validateResetPasswordInput } from "../modules/clients";
 import {
   coachTemplatesRouter,
   templateColumns,
@@ -22,26 +24,15 @@ import {
   listProgramDaysWithExercises,
 } from "../modules/programs";
 import {
-  todayInRome,
   validateAssignmentDates,
   validatePartialAssignmentDates,
 } from "../services/assignmentStatus";
-import { validateResetPasswordInput } from "../services/clientValidation";
-import {
-  getCoachAthlete,
-  listCoachClientRows,
-  unlinkCoachAthlete,
-} from "../services/coachAthleteAccess";
 import {
   getCoachDashboardStats,
   listAthleteAssignmentsForCoach,
   listCoachAssignments,
   listCoachRecentActivity,
 } from "../services/coachDashboard";
-import {
-  getOrCreateCoachInviteCode,
-  rotateCoachInviteCode,
-} from "../services/coachInvite";
 import { loadSessionHistoryPage } from "../services/sessionHistoryAccess";
 import { hashPassword } from "../services/password";
 import {
@@ -66,6 +57,8 @@ coachRouter.use(coachSubscriptionsRouter);
 coachRouter.use(coachTodayRouter);
 coachRouter.use(coachBusinessRouter);
 coachRouter.use(coachTemplatesRouter);
+coachRouter.use(coachingRouter);
+coachRouter.use(clientsRouter);
 
 
 coachRouter.get("/dashboard", async (req, res) => {
@@ -102,31 +95,6 @@ coachRouter.get("/analytics/clients/:athleteId", async (req, res) => {
   }
 
   res.json(detail);
-});
-
-coachRouter.get("/invite-code", async (req, res) => {
-  const coach = getAuthUser(req);
-  const invite = await getOrCreateCoachInviteCode(coach.id);
-  res.json({ code: invite.code, updatedAt: invite.updatedAt });
-});
-
-coachRouter.post("/invite-code/rotate", async (req, res) => {
-  const coach = getAuthUser(req);
-  const invite = await rotateCoachInviteCode(coach.id);
-  res.json({ code: invite.code, updatedAt: invite.updatedAt });
-});
-
-coachRouter.get("/clients", async (req, res) => {
-  const coach = getAuthUser(req);
-  const clients = await listCoachClientRows(coach.id, todayInRome());
-  res.json(clients);
-});
-
-coachRouter.post("/clients", (_req, res) => {
-  res.status(410).json({
-    error:
-      "Creating clients is deprecated. Share your invite code so athletes can link their account.",
-  });
 });
 
 coachRouter.get("/clients/:athleteId", async (req, res) => {
@@ -197,25 +165,6 @@ coachRouter.post("/clients/:athleteId/reset-password", async (req, res) => {
         and(eq(refreshTokens.userId, athleteId), isNull(refreshTokens.revokedAt)),
       );
   });
-
-  res.json({ ok: true });
-});
-
-coachRouter.delete("/clients/:athleteId", async (req, res) => {
-  const coach = getAuthUser(req);
-  const athleteId = Number(req.params.athleteId);
-
-  if (!Number.isInteger(athleteId) || athleteId < 1) {
-    res.status(400).json({ error: "Invalid athlete id" });
-    return;
-  }
-
-  const unlinked = await unlinkCoachAthlete(coach.id, athleteId);
-
-  if (!unlinked) {
-    res.status(404).json({ error: "Client not found" });
-    return;
-  }
 
   res.json({ ok: true });
 });

@@ -13,18 +13,19 @@ import { toast } from "@components/toast";
 import { formatEveryPeriod } from "@utils/billingPeriod";
 import { formatEuros } from "@utils/money";
 import { todayInRome, withDatePreposition } from "@utils/romeCalendar";
-import { useClientDetail } from "../../api/useClientDetail";
-import { ClientTabs } from "../../clientTabs";
-import { useClientSubscription } from "../api/useClientSubscription";
-import { SubscriptionEnd } from "../subscriptionEnd";
-import { formatOfferName } from "../mappers/subscriptionSummary";
-import { lastPaymentMethod } from "../mappers/paymentForm";
-import { PauseSection } from "../pauseSection";
-import { PaymentDialog } from "../paymentDialog";
-import { PaymentHistory } from "../paymentHistory";
-import { SubscriptionCard } from "../subscriptionCard";
-import { SubscriptionEmpty } from "../subscriptionEmpty";
-import { SubscriptionForm } from "../subscriptionForm";
+import { useClientDetail, ClientTabs } from "@features/clients";
+import {
+  useClientSubscription,
+  SubscriptionEnd,
+  formatOfferName,
+  lastPaymentMethod,
+  PauseSection,
+  PaymentDialog,
+  PaymentHistory,
+  SubscriptionCard,
+  SubscriptionEmpty,
+  SubscriptionForm,
+} from "@features/subscriptions";
 import "./style.css";
 
 const ENDED_NOTICE_ID = "subscription-ended-notice";

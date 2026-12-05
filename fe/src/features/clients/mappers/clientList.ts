@@ -1,5 +1,5 @@
 import type { CoachClientListItem } from "@api";
-import { formatSubscriptionStatus } from "../detail/subscription/mappers/subscriptionSummary";
+import { formatSubscriptionStatus } from "@features/subscriptions/mappers";
 
 export type ClientFilter = "all" | "expiring" | "expired" | "paused" | "withoutSubscription";
 

@@ -571,3 +571,36 @@ export const markAssignmentSeen = async (assignmentId: number) => {
     .set({ seenAt: new Date() })
     .where(and(eq(programAssignments.id, assignmentId), isNull(programAssignments.seenAt)));
 };
+
+/** Unlink step: the coach's assignments to this athlete are revoked and their programs deactivated. */
+export const revokeCoachAssignments = async (tx: Tx, coachId: number, athleteId: number) => {
+    const assignments = await tx
+      .select()
+      .from(programAssignments)
+      .where(
+        and(
+          eq(programAssignments.coachId, coachId),
+          eq(programAssignments.athleteId, athleteId),
+          ne(programAssignments.status, "revoked"),
+        ),
+      );
+
+    if (assignments.length > 0) {
+      await tx
+        .update(programAssignments)
+        .set({ status: "revoked", updatedAt: new Date() })
+        .where(
+          inArray(
+            programAssignments.id,
+            assignments.map((row) => row.id),
+          ),
+        );
+
+      for (const row of assignments) {
+        await tx
+          .update(workouts)
+          .set({ isActive: false })
+          .where(eq(workouts.id, row.workoutId));
+      }
+    }
+};

@@ -8,8 +8,7 @@ import {
   loggedSets,
   workoutSessions,
 } from "../db/schema";
-import { daysWithoutSession } from "./churnRisk";
-import { loadCoachClientSnapshots } from "./coachAthleteAccess";
+import { daysWithoutSession, loadCoachClientSnapshots } from "../modules/clients";
 import { listCoachRecentActivity } from "./coachDashboard";
 import {
   buildInbox,

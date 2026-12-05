@@ -1,16 +1,15 @@
 import { and, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
 import { db } from "../db";
 import { loggedSets, workoutDays, workoutSessions, workouts } from "../db/schema";
-import { athleteCoachingFrom, type AthleteCoaching } from "./athleteCoaching";
+import { athleteCoachingFrom, type AthleteCoaching, loadSubscriptionDetail } from "../modules/subscriptions";
 import { getActiveAssignmentForAthlete } from "./coachDashboard";
-import { getAthleteCoach } from "./coachInvite";
+import { getAthleteCoach } from "../modules/coaching";
 import {
   ROLLING_WINDOW_DAYS,
   computeSessionVolumeKg,
   groupLoggedSetsBySession,
   isWithinRollingWindow,
 } from "./stats";
-import { loadSubscriptionDetail } from "./subscriptionAccess";
 import {
   listEnrichedWorkoutDays,
   resolveWorkoutDayForDate,

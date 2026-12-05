@@ -3,15 +3,15 @@ import { getCoachClients, useQuery } from "@api";
 import { PageHeader } from "@components/pageHeader";
 import { todayInRome } from "@utils/romeCalendar";
 import { CoachCardListSkeleton } from "../coachCard";
-import { ClientFilters } from "./clientFilters";
-import { ClientTable } from "./clientTable";
 import {
+  ClientFilters,
+  ClientTable,
   CLIENT_FILTER_OPTIONS,
   clientFilterFromSearch,
   filterClients,
   searchForClientFilter,
   type ClientFilter,
-} from "./mappers/clientList";
+} from "@features/clients";
 import "../style.css";
 
 export default function CoachClientsPage() {

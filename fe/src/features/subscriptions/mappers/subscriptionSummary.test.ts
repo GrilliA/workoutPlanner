@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { Offer } from "../../../../../../api/schemas/subscription.ts";
+import type { Offer } from "../../../api/schemas/subscription.ts";
 import {
   formatDaysLeft,
   formatMonthCount,

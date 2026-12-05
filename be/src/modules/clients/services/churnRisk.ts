@@ -1,5 +1,5 @@
 import { FREQUENCY_WINDOW_DAYS, type TrainingFrequency } from "./clientActivity";
-import { daysBetween, type SubscriptionStatus } from "./subscription";
+import { daysBetween, type SubscriptionStatus } from "../../subscriptions";
 
 const RISK_EXPIRY_WINDOW_DAYS = 14;
 const INACTIVE_AFTER_DAYS = 7;

@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from "express";
-import { todayInRome } from "../services/assignmentStatus";
-import { findCoachAthleteLink } from "../services/coachAthleteAccess";
+import { todayInRome } from "../../services/assignmentStatus";
+import { findCoachAthleteLink } from "../coaching";
 import {
   createOffer,
   createPause,
@@ -14,7 +14,7 @@ import {
   saveSubscription,
   undoPayment,
   updateOffer,
-} from "../services/subscriptionAccess";
+} from "./services/subscriptionAccess";
 import {
   isDatabaseId,
   validateOfferInput,
@@ -23,8 +23,8 @@ import {
   validatePaymentInput,
   validatePaymentPreviewQuery,
   validateSubscriptionInput,
-} from "../services/subscriptionValidation";
-import { getAuthUser } from "../types/auth";
+} from "./services/subscriptionValidation";
+import { getAuthUser } from "../../types/auth";
 
 /** Price list, subscription, payments and pause. Mounted inside `coachRouter`, after its auth. */
 export const coachSubscriptionsRouter = Router();

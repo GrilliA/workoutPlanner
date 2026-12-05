@@ -11,7 +11,7 @@ import {
   type StatsRange,
   type WeeklySeriesPoint,
 } from "./analytics";
-import { listCoachAthletes } from "./coachAthleteAccess";
+import { getCoachAthlete, listCoachAthletes } from "../modules/coaching";
 import {
   loadActiveProgramExpiry,
   loadAthleteAnalytics,
@@ -132,7 +132,6 @@ export const loadCoachAthleteAnalytics = async (
   athleteId: number,
   range: StatsRange,
 ) => {
-  const { getCoachAthlete } = await import("./coachAthleteAccess");
   const client = await getCoachAthlete(coachId, athleteId);
 
   if (!client) {

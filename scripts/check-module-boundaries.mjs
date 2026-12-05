@@ -3,6 +3,7 @@
  * Checks the module rules of docs/guidelines/modules.md.
  * Fails (exit 1) when:
  *   1. code outside a module imports a file inside it instead of its index
+ *      (or its mappers/ folder, the pure helpers)
  *      (web `fe/src/features/<module>`, mobile `mobile/src/features/<module>`,
  *      backend `be/src/modules/<module>`);
  *   2. `packages/shared` imports React, React Native, or a file outside itself.
@@ -61,9 +62,14 @@ const importSpecifiers = (file) =>
 
 const isInside = (path, folder) => path === folder || path.startsWith(folder + sep);
 
+// A module has two public entries: its index, and mappers/ (pure helpers, safe in Node tests).
+const PUBLIC_ENTRIES = ["", "mappers"];
+
 const isModuleIndex = (target, module) =>
-  target === module.path ||
-  SOURCE_EXTENSIONS.some((extension) => target === join(module.path, "index" + extension));
+  PUBLIC_ENTRIES.some((entry) => {
+    const folder = join(module.path, entry);
+    return target === folder || SOURCE_EXTENSIONS.some((extension) => target === join(folder, "index" + extension));
+  });
 
 const resolveTarget = (file, specifier, app) => {
   if (specifier.startsWith(".")) {

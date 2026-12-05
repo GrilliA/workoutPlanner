@@ -7,7 +7,7 @@ import {
   getAthleteCoach,
   linkAthleteToCoachByCode,
   unlinkAthleteFromCoach,
-} from "../services/coachInvite";
+} from "../modules/coaching";
 import { getAuthUser } from "../types/auth";
 
 export const athleteRouter = Router();
