@@ -1,13 +1,13 @@
 # Code style (all packages)
 
-Applies to `be/`, `fe/`, `mobile/` and `landing/`. The goal: **simple code a reader understands on the first pass**, written in a pragmatic functional style.
+Applies to `be/`, `fe/`, `mobile/` and `landing/`. **Readability and maintainability come first.** A reader should be able to locate the business rule, identify its inputs and change it in one place.
 
 ## 1. Names explain the code
 
 - A variable says **what it holds**, a function says **what it does** (verb + object): `pendingWrite`, `serverHasSet`, `queueDeleteForSet()`.
 - No abbreviations: `operation` not `op`, `revision` not `rev`, `temporaryFile` not `tmp`, `total` not `acc`.
 - Booleans read as a yes/no question: `isDone`, `hasSets`, `serverHasSet`.
-- If a condition needs a moment of thought, give it a name before the `if`.
+- Name domain thresholds and intermediate decisions when their names explain the rule. For example, `expiresWithinRenewalWindow` explains what the bounds on `daysLeft` mean. Keep a direct property read inline when an alias adds no meaning.
 
 ```ts
 // No
@@ -29,7 +29,19 @@ if (serverHasSet) { … }
 
 - Logic lives in **pure functions**: same input → same output, no I/O, never mutate an argument. Return a new value.
 - Side effects (disk, network, React state, timers) stay at the edges, in thin functions that call the pure ones.
-- `map` / `filter` / `find` for each clear step. A plain `for…of` over a `reduce` that needs thinking. `reduce` only for sums and counts.
+- Express read-only collection inputs with types such as `readonly Session[]`. This protects the collection at compile time. Its elements have their own mutability contract.
+
+| Intent | Construct |
+| --- | --- |
+| Transform each session into a feed row | `map` |
+| Select clients due for renewal | `filter` |
+| Get the first incomplete meal | `find` |
+| Check whether any or all sets are complete | `some` / `every` |
+| Notify each listener synchronously | `forEach` |
+| Sum payment amounts in cents | `reduce` with a named accumulator and an initial value of zero |
+| Stop at the first validation error or replay dependent offline writes in order | `for…of` with an early return or an awaited operation |
+
+A `forEach` caller does not await asynchronous callbacks. For independent writes, choose concurrency explicitly according to the API contract.
 
 ## 4. No clever syntax
 
@@ -48,34 +60,17 @@ Readable beats short. Avoid:
 - One function, one job. Many branches or a long body → split into named steps.
 - A comment explains **why** (a rule, a race, a platform limit), not what the next line does. If you need a comment to explain *what*, rename or split instead.
 
-## 6. `const` by default, build values instead of filling them
+## 6. Keep accumulators local
 
-- `const` by default. `let` only for state that really changes over time at the edges (a store, a timer), kept in one place.
-- No `while` / `do…while`: use array methods, `for…of` on a fixed list, or recursion.
-- An array or object comes from a transformation, not from an empty one filled in a loop.
+Use `const` by default. A fresh array, object or `Set` can accumulate results inside a pure function. Keep changes local to that invocation and leave inputs, props and shared state untouched. Prefer an array transformation for ordinary mapping. Use a single pass when validation can stop early or repeated searches or copies would add work.
 
-| Instead of | Write |
-| --- | --- |
-| `const out = []; for (…) out.push(…)` | `items.map(…)` / `filter(…)` |
-| `const out = {}; for (…) out[key] = …` | `Object.fromEntries(items.map(…))` |
-| a loop that fills a list and can stop on an error | `map` to results → `find` the first error → `map` the values |
-| a `Set` of seen keys to find duplicates | `some` + `findIndex` with a named comparison |
-| `let x = a; x = step(x); x = other(x)` in a test | one named `const` per step: `afterLog`, `afterUndo` |
+For example, validating sets can return the first error immediately:
 
 ```ts
-// No
 const sets: CloseSetInput[] = [];
 for (const entry of value) {
   const parsed = validateCloseSet(entry);
   if (!parsed.ok) return parsed;
   sets.push(parsed.value);
 }
-
-// Yes
-const results = value.map((entry) => validateCloseSet(entry));
-const firstInvalid = results.find((result): result is Invalid => !result.ok);
-if (firstInvalid) return firstInvalid;
-const sets = results
-  .filter((result): result is Valid<CloseSetInput> => result.ok)
-  .map((result) => result.value);
 ```

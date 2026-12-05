@@ -19,8 +19,9 @@ Before calling the work done, verify:
 | Check | Look for |
 | --- | --- |
 | Names | The identifier says what it does without knowing the file |
-| Style | The code follows [`code-style.md`](code-style.md): no abbreviations, no nested ternaries, no clever syntax, `const` by default, no `while`, no array filled with `push` |
+| Style | The code follows [`code-style.md`](code-style.md): domain decisions have meaningful names, collection methods express intent, ordered work and early exits are explicit, and local accumulation preserves inputs and shared state |
 | Call sites | Helper with 1–2 call sites and a vague name → inline or rename, not “utility for later” |
+| Derived values | Values computable from props and state are calculated during render. |
 | Snapshot | Fields that always travel together (e.g. catalog) are one object, not N `useState` / props |
 | Memo | `useCallback`/`useMemo` with no `memo()` consumer and no dep-array need → remove |
 | Exports | No unused public symbols |
