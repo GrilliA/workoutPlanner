@@ -39,7 +39,7 @@ const mapInsight = (analytics: AthleteAnalytics): string => {
 const mapKpis = (analytics: AthleteAnalytics): ClientAnalyticsViewModel["kpis"] => {
   const rangeLabel = getRangeOption(analytics.range).periodLabel;
   const lastSession = analytics.recentSessions[0]?.completedAt ?? null;
-  // completedAt is a UTC instant: a session at 23:30 in Rome belongs to that Rome day.
+  // completedAt is a UTC instant: a session at 00:30 in Rome is that Rome day, not the UTC day before.
   const lastSessionKey = lastSession === null ? null : toRomeDateKey(new Date(lastSession));
 
   return [

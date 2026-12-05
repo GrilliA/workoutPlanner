@@ -17,6 +17,8 @@ cd be && npm test     # unit tests (stats, schedule helpers)
 
 # Frontend web (Vite, proxy /api → localhost:3005)
 cd fe && npm run dev
+# QA in the browser (Playwright, scratch DB): see fe/e2e/README.md
+cd fe && DATABASE_URL=postgresql://postgres:postgres@localhost:5432/qa_scratch npm run qa
 
 # Mobile native (Expo React Native — requires Node ≥22)
 cd mobile && npm start            # Expo Dev Tools (i / a for simulators)

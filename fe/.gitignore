@@ -23,3 +23,7 @@ storybook-static
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright QA
+test-results/
+playwright-report/
