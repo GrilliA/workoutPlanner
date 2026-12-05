@@ -260,3 +260,19 @@ export const planAssignmentCutover = (input: {
 
   return { revokeIds, truncate };
 };
+
+/**
+ * The first other assignment, still upcoming or running, whose dates overlap `dates`.
+ * Editing dates never changes another assignment: an overlap is refused instead.
+ */
+export const findOverlappingAssignment = <Row extends AssignmentCutoverRow>(input: {
+  rows: Row[];
+  dates: AssignmentDatesInput;
+  today: string;
+}): Row | null =>
+  input.rows.find((row) => {
+    const status = computeAssignmentStatus(row.startsAt, row.expiresAt, input.today);
+    const isLive = status === "active" || status === "scheduled";
+    const overlaps = row.startsAt <= input.dates.expiresAt && input.dates.startsAt <= row.expiresAt;
+    return isLive && overlaps;
+  }) ?? null;

@@ -1,6 +1,6 @@
 // Italian copy for the API `error` strings the coach can trigger. The contract keeps errors
-// in English; the strings come from be/src/services/subscriptionValidation.ts,
-// subscriptionAccess.ts, exerciseSetValidation.ts and routes/coachsubscriptions.ts.
+// in English; the strings come from the subscriptions, assignments and programs modules
+// of be/src/modules (validation, access and route files).
 
 const AMOUNT_RANGE = "L'importo deve essere tra 0 e 10.000 €.";
 const PERIOD_RANGE = "La durata deve essere da 1 a 52 mesi o settimane.";
@@ -8,6 +8,10 @@ const INVALID_TEXT = "Il testo contiene un carattere non valido.";
 
 const KNOWN_API_ERROR_MESSAGES: Record<string, string> = {
   "name is required": "Inserisci il nome.",
+  "Dates overlap another assignment":
+    "Le date si sovrappongono a un'altra scheda del cliente: accorciala prima.",
+  "Unknown catalog exercise":
+    "Un esercizio non è più nel catalogo: ricarica la pagina e sceglilo di nuovo.",
   "name must be at most 100 characters": "Il nome può avere al massimo 100 caratteri.",
   "name must not contain a NUL character": INVALID_TEXT,
   "note must not contain a NUL character": INVALID_TEXT,

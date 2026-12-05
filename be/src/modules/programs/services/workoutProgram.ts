@@ -17,6 +17,7 @@ import {
   validateCreateWorkoutInput,
   type CreateWorkoutInput,
 } from "./workoutValidation";
+import { hasUnknownCatalogId, UNKNOWN_CATALOG_EXERCISE } from "../../catalog";
 
 type WorkoutProgramExercise = {
   id?: number;
@@ -165,6 +166,12 @@ export const saveWorkoutProgram = async (
   options: SaveWorkoutProgramOptions = {},
   externalTx?: Tx,
 ): Promise<SaveWorkoutProgramResult> => {
+  const catalogIds = input.days.flatMap((day) => day.exercises.map((exercise) => exercise.catalogId));
+
+  if (await hasUnknownCatalogId(catalogIds)) {
+    return { ok: false, status: 400, error: UNKNOWN_CATALOG_EXERCISE };
+  }
+
   const run = async (tx: Tx): Promise<SaveWorkoutProgramResult> => {
     const existingWorkout = workoutId
       ? (

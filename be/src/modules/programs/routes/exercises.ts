@@ -13,6 +13,7 @@ import {
 import { isAthleteEditableProgram } from "../services/programOwnership";
 import { findExerciseForUser, findWorkoutForUser } from "../services/workoutAccess";
 import { getAuthUser } from "../../../types/auth";
+import { hasUnknownCatalogId, UNKNOWN_CATALOG_EXERCISE } from "../../catalog";
 
 export const exercisesRouter = Router({ mergeParams: true });
 
@@ -58,6 +59,11 @@ exercisesRouter.post("/", async (req, res) => {
 
   if (!parsed.ok) {
     res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  if (await hasUnknownCatalogId([parsed.value.catalogId])) {
+    res.status(400).json({ error: UNKNOWN_CATALOG_EXERCISE });
     return;
   }
 
@@ -161,6 +167,11 @@ exerciseByIdRouter.patch("/:id", async (req, res) => {
 
   if (!parsed.ok) {
     res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  if (await hasUnknownCatalogId([parsed.value.catalogId])) {
+    res.status(400).json({ error: UNKNOWN_CATALOG_EXERCISE });
     return;
   }
 

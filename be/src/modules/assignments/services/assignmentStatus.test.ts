@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildRenewalWeeks, computeAssignmentStatus, daysUntilExpiry, isActiveForStatus, mergeAssignmentDates, planAssignmentCutover, validateAssignmentDates } from "./assignmentStatus";
+import { buildRenewalWeeks, computeAssignmentStatus, daysUntilExpiry, findOverlappingAssignment, isActiveForStatus, mergeAssignmentDates, planAssignmentCutover, validateAssignmentDates } from "./assignmentStatus";
 import { dayBefore, isValidIsoDate, todayInRome } from "../../../utils/romeCalendar";
 
 describe("assignmentStatus", () => {
@@ -365,6 +365,27 @@ describe("assignmentStatus", () => {
       );
       assert.equal(weeks[0].count, 0);
       assert.equal(weeks[1].count, 1);
+    });
+  });
+
+  describe("findOverlappingAssignment", () => {
+    const today = "2026-12-05";
+    const next = { id: 2, startsAt: "2027-01-24", expiresAt: "2027-02-23" };
+
+    it("lets the running program grow up to the day before the next one", () => {
+      const dates = { startsAt: "2026-12-05", expiresAt: "2027-01-23" };
+      assert.equal(findOverlappingAssignment({ rows: [next], dates, today }), null);
+    });
+
+    it("finds the next program when the new dates reach it", () => {
+      const dates = { startsAt: "2026-12-05", expiresAt: "2027-01-24" };
+      assert.equal(findOverlappingAssignment({ rows: [next], dates, today }), next);
+    });
+
+    it("ignores programs already over", () => {
+      const past = { id: 3, startsAt: "2026-10-01", expiresAt: "2026-11-30" };
+      const dates = { startsAt: "2026-11-01", expiresAt: "2027-01-01" };
+      assert.equal(findOverlappingAssignment({ rows: [past], dates, today }), null);
     });
   });
 });

@@ -22,6 +22,7 @@ import {
 } from "../services/workoutDayValidation";
 import { findWorkoutForUser } from "../services/workoutAccess";
 import { getAuthUser } from "../../../types/auth";
+import { hasUnknownCatalogId, UNKNOWN_CATALOG_EXERCISE } from "../../catalog";
 
 export const workoutDaysRouter = Router({ mergeParams: true });
 
@@ -275,6 +276,11 @@ workoutDaysRouter.post("/:dayId/exercises", async (req, res) => {
 
   if (!parsed.ok) {
     res.status(400).json({ error: parsed.error });
+    return;
+  }
+
+  if (await hasUnknownCatalogId([parsed.value.catalogId])) {
+    res.status(400).json({ error: UNKNOWN_CATALOG_EXERCISE });
     return;
   }
 

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import { db } from "../../../db";
 import { exerciseCatalog } from "../../../db/schema";
 import {
@@ -127,3 +127,21 @@ export async function getExerciseCatalogFacets(): Promise<CatalogFacets> {
     levels: [...levels].sort((a, b) => a.localeCompare(b)),
   };
 }
+
+export const UNKNOWN_CATALOG_EXERCISE = "Unknown catalog exercise";
+
+/** True when one of the ids is not in the catalog (exercises without a catalog id pass). */
+export const hasUnknownCatalogId = async (ids: (string | null | undefined)[]): Promise<boolean> => {
+  const wanted = [...new Set(ids.filter((id): id is string => typeof id === "string"))];
+
+  if (wanted.length === 0) {
+    return false;
+  }
+
+  const found = await db
+    .select({ id: exerciseCatalog.id })
+    .from(exerciseCatalog)
+    .where(inArray(exerciseCatalog.id, wanted));
+
+  return found.length !== wanted.length;
+};
