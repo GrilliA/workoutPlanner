@@ -18,5 +18,15 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // Module boundary: see docs/guidelines/modules.md
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['@features/*/**', '**/features/*/**'],
+          message: 'Import a module only from its public index: "@features/<module>".',
+        }],
+      }],
+    },
   },
+
 ])

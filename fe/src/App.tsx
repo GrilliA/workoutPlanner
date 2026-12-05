@@ -22,7 +22,7 @@ import NewAssignmentPage from "@pages/coach/assignments/new";
 import EditClientProgramPage from "@pages/coach/programs/edit";
 import ViewClientProgramPage from "@pages/coach/programs/view";
 
-// Web is coach-only. Athletes use mobile/. Templates and client programs share pages/coach/programbuilder/.
+// Web is coach-only. Athletes use mobile/. Templates and client programs share the programs module (features/programs/).
 
 function AppRoutes() {
   const [location] = useLocation();

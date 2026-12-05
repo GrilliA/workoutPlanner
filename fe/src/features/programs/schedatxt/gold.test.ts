@@ -12,7 +12,7 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GOLD_DIR = join(HERE, "gold");
-const MOBILE_PARSER = join(HERE, "..", "..", "..", "..", "..", "..", "mobile", "src", "schedatxt");
+const MOBILE_PARSER = join(HERE, "..", "..", "..", "..", "..", "mobile", "src", "schedatxt");
 
 const promptTemplate = (source: string): string => {
   const match = source.match(/export const SCHEDA_TXT_AI_PROMPT = `([\s\S]*?)`;/);

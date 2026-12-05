@@ -44,6 +44,7 @@ export default defineConfig(({ mode }) => {
         "@components": path.resolve(__dirname, "./src/components"),
         "@pages": path.resolve(__dirname, "./src/pages"),
         "@pages/*": path.resolve(__dirname, "./src/pages/*"),
+        "@features": path.resolve(__dirname, "./src/features"),
         "@auth": path.resolve(__dirname, "./src/auth"),
         "@auth/*": path.resolve(__dirname, "./src/auth/*"),
       },

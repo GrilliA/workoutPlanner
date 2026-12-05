@@ -20,6 +20,16 @@ pages/coach/dashboard/
 
 Thin page entries have no business logic.
 
+### Feature modules (`src/features/`)
+
+Every feature is a module in `src/features/<module>/`, with the same name on mobile and backend. Rules, module list and contracts: [`modules.md`](modules.md).
+
+- `index.ts` is the public API. Outside the module, import only `@features/<module>`; ESLint (`no-restricted-imports`) fails on a deep import.
+- Inside the module, relative paths as usual.
+- Pages in `pages/` stay thin: they read the route and compose modules.
+
+Modules moved so far: `programs`. The others still live under their page and move one per branch.
+
 ## Folders and files
 
 **Component folders** are camelCase, matching the React file: `errorBoundary/ErrorBoundary.tsx`, `appShell/AppShell.tsx`.  
@@ -49,7 +59,7 @@ Identifiers: components/types PascalCase; functions/hooks camelCase; constants `
 Imports **inside** a feature: relative paths (`../types`, `../todayCard`).  
 Imports **from outside**: aliases (`@dashboard/dashboard`, `@components/button`, `@api`).
 
-Aliases: `@api`, `@components/*`, `@dashboard` → `pages/home/dashboard/`, `@pages/*`, `@utils/*`.
+Aliases: `@api`, `@components/*`, `@dashboard` → `pages/home/dashboard/`, `@features/*`, `@pages/*`, `@utils/*`.
 
 ## React / functions
 

@@ -1,5 +1,4 @@
-import { CreateWorkout } from "@pages/coach/programbuilder/createworkout";
-import { saveNewTemplate } from "../../programapi";
+import { CreateWorkout, saveNewTemplate } from "@features/programs";
 
 export default function NewTemplatePage() {
   return (

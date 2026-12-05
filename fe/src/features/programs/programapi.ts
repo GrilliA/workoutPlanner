@@ -7,9 +7,9 @@ import {
   type Exercise,
   type WorkoutSettings,
 } from "@api";
-import type { DraftWorkoutDay } from "@pages/coach/programbuilder/types";
-import { mapExerciseToDraft } from "@pages/coach/programbuilder/mappers/mapDraftExercise";
-import { mapDraftToProgramInput } from "@pages/coach/programbuilder/mappers/mapProgramInput";
+import type { DraftWorkoutDay } from "./types";
+import { mapExerciseToDraft } from "./mappers/mapDraftExercise";
+import { mapDraftToProgramInput } from "./mappers/mapProgramInput";
 
 const mapDetailToDraft = (workout: {
   name: string;

@@ -21,6 +21,7 @@
       "@utils/*": ["./src/utils/*"],
       "@components/*": ["./src/components/*"],
       "@pages/*": ["./src/pages/*"],
+      "@features/*": ["./src/features/*"],
       "@auth": ["./src/auth"],
       "@auth/*": ["./src/auth/*"]
     },
