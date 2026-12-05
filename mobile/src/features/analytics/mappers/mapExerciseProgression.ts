@@ -1,6 +1,6 @@
 import type { AthleteAnalytics, ExerciseProgression } from "../../../api";
 import type { ProgressionChartModel, ProgressionMetric, ProgressionOption } from "../types";
-import { formatKgValue } from "../../home/mappers/mapHomeStats";
+import { formatKgValue } from "./formatters";
 
 const CHART_WIDTH = 240;
 const CHART_HEIGHT = 72;

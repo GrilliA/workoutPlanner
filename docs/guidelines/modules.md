@@ -16,9 +16,9 @@ Every feature is a **module** with one English name (14 modules), used in every 
 | `programs` | Program builder: templates, client programs, athlete programs | ✓ | ✓ | ✓ | catalog | moved |
 | `assignments` | Program assigned to a client, athlete's active program, programs of a client | ✓ | ✓ | ✓ | programs, coaching | moved |
 | `catalog` | Exercise catalog search, media, i18n | ✓ | ✓ | ✓ | — | moved |
-| `schedule` | Today's program day, week, overrides | | ✓ | ✓ | programs | to move |
-| `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, coaching, subscriptions | to move |
-| `sessions` | Live session, rest timer, offline log and sync, session history | | ✓ | ✓ | programs, assignments | moved |
+| `schedule` | Today's program day, week, overrides | | | ✓ | programs | moved (backend only: no screen calls `/schedule`; the week strip is part of `home`) |
+| `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, analytics, assignments, coaching, subscriptions | moved |
+| `sessions` | Live session, rest timer, offline log and sync, session history | | ✓ | ✓ | programs, schedule, assignments | moved |
 | `waitlist` | Landing waitlist signups | | | ✓ | — | to move |
 
 Order: one module per branch, **vertical** (web + backend + mobile together). Visual map: the "Architettura a moduli" artifact.

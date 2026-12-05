@@ -1,6 +1,4 @@
-import { isValidIsoDate } from "../utils/romeCalendar";
-
-const ROME_TIME_ZONE = "Europe/Rome";
+import { parseScheduledDate, type Weekday } from "../../../utils/romeCalendar";
 
 export const WEEKDAY_LABELS_IT = [
   "Lunedì",
@@ -11,52 +9,6 @@ export const WEEKDAY_LABELS_IT = [
   "Sabato",
   "Domenica",
 ] as const;
-
-export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-
-export const isWeekday = (value: number): value is Weekday =>
-  Number.isInteger(value) && value >= 0 && value <= 6;
-
-export { toRomeDateKey } from "../utils/romeCalendar";
-
-/** 0 = Monday … 6 = Sunday */
-export const getRomeWeekday = (date: Date): Weekday => {
-  const weekdayLabel = date.toLocaleDateString("en-US", {
-    timeZone: ROME_TIME_ZONE,
-    weekday: "short",
-  });
-
-  const map: Record<string, Weekday> = {
-    Mon: 0,
-    Tue: 1,
-    Wed: 2,
-    Thu: 3,
-    Fri: 4,
-    Sat: 5,
-    Sun: 6,
-  };
-
-  const weekday = map[weekdayLabel];
-
-  if (weekday === undefined) {
-    throw new Error(`Unable to resolve weekday for ${weekdayLabel}`);
-  }
-
-  return weekday;
-};
-
-export const parseScheduledDate = (value: unknown): string | null => {
-  if (typeof value !== "string" || !isValidIsoDate(value)) {
-    return null;
-  }
-
-  return value;
-};
-
-export const addDaysToDateKey = (dateKey: string, days: number): string =>
-  new Date(new Date(`${dateKey}T12:00:00Z`).getTime() + days * 86400000)
-    .toISOString()
-    .slice(0, 10);
 
 export type ResolvedWorkoutDay = {
   workoutDayId: number;
@@ -117,4 +69,34 @@ export const pickWorkoutDayForDate = (
     workoutDayName: scheduled.workoutDayName,
     source: "schedule",
   };
+};
+
+export type ScheduleOverrideInput = {
+  scheduledDate: string;
+  workoutDayId: number;
+};
+
+export const validateScheduleOverrideInput = (
+  body: unknown,
+):
+  | { ok: true; value: ScheduleOverrideInput }
+  | { ok: false; error: string } => {
+  if (!body || typeof body !== "object") {
+    return { ok: false, error: "Invalid request body" };
+  }
+
+  const input = body as Record<string, unknown>;
+  const scheduledDate = parseScheduledDate(input.scheduledDate);
+
+  if (!scheduledDate) {
+    return { ok: false, error: "scheduledDate must be YYYY-MM-DD" };
+  }
+
+  const workoutDayId = Number(input.workoutDayId);
+
+  if (!Number.isInteger(workoutDayId) || workoutDayId < 1) {
+    return { ok: false, error: "workoutDayId must be a positive integer" };
+  }
+
+  return { ok: true, value: { scheduledDate, workoutDayId } };
 };
