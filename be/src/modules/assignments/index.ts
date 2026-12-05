@@ -4,6 +4,7 @@ export { coachAssignmentsRouter } from "./routes/coachassignments";
 export { daysUntilExpiry } from "./services/assignmentStatus";
 export {
   getActiveAssignmentForAthlete,
+  getUpcomingAssignmentForAthlete,
   getCoachDashboardStats,
   listAthleteAssignmentsForCoach,
   listCoachRecentActivity,
