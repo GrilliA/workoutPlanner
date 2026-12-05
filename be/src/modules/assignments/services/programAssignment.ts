@@ -8,7 +8,13 @@ import {
   workoutDayWeekdays,
   workouts,
 } from "../../../db/schema";
-import { computeAssignmentStatus, isActiveForStatus, planAssignmentCutover, type AssignmentDatesInput } from "./assignmentStatus";
+import {
+  computeAssignmentStatus,
+  findOverlappingAssignment,
+  isActiveForStatus,
+  planAssignmentCutover,
+  type AssignmentDatesInput,
+} from "./assignmentStatus";
 import { todayInRome } from "../../../utils/romeCalendar";
 import {
   saveWorkoutProgram,
@@ -399,7 +405,7 @@ export const assignFromProgramInput = async (
 
 export type UpdateAssignmentResult =
   | typeof programAssignments.$inferSelect
-  | { ok: false; status: 400; error: string }
+  | { ok: false; status: 400 | 409; error: string }
   | null;
 
 export const updateAssignmentDates = async (
@@ -428,6 +434,23 @@ export const updateAssignmentDates = async (
     }
 
     const today = todayInRome();
+    const others = await tx
+      .select()
+      .from(programAssignments)
+      .where(
+        and(
+          eq(programAssignments.coachId, coachId),
+          eq(programAssignments.athleteId, row.athleteId),
+          ne(programAssignments.id, row.id),
+          ne(programAssignments.status, "revoked"),
+        ),
+      )
+      .for("update");
+
+    if (findOverlappingAssignment({ rows: others, dates, today })) {
+      return { ok: false, status: 409, error: "Dates overlap another assignment" };
+    }
+
     const status = computeAssignmentStatus(
       dates.startsAt,
       dates.expiresAt,
@@ -446,7 +469,6 @@ export const updateAssignmentDates = async (
       .returning();
 
     await setWorkoutActive(tx, row.workoutId, isActiveForStatus(status));
-    await applyAssignmentCutover(tx, coachId, row.athleteId, dates, row.workoutId);
 
     return updated;
   });

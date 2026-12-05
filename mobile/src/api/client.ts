@@ -16,6 +16,8 @@ import {
 
 const KNOWN_API_ERROR_MESSAGES: Record<string, string> = {
   "Invite code is required": "Inserisci il codice invito.",
+  "Unknown catalog exercise":
+    "Un esercizio non è più nel catalogo: aggiorna la scheda e sceglilo di nuovo.",
   "Invalid invite code":
     "Codice invito non valido. Controlla con il tuo coach.",
   "Already linked to a coach. Unlink first to join another.":

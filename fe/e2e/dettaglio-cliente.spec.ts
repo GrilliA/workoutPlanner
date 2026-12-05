@@ -52,10 +52,7 @@ test.describe("Dettaglio cliente", () => {
     });
   });
 
-  // Found by this QA: saving the dates of the running program revokes the next scheduled one,
-  // even when they do not overlap (updateAssignmentDates applies the cutover of a new
-  // assignment). Waiting for a decision: fixme until the rule is confirmed or changed.
-  test.fixme("allungare la scheda in corso non revoca quella programmata dopo", async ({ page, request }) => {
+  test("allungare la scheda in corso non revoca quella programmata dopo", async ({ page, request }) => {
     const coach = await newCoach(request);
     const client = await newClient(request, coach);
     await assignProgram(request, coach, client, { name: "Forza A", startsAt: romeDay(0), expiresAt: romeDay(40) });
@@ -73,6 +70,18 @@ test.describe("Dettaglio cliente", () => {
       await page.reload();
       await expect(programCard(page, "Forza B").getByText("Programmata")).toBeVisible();
       await expect(programCard(page, "Forza B").getByLabel("Fine")).toHaveValue(romeDay(80));
+    });
+
+    await test.step("prova ad allungare A fin dentro le date di B: il pannello glielo spiega", async () => {
+      await programCard(page, "Forza A").getByLabel("Fine").fill(romeDay(55));
+      await programCard(page, "Forza A").getByRole("button", { name: "Salva date" }).click();
+      await expect(toast(page, "Le date si sovrappongono a un'altra scheda del cliente")).toBeVisible();
+    });
+
+    await test.step("ricaricando, nessuna delle due schede è cambiata", async () => {
+      await page.reload();
+      await expect(programCard(page, "Forza A").getByLabel("Fine")).toHaveValue(romeDay(45));
+      await expect(programCard(page, "Forza B").getByText("Programmata")).toBeVisible();
     });
   });
 

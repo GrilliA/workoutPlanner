@@ -17,7 +17,3 @@ Il database deve esistere ed essere di prova (mai `workout_planner`): Playwright
 - **Dati**: coach, clienti, abbonamenti e schede si preparano dalle API con `support/qa.ts`, come farebbero le app. Ogni test crea i suoi, così l'ordine non conta.
 - **Guasti**: rete lenta, server che non risponde, accesso scaduto si simulano con `page.route`, dentro un passo che dice cosa succede («il server smette di rispondere proprio quando lei esce»).
 - **Ogni test difende qualcosa**: prima di aggiungerlo, va fatto girare sul codice senza la correzione e deve fallire. Un test che passa comunque non serve.
-
-## In sospeso
-
-`dettaglio-cliente.spec.ts` ha un `test.fixme`: allungare la scheda in corso revoca quella programmata dopo, anche senza sovrapposizione (`updateAssignmentDates` applica la regola di una nuova assegnazione). Si attiva quando la regola è decisa.
