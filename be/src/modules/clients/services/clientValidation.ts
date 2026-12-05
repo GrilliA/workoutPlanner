@@ -1,4 +1,4 @@
-import { normalizeEmail } from "../../../services/authValidation";
+import { normalizeEmail } from "../../auth";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;

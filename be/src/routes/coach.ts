@@ -18,7 +18,7 @@ import { clientsRouter, validateResetPasswordInput } from "../modules/clients";
 import { coachTemplatesRouter } from "../modules/programs";
 import { coachAnalyticsRouter } from "../modules/analytics";
 import { loadSessionHistoryPage } from "../modules/sessions";
-import { hashPassword } from "../services/password";
+import { hashPassword } from "../modules/auth";
 import { getAuthUser } from "../types/auth";
 
 export const coachRouter = Router();

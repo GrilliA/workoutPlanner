@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import jwt from "jsonwebtoken";
-import { authConfig } from "../config/auth";
-import type { AuthUser } from "../types/auth";
+import { authConfig } from "../../../config/auth";
+import type { AuthUser } from "../../../types/auth";
 
 export type AccessTokenPayload = {
   sub: number;

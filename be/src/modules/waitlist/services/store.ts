@@ -1,6 +1,6 @@
-import { db } from "../db";
+import { db } from "../../../db";
 import type { NewWaitlistSignup } from "./validate";
-import { waitlistSignups } from "./schema";
+import { waitlistSignups } from "../../../db/schema";
 
 export const insertWaitlistSignup = async (
   signup: NewWaitlistSignup,

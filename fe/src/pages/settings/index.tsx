@@ -1,4 +1,4 @@
-import { AccountSettings } from "./accountsettings";
+import { AccountSettings } from "@features/auth";
 
 export default function SettingsPage() {
   return <AccountSettings />;

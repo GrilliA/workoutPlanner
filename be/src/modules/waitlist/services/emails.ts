@@ -1,4 +1,4 @@
-import type { WaitlistRole } from "./schema";
+import type { WaitlistRole } from "../../../db/schema";
 
 export type MailContent = {
   subject: string;
