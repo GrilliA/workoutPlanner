@@ -10,11 +10,8 @@ import type { PickerExercise } from "@features/catalog";
 
 export type { WorkoutSettings, Weekday, LoadUnit };
 
-export const DEFAULT_WORKOUT_SETTINGS: WorkoutSettings = {
-  defaultRestSec: 90,
-  workoutType: "Forza + Ipertrofia",
-  frequency: "3× a settimana",
-};
+// Same defaults the TXT parser uses.
+export { DEFAULT_WORKOUT_SETTINGS } from "@shared/schedaTxt";
 
 export { REST_SEC_OPTIONS, WORKOUT_TYPE_OPTIONS, FREQUENCY_OPTIONS };
 

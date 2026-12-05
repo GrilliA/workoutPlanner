@@ -5,7 +5,7 @@ import {
   SCHEDA_TXT_AI_PROMPT,
   SCHEDA_TXT_EXAMPLE,
   type ParsedScheda,
-} from "./parseSchedaTxt";
+} from "@shared/schedaTxt";
 import "./style.css";
 
 type SchedaTxtPasteProps = {

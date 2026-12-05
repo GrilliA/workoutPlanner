@@ -3,7 +3,7 @@
 export { CreateWorkout } from "./createworkout";
 export { ExerciseRow } from "./exerciserow";
 export { SchedaTxtPaste } from "./schedatxt";
-export type { ParsedScheda } from "./schedatxt/parseSchedaTxt";
+export type { ParsedScheda } from "@shared/schedaTxt";
 export { mapDraftToProgramInput } from "./mappers/mapProgramInput";
 export { WEEKDAY_LABELS_SHORT } from "./types";
 export {

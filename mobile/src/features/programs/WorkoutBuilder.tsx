@@ -36,7 +36,7 @@ import {
   SCHEDA_TXT_AI_PROMPT,
   SCHEDA_TXT_EXAMPLE,
   type ParsedScheda,
-} from "../../schedatxt/parseSchedaTxt";
+} from "@shared/schedaTxt";
 import { colors, radii, spacing } from "../../theme";
 import { useKeyboardVisible } from "../../utils/useKeyboardVisible";
 import { exerciseHeading } from "./exerciseDisplay";
