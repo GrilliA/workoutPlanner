@@ -16,7 +16,7 @@ import {
   PERSONAL_RECORD_WINDOW_DAYS,
   recentPersonalRecords,
 } from "./coachToday";
-import { addRomeDays, toRomeDateKey } from "../../../services/stats";
+import { addRomeDays, toRomeDateKey } from "../../../utils/romeCalendar";
 
 type Failure = { ok: false; status: 404; error: string };
 type Result = { ok: true } | Failure;

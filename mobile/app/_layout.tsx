@@ -14,8 +14,7 @@ import { Pressable } from "react-native";
 import { API_BASE } from "../src/api/config";
 import { AuthProvider, CoachBlockScreen, useAuth } from "../src/auth";
 import { AppText, LoadingBlock, Screen } from "../src/components";
-import { useOfflineSessionSync } from "../src/features/session/useOfflineSessionSync";
-import { useRestNotificationRouting } from "../src/features/session/useRestNotificationRouting";
+import { useOfflineSessionSync, useRestNotificationRouting } from "../src/features/sessions";
 import { colors } from "../src/theme";
 
 export { ErrorBoundary } from "expo-router";

@@ -24,5 +24,8 @@ export {
 } from "./services/workoutDayAccess";
 export { validateScheduleOverrideInput, validateStartSessionInput } from "./services/workoutDayValidation";
 
+// Set cap (also the highest setNumber a session can log)
+export { MAX_SETS_PER_EXERCISE } from "./services/exerciseSetValidation";
+
 // One-off data scripts
 export { replaceSetPrescriptionsForExercise } from "./services/exerciseSetAccess";

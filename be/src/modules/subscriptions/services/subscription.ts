@@ -1,6 +1,6 @@
 import type { PeriodUnit } from "../../../db/schema/coachoffers";
 import { dayBefore } from "../../../utils/romeCalendar";
-import { addRomeDays } from "../../../services/stats";
+import { addRomeDays } from "../../../utils/romeCalendar";
 
 const EXPIRING_WINDOW_DAYS = 7;
 const DAYS_PER_WEEK = 7;

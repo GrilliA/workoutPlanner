@@ -45,3 +45,17 @@ export const dayBefore = (isoDate: string): string => {
 
   return `${prevYear}-${prevMonth}-${prevDay}`;
 };
+
+// One shared instance: `toLocaleDateString` is tens of times slower on each call, and the
+// personal records call this once per record over a whole history.
+const ROME_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" });
+
+export const toRomeDateKey = (date: Date): string => ROME_DATE_FORMATTER.format(date);
+
+export const addRomeDays = (dateKey: string, days: number): string => {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const utcDate = new Date(Date.UTC(year, month - 1, day));
+  utcDate.setUTCDate(utcDate.getUTCDate() + days);
+
+  return utcDate.toISOString().slice(0, 10);
+};

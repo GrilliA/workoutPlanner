@@ -27,50 +27,40 @@ import {
   Screen,
   useTabBarInset,
 } from "../../src/components";
-import { ExerciseCard } from "../../src/features/session/ExerciseCard";
-import { ExercisePager } from "../../src/features/session/ExercisePager";
-import { groupSetsByExercise } from "../../src/features/session/groupSetsByExercise";
-import { loadPreviousSetsByExercise } from "../../src/features/session/loadPreviousSets";
 import {
+  changeOfflineSession,
+  computeDurationMin,
+  computeVolumeKg,
+  ExerciseCard,
+  ExercisePager,
+  type ExerciseSegment,
   formatWeightKg,
+  getOfflineSession,
   getRestSecForSet,
   getTargetRepsForSet,
   getTargetRirForSet,
   getTargetSetCount,
+  groupSetsByExercise,
   isExerciseComplete,
-  isValidRir,
-  resolveLogDefaults,
-} from "../../src/features/session/logDefaults";
-import {
-  computeDurationMin,
-  computeVolumeKg,
-} from "../../src/features/session/celebrationStats";
-import { RestTimerCard } from "../../src/features/session/RestTimerCard";
-import {
   isSameSet,
+  isValidRir,
+  loadPreviousSetsByExercise,
+  OfflineSessionError,
+  type OfflineSessionLog,
+  openOfflineSession,
+  readSessionBundle,
   recordClose,
   recordSet,
   removeSet,
-  type OfflineSessionLog,
-} from "../../src/features/session/offlineSessionLog";
-import {
-  changeOfflineSession,
-  getOfflineSession,
-  OfflineSessionError,
-  openOfflineSession,
-  subscribeOfflineSession,
-} from "../../src/features/session/offlineSessionStore";
-import {
-  readSessionBundle,
+  resolveLogDefaults,
+  RestTimerCard,
   saveSessionBundle,
+  SessionActionBar,
   type SessionBundle,
-} from "../../src/features/session/sessionBundle";
-import { SessionActionBar } from "../../src/features/session/SessionActionBar";
-import {
   SessionFocusHeader,
-  type ExerciseSegment,
-} from "../../src/features/session/SessionFocusHeader";
-import { useRestTimer } from "../../src/features/session/useRestTimer";
+  subscribeOfflineSession,
+  useRestTimer,
+} from "../../src/features/sessions";
 import { colors, spacing } from "../../src/theme";
 
 function firstIncompleteIndex(

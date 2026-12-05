@@ -15,7 +15,7 @@ import { toast } from "@components/toast";
 import { PageHeader } from "@components/pageHeader";
 import { isDatabaseId } from "@utils/databaseId";
 import { CoachCard, CoachCardList, CoachCardListSkeleton } from "../../coachCard";
-import { ClientAnalyticsSection } from "./analytics/clientanalytics";
+import { ClientAnalyticsSection } from "@features/analytics";
 import { AssignmentCard } from "@features/assignments";
 import { ClientTabs, useClientDetail } from "@features/clients";
 import "../../style.css";

@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useSyncExternalStore } from "react";
-import { CelebrationView } from "../../src/features/session/CelebrationView";
 import {
+  CelebrationView,
   getOfflineSession,
   subscribeOfflineSession,
-} from "../../src/features/session/offlineSessionStore";
+} from "../../src/features/sessions";
 
 function parseNonNegativeNumber(raw: string | undefined, fallback = 0): number {
   if (raw === undefined || raw === "") {

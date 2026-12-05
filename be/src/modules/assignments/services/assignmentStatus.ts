@@ -1,5 +1,5 @@
 import type { AssignmentStatus } from "../../../db/schema/programassignments";
-import { addRomeDays } from "../../../services/stats";
+import { addRomeDays } from "../../../utils/romeCalendar";
 import { dayBefore, isValidIsoDate, todayInRome } from "../../../utils/romeCalendar";
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
