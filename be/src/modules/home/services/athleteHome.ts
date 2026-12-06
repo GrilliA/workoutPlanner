@@ -1,21 +1,21 @@
 import { and, desc, eq, gte, inArray, isNotNull } from "drizzle-orm";
-import { db } from "../db";
-import { loggedSets, workoutDays, workoutSessions, workouts } from "../db/schema";
-import { athleteCoachingFrom, type AthleteCoaching, loadSubscriptionDetail } from "../modules/subscriptions";
+import { db } from "../../../db";
+import { loggedSets, workoutDays, workoutSessions, workouts } from "../../../db/schema";
+import { loadAthleteCoaching, type AthleteCoaching } from "../../subscriptions";
 import {
   getActiveAssignmentForAthlete,
   getUpcomingAssignmentForAthlete,
-} from "../modules/assignments";
-import { getAthleteCoach } from "../modules/coaching";
-import { isWithinRollingWindow, ROLLING_WINDOW_DAYS } from "../modules/analytics";
-import { computeSessionVolumeKg, groupLoggedSetsBySession } from "../modules/sessions";
-import { listEnrichedWorkoutDays } from "../modules/programs";
+} from "../../assignments";
+import { getAthleteCoach } from "../../coaching";
+import { isWithinRollingWindow, ROLLING_WINDOW_DAYS } from "../../analytics";
+import { computeSessionVolumeKg, groupLoggedSetsBySession } from "../../sessions";
+import { listEnrichedWorkoutDays } from "../../programs";
 import {
   resolveWorkoutDayForDate,
   resolveWorkoutDaysForWeek,
   type ResolvedWorkoutDay,
-} from "../modules/schedule";
-import { addRomeDays, getRomeWeekday, toRomeDateKey, type Weekday } from "../utils/romeCalendar";
+} from "../../schedule";
+import { addRomeDays, getRomeWeekday, toRomeDateKey, type Weekday } from "../../../utils/romeCalendar";
 
 const MS_PER_DAY = 86_400_000;
 
@@ -266,24 +266,6 @@ export const buildAthleteHome = (input: AthleteHomeInput): AthleteHome => {
         }
       : null,
   };
-};
-
-/**
- * Only the subscription of the pair (current coach, athlete): `client_subscriptions` is unique
- * per pair, so an ex coach may still hold a row for this athlete. The coach route reads the
- * same detail, so both see the same state on the same day.
- */
-export const loadAthleteCoaching = async (
-  athleteId: number,
-  coach: { coachId: number; name: string | null } | null,
-  todayKey: string,
-): Promise<AthleteCoaching | null> => {
-  if (coach === null) {
-    return null;
-  }
-
-  const detail = await loadSubscriptionDetail(coach.coachId, athleteId, todayKey, false);
-  return athleteCoachingFrom(coach, detail);
 };
 
 const loadRecentCompletedSessions = async (

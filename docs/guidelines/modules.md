@@ -17,7 +17,7 @@ Every feature is a **module** with one English name (14 modules), used in every 
 | `assignments` | Program assigned to a client, athlete's active program, programs of a client | ✓ | ✓ | ✓ | programs, coaching | moved |
 | `catalog` | Exercise catalog search, media, i18n | ✓ | ✓ | ✓ | — | moved |
 | `schedule` | Today's program day, week, overrides | | | ✓ | programs | moved (backend + shared contract; no screens: the Home week strip comes from `home`) |
-| `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, coaching, subscriptions | to move |
+| `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, coaching, subscriptions | moved |
 | `sessions` | Live session, rest timer, offline log and sync, session history | | ✓ | ✓ | programs, assignments | moved |
 | `waitlist` | Landing waitlist signups | | | ✓ | — | to move |
 

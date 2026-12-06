@@ -20,7 +20,7 @@ import {
   PrimaryButton,
 } from "../../../components";
 import { colors, radii, shadows, spacing } from "../../../theme";
-import { CoachingStatusRow } from "../../home/coachingstatus";
+import { CoachingStatusRow } from "../../home";
 import { SettingsSubscreen } from "../subscreen";
 
 /** Account › Coach: collega con il codice invito o rimuovi il coach. */

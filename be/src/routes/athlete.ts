@@ -2,7 +2,8 @@ import { Router } from "express";
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { todayInRome } from "../utils/romeCalendar";
-import { loadAthleteCoaching, loadAthleteHome } from "../services/athleteHome";
+import { athleteHomeRouter } from "../modules/home";
+import { loadAthleteCoaching } from "../modules/subscriptions";
 import {
   getAthleteCoach,
   linkAthleteToCoachByCode,
@@ -14,10 +15,7 @@ export const athleteRouter = Router();
 
 athleteRouter.use(requireAuth, requireRole("athlete"));
 
-athleteRouter.get("/home", async (req, res) => {
-  const athlete = getAuthUser(req);
-  res.json(await loadAthleteHome(athlete.id));
-});
+athleteRouter.use("/home", athleteHomeRouter);
 
 athleteRouter.get("/coach", async (req, res) => {
   const athlete = getAuthUser(req);

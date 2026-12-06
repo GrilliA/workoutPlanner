@@ -1,5 +1,5 @@
 import type { SessionHistoryResponse } from "../../../api";
-import { formatKgValue } from "../../home/mappers/mapHomeStats";
+import { formatKgValue } from "../../home/mappers";
 import type { HistorySessionRow, HistoryViewModel } from "../types";
 
 const formatSessionDate = (date: Date): string =>
