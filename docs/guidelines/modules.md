@@ -19,7 +19,7 @@ Every feature is a **module** with one English name (14 modules), used in every 
 | `schedule` | Today's program day, week, overrides | | | ✓ | programs | moved (backend + shared contract; no screens: the Home week strip comes from `home`) |
 | `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, coaching, subscriptions | moved |
 | `sessions` | Live session, rest timer, offline log and sync, session history | | ✓ | ✓ | programs, assignments | moved |
-| `waitlist` | Landing waitlist signups | | | ✓ | — | to move |
+| `waitlist` | Landing waitlist signups | | | ✓ | — | moved |
 
 Order: one module per branch, **vertical** (web + backend + mobile together). Visual map: the "Architettura a moduli" artifact.
 
@@ -65,7 +65,7 @@ fe / mobile  features/<module>          ← parse responses with the contract
 | `assignments` | `programassignments` |
 | `schedule` | `workoutscheduleoverrides` |
 | `sessions` | `workoutsessions`, `loggedsets` |
-| `waitlist` | waitlist signups (`be/src/waitlist/schema.ts`, to move into `db/schema`) |
+| `waitlist` | `waitlistsignups` |
 
 `users` is read by many modules (names, roles): they read it through `auth` services or a join in their own query, never write it.
 

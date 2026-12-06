@@ -3,7 +3,7 @@ import cookieParser from "cookie-parser";
 import { apiRouter } from "./routes";
 import { applyCors } from "./middleware/cors";
 import { errorResponse } from "./middleware/errorResponse";
-import { waitlistRouter } from "./waitlist/router";
+import { waitlistRouter } from "./modules/waitlist";
 
 export const app = express();
 

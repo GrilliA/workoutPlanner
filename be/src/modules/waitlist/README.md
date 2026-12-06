@@ -1,11 +1,15 @@
-# Waitlist
+# waitlist
 
-Tutto il comportamento della lista d'attesa sta in questa cartella. Per cambiarlo non serve aprire il resto del backend.
+Iscrizioni alla lista d'attesa della landing: validazione, salvataggio, avviso via email.
 
-Il montaggio, fuori da qui, è solo il collegamento:
+- **Used by:** `landing/` (form della waitlist)
+- **Public API:** see `index.ts` — `waitlistRouter`
+- **Depends on:** —
+- **Backend routes:** `POST /api/waitlist` (`routes.ts`, montato in `src/app.ts` prima del parser JSON condiviso; `app.ts` fa trust del proxy Railway, così il limite è per visitatore)
+- **Tables:** `waitlistsignups` (`src/db/schema/waitlistsignups.ts`, tabella `waitlist_signups`)
+- **Contract:** questo README (sotto) e `landing/`
 
-- `src/app.ts` monta il router su `/api/waitlist` (prima del parser JSON condiviso) e fa trust del proxy Railway, così il limite è per visitatore
-- `src/db/schema/index.ts` riesporta `schema.ts` perché Drizzle generi e migri la tabella
+Tutto il comportamento della lista d'attesa sta in questa cartella (`routes.ts`, `services/`). Per cambiarlo non serve aprire il resto del backend.
 
 `POST /api/waitlist` accetta JSON:
 
