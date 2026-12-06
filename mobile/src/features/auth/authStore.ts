@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
-import { authUserSchema } from "../api/schemas/auth";
+import { authUserSchema } from "../../api/schemas/auth";
 import type { AuthUser } from "./types";
 
 const REFRESH_TOKEN_KEY = "traccia.refreshToken";

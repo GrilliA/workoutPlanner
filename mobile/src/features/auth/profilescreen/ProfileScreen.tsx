@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { updateProfile } from "../../../api";
 import { ApiError } from "../../../api/client";
-import { useAuth } from "../../../auth";
+import { useAuth } from "../useAuth";
 import { AppText, ErrorBanner, Field, Meta, PrimaryButton } from "../../../components";
 import { SettingsSubscreen } from "../subscreen";
 

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { apiRequest } from "./client";
 import { MOBILE_CLIENT_HEADER, API_BASE } from "./config";
-import { authStore } from "../auth/authStore";
+import { authStore } from "../features/auth";
 import {
   authSessionSchema,
   loginRequestSchema,

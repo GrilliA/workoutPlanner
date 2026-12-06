@@ -2,7 +2,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { getAthleteCoach } from "../../../api";
-import { useAuth } from "../../../auth";
+import { useAuth } from "../useAuth";
 import { AppText, Meta, Screen, useTabBarInset } from "../../../components";
 import { colors, radii, shadows, spacing } from "../../../theme";
 import { formatInitials } from "../../../utils/initials";

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { useAuth } from "@auth";
+import { useAuth } from "@features/auth";
 import { BrandLogo } from "@components/brandLogo";
 import { getAvatarInitial, getDisplayName } from "@utils/displayName";
 import "./style.css";

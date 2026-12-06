@@ -2,7 +2,7 @@ import { z } from "zod";
 import { API_BASE, MOBILE_CLIENT_HEADER } from "./config";
 import { apiErrorSchema } from "./schemas";
 import { accessTokenSchema } from "./schemas/auth";
-import { authStore } from "../auth/authStore";
+import { authStore } from "../features/auth";
 import {
   clearApiCache,
   dedupeRequest,

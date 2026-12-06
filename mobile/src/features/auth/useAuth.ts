@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import type { AuthState, AuthUser } from "./types";
-import type { LoginInput, RegisterInput } from "../api/schemas/auth";
+import type { LoginInput, RegisterInput } from "../../api/schemas/auth";
 
 export type AuthContextValue = AuthState & {
   login: (input: LoginInput) => Promise<void>;

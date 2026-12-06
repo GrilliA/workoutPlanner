@@ -3,7 +3,7 @@ import { API_BASE } from "./config";
 import { translateApiErrorMessage } from "./knownErrorMessages";
 import { apiErrorSchema } from "./schemas";
 import { accessTokenSchema } from "./schemas/auth";
-import { authStore } from "@auth/authStore";
+import { authStore } from "@features/auth";
 
 const UNKNOWN_ERROR_MESSAGE = "Richiesta non riuscita";
 const INVALID_RESPONSE_MESSAGE = "Risposta API non valida";

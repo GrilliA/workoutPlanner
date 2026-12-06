@@ -47,8 +47,6 @@ export default defineConfig(({ mode }) => {
         "@pages/*": path.resolve(__dirname, "./src/pages/*"),
         "@features": path.resolve(__dirname, "./src/features"),
         "@shared": sharedSource,
-        "@auth": path.resolve(__dirname, "./src/auth"),
-        "@auth/*": path.resolve(__dirname, "./src/auth/*"),
       },
       // packages/shared has no node_modules: its "zod" resolves to this app's copy.
       dedupe: ["zod"],

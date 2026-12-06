@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { AppText, BrandLogo, PrimaryButton, Screen } from "../components";
-import { colors, spacing } from "../theme";
+import { AppText, BrandLogo, PrimaryButton, Screen } from "../../components";
+import { colors, spacing } from "../../theme";
 import { useAuth } from "./useAuth";
 
 /** Blocks coach accounts — mobile is athlete-only. */

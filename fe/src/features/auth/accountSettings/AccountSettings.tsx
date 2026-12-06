@@ -1,15 +1,15 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { ApiError, changePassword, updateProfile, useMutation } from "@api";
-import { useAuth } from "@auth";
+import { useAuth } from "../useAuth";
 import { Input } from "@components/input";
 import { Button } from "@components/button";
 import { toast } from "@components/toast";
 import { getAvatarInitial, getDisplayName } from "@utils/displayName";
-import { SettingsTabs } from "../settingsTabs";
 import "./style.css";
 
-export function AccountSettings() {
+/** `tabs`: the settings section tabs, owned by the settings page. */
+export function AccountSettings({ tabs }: { tabs: ReactNode }) {
   const { user, setUser, logout } = useAuth();
   const [, setLocation] = useLocation();
 
@@ -87,7 +87,7 @@ export function AccountSettings() {
         <h1 className="title">Account</h1>
       </header>
 
-      <SettingsTabs activeTab="account" />
+      {tabs}
 
       <section className="profile-card" aria-labelledby="profile-title">
         <div className="avatar" aria-hidden="true">

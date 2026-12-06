@@ -9,7 +9,7 @@ import {
   type Exercise,
   type WorkoutDetail,
 } from "../../src/api";
-import { useAuth } from "../../src/auth";
+import { useAuth } from "../../src/features/auth";
 import {
   BackHeader,
   ErrorBanner,

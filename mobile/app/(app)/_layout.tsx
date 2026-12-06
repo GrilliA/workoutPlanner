@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { ColorValue } from "react-native";
 import { getAthleteHome } from "../../src/api";
 import { GlassTabBar, Icon, type IconName } from "../../src/components";
-import { CoachBlockScreen, useAuth } from "../../src/auth";
+import { CoachBlockScreen, useAuth } from "../../src/features/auth";
 import { colors } from "../../src/theme";
 
 function TabBarIcon({ name, color }: { name: IconName; color: ColorValue }) {

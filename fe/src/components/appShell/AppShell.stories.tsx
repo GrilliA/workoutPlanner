@@ -2,7 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
-import { AuthContext, type AuthContextValue } from "@auth/useAuth";
+import { AuthContext, type AuthContextValue } from "@features/auth";
 import { AppShell } from "@components/appShell";
 
 function AppShellProviders({ children }: { children: ReactNode }) {

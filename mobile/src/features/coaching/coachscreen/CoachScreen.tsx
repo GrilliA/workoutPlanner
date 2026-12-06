@@ -21,7 +21,7 @@ import {
 } from "../../../components";
 import { colors, radii, shadows, spacing } from "../../../theme";
 import { CoachingStatusRow } from "../../home";
-import { SettingsSubscreen } from "../subscreen";
+import { SettingsSubscreen } from "../../auth";
 
 /** Account › Coach: collega con il codice invito o rimuovi il coach. */
 export function CoachScreen() {

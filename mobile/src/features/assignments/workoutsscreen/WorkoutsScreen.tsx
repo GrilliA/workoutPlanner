@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { clearApiCache, revokeActiveAssignment } from "../../../api";
 import { ApiError } from "../../../api/client";
-import { useAuth } from "../../../auth";
+import { useAuth } from "../../auth";
 import {
   AppText,
   Body,

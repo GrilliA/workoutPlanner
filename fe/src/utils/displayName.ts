@@ -1,4 +1,4 @@
-import type { AuthUser } from "@auth";
+import type { AuthUser } from "@features/auth";
 
 export const getDisplayName = (user: AuthUser | null | undefined): string => {
   if (!user) {

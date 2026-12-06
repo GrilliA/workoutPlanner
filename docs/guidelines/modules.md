@@ -6,10 +6,10 @@ Every feature is a **module** with one English name (14 modules), used in every 
 
 | Module | What it does | Web | Mobile | Backend | Depends on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `auth` | Login, register, tokens, password, profile | ✓ | ✓ | ✓ | — | to move |
-| `coaching` | Coach–athlete link: invite code, link, unlink | ✓ | ✓ | ✓ | — | web + backend moved; mobile "il mio coach" moves with `auth` |
+| `auth` | Login, register, tokens, password, profile | ✓ | ✓ | ✓ | — | moved |
+| `coaching` | Coach–athlete link: invite code, link, unlink | ✓ | ✓ | ✓ | auth (mobile: settings sub-screen), home (mobile: status row) | moved |
 | `today` | Coach inbox and activity feed | ✓ | | ✓ | clients, subscriptions, assignments, analytics | moved |
-| `clients` | Coach's client list with status (subscription, activity, risk), client detail pieces | ✓ | | ✓ | coaching, subscriptions | moved |
+| `clients` | Coach's client list with status (subscription, activity, risk), client detail pieces | ✓ | | ✓ | auth, coaching, subscriptions | moved |
 | `subscriptions` | Subscriptions, payments, pauses, offers, coaching status for the athlete | ✓ | | ✓ | coaching | moved |
 | `business` | Coach money KPIs | ✓ | | ✓ | subscriptions | moved |
 | `analytics` | Coach KPIs and alerts, athlete progress | ✓ | ✓ | ✓ | sessions, coaching | moved |

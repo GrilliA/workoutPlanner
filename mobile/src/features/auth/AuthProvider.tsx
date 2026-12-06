@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ApiError, refreshAccessToken } from "../api/client";
-import * as authApi from "../api/auth";
+import { ApiError, refreshAccessToken } from "../../api/client";
+import * as authApi from "../../api/auth";
 import { authStore } from "./authStore";
 import { AuthContext, type AuthContextValue } from "./useAuth";
 import type { AuthState, AuthUser } from "./types";
-import type { LoginInput, RegisterInput } from "../api/schemas/auth";
+import type { LoginInput, RegisterInput } from "../../api/schemas/auth";
 
 const anonymousState = (): AuthState => ({
   status: "anonymous",
