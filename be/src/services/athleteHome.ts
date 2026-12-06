@@ -9,18 +9,13 @@ import {
 import { getAthleteCoach } from "../modules/coaching";
 import { isWithinRollingWindow, ROLLING_WINDOW_DAYS } from "../modules/analytics";
 import { computeSessionVolumeKg, groupLoggedSetsBySession } from "../modules/sessions";
+import { listEnrichedWorkoutDays } from "../modules/programs";
 import {
-  listEnrichedWorkoutDays,
   resolveWorkoutDayForDate,
   resolveWorkoutDaysForWeek,
-} from "../modules/programs";
-import {
-  addDaysToDateKey,
-  getRomeWeekday,
-  toRomeDateKey,
   type ResolvedWorkoutDay,
-  type Weekday,
-} from "./workoutSchedule";
+} from "../modules/schedule";
+import { addRomeDays, getRomeWeekday, toRomeDateKey, type Weekday } from "../utils/romeCalendar";
 
 const MS_PER_DAY = 86_400_000;
 
@@ -193,7 +188,7 @@ export const buildAthleteHome = (input: AthleteHomeInput): AthleteHome => {
 
   const weekSchedule = todaySchedule ?? schedules[0];
   const week = Array.from({ length: 7 }, (_, weekday) => {
-    const date = addDaysToDateKey(input.weekStartKey, weekday);
+    const date = addRomeDays(input.weekStartKey, weekday);
     const resolved = findScheduleEntry(weekSchedule, "week", date);
 
     return {
@@ -206,7 +201,7 @@ export const buildAthleteHome = (input: AthleteHomeInput): AthleteHome => {
 
   const nextWorkout = today
     ? null
-    : (Array.from({ length: 7 }, (_, index) => addDaysToDateKey(input.todayKey, index + 1))
+    : (Array.from({ length: 7 }, (_, index) => addRomeDays(input.todayKey, index + 1))
         .flatMap((date) =>
           schedules.flatMap((schedule) => {
             const resolved = findScheduleEntry(schedule, "nextDays", date);
@@ -356,8 +351,8 @@ export const loadAthleteHome = async (
   now: Date = new Date(),
 ): Promise<AthleteHome> => {
   const todayKey = toRomeDateKey(now);
-  const weekStartKey = addDaysToDateKey(todayKey, -getRomeWeekday(now));
-  const nextDaysStartKey = addDaysToDateKey(todayKey, 1);
+  const weekStartKey = addRomeDays(todayKey, -getRomeWeekday(now));
+  const nextDaysStartKey = addRomeDays(todayKey, 1);
 
   const activeAssignment = await getActiveAssignmentForAthlete(userId);
   const upcomingAssignment = await getUpcomingAssignmentForAthlete(userId);

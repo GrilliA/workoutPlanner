@@ -59,3 +59,45 @@ export const addRomeDays = (dateKey: string, days: number): string => {
 
   return utcDate.toISOString().slice(0, 10);
 };
+
+/** 0 = Monday … 6 = Sunday */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export const isWeekday = (value: number): value is Weekday =>
+  Number.isInteger(value) && value >= 0 && value <= 6;
+
+const ROME_WEEKDAY_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Rome",
+  weekday: "short",
+});
+
+const WEEKDAY_BY_SHORT_NAME: Record<string, Weekday> = {
+  Mon: 0,
+  Tue: 1,
+  Wed: 2,
+  Thu: 3,
+  Fri: 4,
+  Sat: 5,
+  Sun: 6,
+};
+
+/** 0 = Monday … 6 = Sunday */
+export const getRomeWeekday = (date: Date): Weekday => {
+  const weekdayLabel = ROME_WEEKDAY_FORMATTER.format(date);
+  const weekday = WEEKDAY_BY_SHORT_NAME[weekdayLabel];
+
+  if (weekday === undefined) {
+    throw new Error(`Unable to resolve weekday for ${weekdayLabel}`);
+  }
+
+  return weekday;
+};
+
+/** A YYYY-MM-DD calendar date from a request, or null. */
+export const parseScheduledDate = (value: unknown): string | null => {
+  if (typeof value !== "string" || !isValidIsoDate(value)) {
+    return null;
+  }
+
+  return value;
+};

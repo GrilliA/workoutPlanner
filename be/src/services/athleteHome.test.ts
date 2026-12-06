@@ -6,7 +6,8 @@ import {
   type AthleteHomeSchedule,
   type AthleteHomeWorkout,
 } from "./athleteHome";
-import { addDaysToDateKey, getRomeWeekday, type ResolvedWorkoutDay } from "./workoutSchedule";
+import type { ResolvedWorkoutDay } from "../modules/schedule";
+import { addRomeDays, getRomeWeekday } from "../utils/romeCalendar";
 
 const USER_ID = 10;
 const COACH_ID = 20;
@@ -43,7 +44,7 @@ const entries = (
   resolvedByDate: Record<string, ResolvedWorkoutDay> = {},
 ) =>
   Array.from({ length: 7 }, (_, index) => {
-    const date = addDaysToDateKey(startKey, index);
+    const date = addRomeDays(startKey, index);
     return {
       date,
       weekday: getRomeWeekday(new Date(`${date}T12:00:00Z`)),
@@ -60,7 +61,7 @@ const schedule = (
   workoutId,
   today,
   week: entries(clock.weekStartKey, resolvedByDate),
-  nextDays: entries(addDaysToDateKey(clock.todayKey, 1), resolvedByDate),
+  nextDays: entries(addRomeDays(clock.todayKey, 1), resolvedByDate),
 });
 
 const input = (overrides: Partial<AthleteHomeInput> = {}): AthleteHomeInput => ({

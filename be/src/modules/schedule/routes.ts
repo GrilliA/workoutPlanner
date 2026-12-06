@@ -1,15 +1,14 @@
 import { Router } from "express";
+import { findWorkoutDayForUser, findWorkoutForUser } from "../programs";
+import { getRomeWeekday, parseScheduledDate, toRomeDateKey } from "../../utils/romeCalendar";
+import { getAuthUser } from "../../types/auth";
 import {
   deleteScheduleOverride,
-  findWorkoutDayForUser,
   resolveWorkoutDayForDate,
   resolveWorkoutDaysForWeek,
   upsertScheduleOverride,
-  validateScheduleOverrideInput,
-  findWorkoutForUser,
-} from "../modules/programs";
-import { getRomeWeekday, parseScheduledDate, toRomeDateKey } from "../services/workoutSchedule";
-import { getAuthUser } from "../types/auth";
+} from "./services/scheduleAccess";
+import { validateScheduleOverrideInput } from "./services/scheduleValidation";
 
 export const workoutScheduleRouter = Router({ mergeParams: true });
 

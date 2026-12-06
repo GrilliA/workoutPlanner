@@ -7,12 +7,12 @@ import { requireAuth } from "../../../middleware/requireAuth";
 import { sessionStartRateLimit } from "../../../middleware/sessionStartRateLimit";
 import {
   findWorkoutDayForUser,
-  resolveWorkoutDayForDate,
   validateStartSessionInput,
   findWorkoutForUser,
   isCoachAuthoredProgram,
 } from "../../programs";
 import { getActiveAssignmentForAthlete } from "../../assignments";
+import { resolveWorkoutDayForDate } from "../../schedule";
 import {
   findActiveSessionForUser,
   findExerciseInWorkout,

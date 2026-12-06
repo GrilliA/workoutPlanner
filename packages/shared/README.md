@@ -9,8 +9,8 @@ Code used by both the coach web panel (`fe/`) and the athlete app (`mobile/`): o
 
 | Folder | Module | What |
 | --- | --- | --- |
-| `src/contracts/` | `programs` | Zod schemas for workouts, program days, exercises (the API contract) |
+| `src/contracts/` | `programs`, `schedule` | Zod schemas (the API contract): workouts, program days, exercises (`programs`); day for a date and overrides (`schedule.ts`) |
 | `src/schedaTxt/` | `programs` | "Incolla scheda" TXT parser, AI prompt, example, gold tests |
 | `src/analytics/` | `analytics` | Weekly chart model (`buildWeeklyChart`), period options (`STATS_RANGE_OPTIONS`), number and date labels |
 
-`fe/src/api/schemas/{workout,workoutday,exercise}.ts` and the mobile ones re-export from here, so `@api` imports keep working.
+`fe/src/api/schemas/{workout,workoutday,exercise,schedule}.ts` and the mobile ones re-export from here, so `@api` imports keep working.

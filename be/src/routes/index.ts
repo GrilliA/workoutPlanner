@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import { requireAuth } from "../middleware/requireAuth";
 import { getAuthUser } from "../types/auth";
 import { athleteRouter } from "./athlete";
@@ -10,6 +10,7 @@ import { sessionsRouter, sessionSetsRouter, workoutSessionsRouter } from "../mod
 import { statsRouter } from "../modules/analytics";
 import { assignmentsRouter, revokeCoachAssignments } from "../modules/assignments";
 import { setUnlinkSteps } from "../modules/coaching";
+import { workoutScheduleRouter } from "../modules/schedule";
 import { endOpenSubscription } from "../modules/subscriptions";
 
 // Unlinking a coach and an athlete also ends the open subscription (kept for the business
@@ -23,8 +24,9 @@ apiRouter.use("/athlete", athleteRouter);
 apiRouter.use("/coach", coachRouter);
 apiRouter.use("/assignments", assignmentsRouter);
 apiRouter.use("/catalog", catalogRouter);
-// The program must belong to the user (or be assigned to them) before a session starts on it.
-apiRouter.use("/workouts/:workoutId/sessions", requireAuth, async (req, res, next) => {
+// The program must belong to the user (or be assigned to them) before a session starts on it
+// or its schedule is read or changed.
+const requireWorkoutOfUser: RequestHandler = async (req, res, next) => {
   const user = getAuthUser(req);
   const workoutId = Number(req.params.workoutId);
 
@@ -41,7 +43,10 @@ apiRouter.use("/workouts/:workoutId/sessions", requireAuth, async (req, res, nex
   }
 
   next();
-}, workoutSessionsRouter);
+};
+
+apiRouter.use("/workouts/:workoutId/sessions", requireAuth, requireWorkoutOfUser, workoutSessionsRouter);
+apiRouter.use("/workouts/:workoutId/schedule", requireAuth, requireWorkoutOfUser, workoutScheduleRouter);
 apiRouter.use("/workouts", workoutsRouter);
 apiRouter.use("/exercises", exerciseByIdRouter);
 apiRouter.use("/sessions", sessionsRouter);
