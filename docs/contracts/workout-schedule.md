@@ -6,7 +6,7 @@ Una data di calendario impossibile sulle route del calendario risponde 400. Prim
 
 ## Regola
 
-Una data è valida se ha la forma `YYYY-MM-DD` **e** esiste sul calendario: `isValidIsoDate` (`be/src/services/assignmentStatus.ts`, la stessa di assegnazioni e registro) la riporta in anno, mese e giorno e li confronta con quelli ricevuti. Il controllo sta in `parseScheduledDate` (`be/src/services/workoutSchedule.ts`), che ora usa anche `validateScheduleOverrideInput`.
+Una data è valida se ha la forma `YYYY-MM-DD` **e** esiste sul calendario: `isValidIsoDate` (`be/src/services/assignmentStatus.ts`, la stessa di assegnazioni e registro) la riporta in anno, mese e giorno e li confronta con quelli ricevuti. Il controllo sta in `parseScheduledDate` (`be/src/utils/romeCalendar.ts`), che ora usa anche `validateScheduleOverrideInput`.
 
 Ogni route tiene il messaggio che ha già, col nome del proprio campo. Nessuna stringa nuova.
 
@@ -74,5 +74,5 @@ Gli schemi Zod di `scheduleOverrideRequestSchema` in `fe/src/api/schemas/workout
 
 ## Test
 
-- `be/src/services/workoutSchedule.test.ts`: `parseScheduledDate` su date impossibili, bisestile e anni `0000`–`0099`.
+- `be/src/utils/romeCalendar.test.ts`: `parseScheduledDate` su date impossibili, bisestile e anni `0000`–`0099`.
 - `be/src/e2e/schedule.e2e.test.ts`, su `smoke_test`: le quattro route con `2026-13-45`, `2026-02-30` e `2026-02-29`, 404 su workout inesistente e di un altro utente, `scheduledDate` non stringa, date reali su `GET` e su override.

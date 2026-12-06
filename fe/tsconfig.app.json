@@ -23,9 +23,7 @@
       "@pages/*": ["./src/pages/*"],
       "@features/*": ["./src/features/*"],
       "@shared/*": ["../packages/shared/src/*"],
-      "zod": ["./node_modules/zod"],
-      "@auth": ["./src/auth"],
-      "@auth/*": ["./src/auth/*"]
+      "zod": ["./node_modules/zod"]
     },
 
     /* Linting */

@@ -1,0 +1,10 @@
+// Public API of the auth module. Outside src/features/auth import only from "@features/auth".
+export { AuthProvider } from "./AuthProvider";
+export { AuthContext, useAuth, type AuthContextValue } from "./useAuth";
+export { RequireAuth } from "./RequireAuth";
+export { authStore } from "./authStore";
+export { RootPage } from "./rootPage";
+export { LoginPage } from "./loginPage";
+export { RegisterPage } from "./registerPage";
+export { AccountSettings } from "./accountSettings";
+export type { AuthState, AuthStatus, AuthUser } from "./types";

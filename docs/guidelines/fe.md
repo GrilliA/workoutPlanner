@@ -29,7 +29,7 @@ Every feature is a module in `src/features/<module>/`, with the same name on mob
 - Inside the module, relative paths as usual.
 - Pages in `pages/` stay thin: they read the route and compose modules.
 
-Modules moved so far: `programs`, `catalog`, `clients`, `subscriptions`, `coaching`, `today`, `business`, `assignments`, `analytics`. The others still live under their page and move one per branch.
+Modules: `auth`, `programs`, `catalog`, `clients`, `subscriptions`, `coaching`, `today`, `business`, `assignments`, `analytics`.
 
 ## Folders and files
 
@@ -60,7 +60,7 @@ Identifiers: components/types PascalCase; functions/hooks camelCase; constants `
 Imports **inside** a feature: relative paths (`../types`, `../activityFeed`).  
 Imports **from outside**: aliases (`@pages/coach/today`, `@components/button`, `@api`).
 
-Aliases: `@api`, `@api/*`, `@auth`, `@auth/*`, `@components/*`, `@features/*`, `@pages/*`, `@shared/*`, `@utils/*`.
+Aliases: `@api`, `@api/*`, `@components/*`, `@features/*`, `@pages/*`, `@shared/*`, `@utils/*`.
 
 ## React / functions
 

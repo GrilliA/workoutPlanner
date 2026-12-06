@@ -6,20 +6,20 @@ Every feature is a **module** with one English name (14 modules), used in every 
 
 | Module | What it does | Web | Mobile | Backend | Depends on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `auth` | Login, register, tokens, password, profile | ✓ | ✓ | ✓ | — | to move |
-| `coaching` | Coach–athlete link: invite code, link, unlink | ✓ | ✓ | ✓ | — | web + backend moved; mobile "il mio coach" moves with `auth` |
+| `auth` | Login, register, tokens, password, profile | ✓ | ✓ | ✓ | — | moved |
+| `coaching` | Coach–athlete link: invite code, link, unlink | ✓ | ✓ | ✓ | auth (mobile: settings sub-screen), home (mobile: status row) | moved |
 | `today` | Coach inbox and activity feed | ✓ | | ✓ | clients, subscriptions, assignments, analytics | moved |
-| `clients` | Coach's client list with status (subscription, activity, risk), client detail pieces | ✓ | | ✓ | coaching, subscriptions | moved |
+| `clients` | Coach's client list with status (subscription, activity, risk), client detail pieces | ✓ | | ✓ | auth, coaching, subscriptions | moved |
 | `subscriptions` | Subscriptions, payments, pauses, offers, coaching status for the athlete | ✓ | | ✓ | coaching | moved |
 | `business` | Coach money KPIs | ✓ | | ✓ | subscriptions | moved |
 | `analytics` | Coach KPIs and alerts, athlete progress | ✓ | ✓ | ✓ | sessions, coaching | moved |
 | `programs` | Program builder: templates, client programs, athlete programs | ✓ | ✓ | ✓ | catalog | moved |
 | `assignments` | Program assigned to a client, athlete's active program, programs of a client | ✓ | ✓ | ✓ | programs, coaching | moved |
 | `catalog` | Exercise catalog search, media, i18n | ✓ | ✓ | ✓ | — | moved |
-| `schedule` | Today's program day, week, overrides | | ✓ | ✓ | programs | to move |
-| `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, coaching, subscriptions | to move |
+| `schedule` | Today's program day, week, overrides | | | ✓ | programs | moved (backend + shared contract; no screens: the Home week strip comes from `home`) |
+| `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, coaching, subscriptions | moved |
 | `sessions` | Live session, rest timer, offline log and sync, session history | | ✓ | ✓ | programs, assignments | moved |
-| `waitlist` | Landing waitlist signups | | | ✓ | — | to move |
+| `waitlist` | Landing waitlist signups | | | ✓ | — | moved |
 
 Order: one module per branch, **vertical** (web + backend + mobile together). Visual map: the "Architettura a moduli" artifact.
 
@@ -48,7 +48,7 @@ fe / mobile  features/<module>          ← parse responses with the contract
 - **Change the database** (column, table, index): schema + migration + the owner's service mapping. The contract stays the same, so web and mobile do not change.
 - **Change the contract**: it is an API change. Update backend, web and mobile in the same PR.
 - The schema stays in `be/src/db/schema/`, one file per table, as today.
-- Contracts move into `packages/shared/src/contracts/` one module at a time (see [`packages/shared/README.md`](../../packages/shared/README.md)); `fe/src/api/schemas/` and `mobile/src/api/schemas/` re-export them. Moved: `programs` (workout, workoutday, exercise). Shared mappers: `analytics` (weekly chart, period options, labels in `@shared/analytics`). Still two copies: the others; `catalog` differs on purpose (mobile accepts missing fields).
+- Contracts move into `packages/shared/src/contracts/` one module at a time (see [`packages/shared/README.md`](../../packages/shared/README.md)); `fe/src/api/schemas/` and `mobile/src/api/schemas/` re-export them. Moved: `programs` (workout, workoutday, exercise), `schedule`. Shared mappers: `analytics` (weekly chart, period options, labels in `@shared/analytics`). Still two copies: the others; `catalog` differs on purpose (mobile accepts missing fields).
 - API URLs stay as they are today (`/coach/clients`, `/workouts`…). Modules own them; renaming them is a separate decision.
 
 ### Table owners
@@ -65,7 +65,7 @@ fe / mobile  features/<module>          ← parse responses with the contract
 | `assignments` | `programassignments` |
 | `schedule` | `workoutscheduleoverrides` |
 | `sessions` | `workoutsessions`, `loggedsets` |
-| `waitlist` | waitlist signups (`be/src/waitlist/schema.ts`, to move into `db/schema`) |
+| `waitlist` | `waitlistsignups` |
 
 `users` is read by many modules (names, roles): they read it through `auth` services or a join in their own query, never write it.
 

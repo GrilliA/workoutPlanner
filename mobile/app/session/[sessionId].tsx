@@ -20,7 +20,7 @@ import {
 } from "../../src/api";
 import type { SetPosition, SetSummary } from "../../src/api/schemas";
 import { ApiError } from "../../src/api/client";
-import { useAuth } from "../../src/auth";
+import { useAuth } from "../../src/features/auth";
 import {
   ErrorBanner,
   LoadingBlock,

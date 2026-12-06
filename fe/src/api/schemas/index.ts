@@ -80,9 +80,6 @@ export {
   createWorkoutDayRequestSchema,
   updateWorkoutDayRequestSchema,
   setWeekdaysRequestSchema,
-  workoutScheduleSchema,
-  scheduleOverrideRequestSchema,
-  scheduleOverrideResponseSchema,
   startSessionRequestSchema,
   weekdaySchema,
   type Weekday,
@@ -90,10 +87,15 @@ export {
   type CreateWorkoutDayInput,
   type UpdateWorkoutDayInput,
   type SetWeekdaysInput,
-  type WorkoutSchedule,
-  type ScheduleOverrideInput,
   type StartSessionInput,
 } from "./workoutday";
+export {
+  workoutScheduleSchema,
+  scheduleOverrideRequestSchema,
+  scheduleOverrideResponseSchema,
+  type WorkoutSchedule,
+  type ScheduleOverrideInput,
+} from "./schedule";
 export {
   catalogExerciseSchema,
   catalogSearchResultSchema,

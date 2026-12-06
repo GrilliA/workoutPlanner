@@ -4,4 +4,4 @@ export { athleteCoachingFrom } from "./services/athleteCoaching";
 export type { AthleteCoaching } from "./services/athleteCoaching";
 export { addPeriods, daysBetween, hasSubscriptionEnded, subscriptionState } from "./services/subscription";
 export type { PauseDates, SubscriptionStatus } from "./services/subscription";
-export { endOpenSubscription, loadSubscriptionDetail } from "./services/subscriptionAccess";
+export { endOpenSubscription, loadAthleteCoaching, loadSubscriptionDetail } from "./services/subscriptionAccess";

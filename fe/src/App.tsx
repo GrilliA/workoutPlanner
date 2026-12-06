@@ -1,5 +1,5 @@
 import { Redirect, Router, Route, Switch, useLocation } from "wouter";
-import { RequireAuth } from "@auth";
+import { RequireAuth } from "@features/auth";
 import { AppShell } from "@components/appShell";
 import { ErrorBoundary } from "@components/errorBoundary";
 import RootPage from "@pages/root";

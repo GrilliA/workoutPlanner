@@ -13,16 +13,13 @@ export { isCoachAuthoredProgram } from "./services/programOwnership";
 
 // Program days (used by sessions, schedule and athlete home)
 export {
-  deleteScheduleOverride,
   ensureDefaultWorkoutDay,
   findWorkoutDayForUser,
   listEnrichedWorkoutDays,
   listProgramDaysWithExercises,
-  resolveWorkoutDayForDate,
-  resolveWorkoutDaysForWeek,
-  upsertScheduleOverride,
+  listWorkoutDaysForWorkout,
 } from "./services/workoutDayAccess";
-export { validateScheduleOverrideInput, validateStartSessionInput } from "./services/workoutDayValidation";
+export { validateStartSessionInput } from "./services/workoutDayValidation";
 
 // Set cap (also the highest setNumber a session can log)
 export { MAX_SETS_PER_EXERCISE } from "./services/exerciseSetValidation";

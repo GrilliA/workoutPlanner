@@ -2,7 +2,7 @@
 
 Stato: **proposta R6**, da approvare in review. Decisione già presa dall'utente il 2026-11-13: abbonamento `ended` con il coach ancora collegato → `status: "ended"` e riga "Coaching concluso".
 Piano: [`docs/plans/PT-registro.md`](../plans/PT-registro.md), riga R6 e riga `GET /athlete/home`. Contratto di riferimento: [`pt-registro.md`](pt-registro.md) (`SubscriptionStatus`, `SubscriptionState`, pausa attiva).
-Codice: logica pura `be/src/services/athleteCoaching.ts`, lettura `loadAthleteCoaching` in `be/src/services/athleteHome.ts`, route `be/src/routes/athlete.ts`.
+Codice: logica pura `be/src/modules/subscriptions/services/athleteCoaching.ts`, lettura `loadAthleteCoaching` in `be/src/modules/subscriptions/services/subscriptionAccess.ts`, route `be/src/routes/athlete.ts`.
 
 Identificatori, route ed errori in inglese; i testi che vede l'atleta sono in italiano e vivono nel client mobile.
 

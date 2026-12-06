@@ -32,6 +32,7 @@ import {
   type PaymentPreviewQuery,
   type SubscriptionInput,
 } from "./subscriptionValidation";
+import { athleteCoachingFrom, type AthleteCoaching } from "./athleteCoaching";
 
 type Reader = Pick<typeof db, "select">;
 
@@ -832,4 +833,22 @@ export const endOpenSubscription = async (tx: Tx, coachId: number, athleteId: nu
     .update(clientSubscriptions)
     .set({ endedOn, updatedAt: new Date() })
     .where(eq(clientSubscriptions.id, subscription.id));
+};
+
+/**
+ * Only the subscription of the pair (current coach, athlete): `client_subscriptions` is unique
+ * per pair, so an ex coach may still hold a row for this athlete. The coach route reads the
+ * same detail, so both see the same state on the same day.
+ */
+export const loadAthleteCoaching = async (
+  athleteId: number,
+  coach: { coachId: number; name: string | null } | null,
+  todayKey: string,
+): Promise<AthleteCoaching | null> => {
+  if (coach === null) {
+    return null;
+  }
+
+  const detail = await loadSubscriptionDetail(coach.coachId, athleteId, todayKey, false);
+  return athleteCoachingFrom(coach, detail);
 };

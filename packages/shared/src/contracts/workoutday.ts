@@ -40,29 +40,6 @@ export const setWeekdaysRequestSchema = z.object({
   weekdays: z.array(weekdaySchema),
 });
 
-export const scheduleDayRefSchema = z.object({
-  id: z.number(),
-  name: z.string(),
-});
-
-export const workoutScheduleSchema = z.object({
-  date: z.string(),
-  weekday: weekdaySchema,
-  workoutDay: scheduleDayRefSchema.nullable(),
-  source: z.enum(["override", "schedule", "default"]).nullable(),
-});
-
-export const scheduleOverrideRequestSchema = z.object({
-  scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  workoutDayId: z.number().int().positive(),
-});
-
-export const scheduleOverrideResponseSchema = z.object({
-  scheduledDate: z.string(),
-  workoutDayId: z.number(),
-  workoutDayName: z.string(),
-});
-
 export const startSessionRequestSchema = z.object({
   workoutDayId: z.number().int().positive().optional(),
 });
@@ -72,6 +49,4 @@ export type WorkoutDay = z.infer<typeof workoutDaySchema>;
 export type CreateWorkoutDayInput = z.input<typeof createWorkoutDayRequestSchema>;
 export type UpdateWorkoutDayInput = z.input<typeof updateWorkoutDayRequestSchema>;
 export type SetWeekdaysInput = z.input<typeof setWeekdaysRequestSchema>;
-export type WorkoutSchedule = z.infer<typeof workoutScheduleSchema>;
-export type ScheduleOverrideInput = z.input<typeof scheduleOverrideRequestSchema>;
 export type StartSessionInput = z.input<typeof startSessionRequestSchema>;

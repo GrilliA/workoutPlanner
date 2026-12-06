@@ -1,4 +1,4 @@
-import { isWeekday, parseScheduledDate, type Weekday } from "../../../services/workoutSchedule";
+import { isWeekday, type Weekday } from "../../../utils/romeCalendar";
 
 export type CreateWorkoutDayInput = {
   name: string;
@@ -13,11 +13,6 @@ export type UpdateWorkoutDayInput = {
 
 export type SetWeekdaysInput = {
   weekdays: Weekday[];
-};
-
-export type ScheduleOverrideInput = {
-  scheduledDate: string;
-  workoutDayId: number;
 };
 
 export type StartSessionInput = {
@@ -114,31 +109,6 @@ export const validateSetWeekdaysInput = (
   }
 
   return { ok: true, value: { weekdays: weekdays.value } };
-};
-
-export const validateScheduleOverrideInput = (
-  body: unknown,
-):
-  | { ok: true; value: ScheduleOverrideInput }
-  | { ok: false; error: string } => {
-  if (!body || typeof body !== "object") {
-    return { ok: false, error: "Invalid request body" };
-  }
-
-  const input = body as Record<string, unknown>;
-  const scheduledDate = parseScheduledDate(input.scheduledDate);
-
-  if (!scheduledDate) {
-    return { ok: false, error: "scheduledDate must be YYYY-MM-DD" };
-  }
-
-  const workoutDayId = Number(input.workoutDayId);
-
-  if (!Number.isInteger(workoutDayId) || workoutDayId < 1) {
-    return { ok: false, error: "workoutDayId must be a positive integer" };
-  }
-
-  return { ok: true, value: { scheduledDate, workoutDayId } };
 };
 
 export const validateStartSessionInput = (

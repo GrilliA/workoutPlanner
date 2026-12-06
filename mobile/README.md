@@ -72,8 +72,7 @@ mobile/
 │   └── session/[id].tsx # sessione attiva / recap
 ├── src/
 │   ├── api/             # client HTTP + Zod (portati da fe, adattati al mobile)
-│   ├── auth/            # AuthProvider + SecureStore
-│   ├── features/        # logica per feature (es. rest timer)
+│   ├── features/        # un modulo per feature (auth, home, sessions…): vedi docs/guidelines/modules.md
 │   ├── components/      # UI primitives RN
 │   └── theme/           # colori / spacing
 ├── app.json             # config Expo (nome, bundle id, plugin)

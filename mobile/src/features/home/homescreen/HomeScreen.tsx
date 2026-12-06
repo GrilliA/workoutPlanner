@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { abandonSession, getSessions, startSession, type AthleteHome } from "../../../api";
 import { ApiError } from "../../../api/client";
-import { useAuth } from "../../../auth";
+import { useAuth } from "../../auth";
 import {
   AppText,
   EmptyState,

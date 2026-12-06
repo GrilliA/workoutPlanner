@@ -12,7 +12,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Pressable } from "react-native";
 import { API_BASE } from "../src/api/config";
-import { AuthProvider, CoachBlockScreen, useAuth } from "../src/auth";
+import { AuthProvider, CoachBlockScreen, useAuth } from "../src/features/auth";
 import { AppText, LoadingBlock, Screen } from "../src/components";
 import { useOfflineSessionSync, useRestNotificationRouting } from "../src/features/sessions";
 import { colors } from "../src/theme";

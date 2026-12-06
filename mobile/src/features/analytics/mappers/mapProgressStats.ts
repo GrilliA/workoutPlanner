@@ -1,5 +1,5 @@
 import type { AthleteAnalytics } from "../../../api";
-import { formatKgValue } from "../../home/mappers/mapHomeStats";
+import { formatKgValue } from "../../home/mappers";
 import {
   buildWeeklyChart,
   formatInteger,

@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { users } from "../db/schema";
-import { verifyAccessToken } from "../services/accessToken";
+import { verifyAccessToken } from "../utils/accessToken";
 import type { AuthenticatedRequest } from "../types/auth";
 
 export async function requireAuth(

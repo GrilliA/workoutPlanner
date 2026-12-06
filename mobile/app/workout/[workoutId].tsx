@@ -9,7 +9,7 @@ import {
   type Exercise,
   type WorkoutDetail,
 } from "../../src/api";
-import { useAuth } from "../../src/auth";
+import { useAuth } from "../../src/features/auth";
 import {
   BackHeader,
   ErrorBanner,
@@ -21,7 +21,7 @@ import {
   workoutDraftFromServer,
   type WorkoutDraft,
 } from "../../src/features/programs";
-import { formatLongDate } from "../../src/features/home/mappers/homeLabels";
+import { formatLongDate } from "../../src/features/home/mappers";
 
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
