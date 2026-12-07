@@ -20,8 +20,8 @@ import {
   PrimaryButton,
 } from "../../../components";
 import { colors, radii, shadows, spacing } from "../../../theme";
-import { CoachingStatusRow } from "../../home";
-import { SettingsSubscreen } from "../subscreen";
+import { CoachingStatusRow } from "../coachingstatus";
+import { SettingsSubscreen } from "../../auth";
 
 /** Account › Coach: collega con il codice invito o rimuovi il coach. */
 export function CoachScreen() {

@@ -1,11 +1,11 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 import type { Response } from "express";
-import { db } from "../db";
-import { refreshTokens } from "../db/schema";
-import { authConfig } from "../config/auth";
+import { db } from "../../../db";
+import { refreshTokens } from "../../../db/schema";
+import { authConfig } from "../../../config/auth";
 import { generateOpaqueToken, hashOpaqueToken, signAccessToken } from "./accessToken";
 import { refreshCookieSettings } from "./refreshCookie";
-import type { AuthUser } from "../types/auth";
+import type { AuthUser } from "../../../types/auth";
 
 export const REFRESH_COOKIE_NAME = "refresh_token";
 

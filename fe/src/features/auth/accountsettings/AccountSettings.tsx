@@ -6,7 +6,7 @@ import { Input } from "@components/input";
 import { Button } from "@components/button";
 import { toast } from "@components/toast";
 import { getAvatarInitial, getDisplayName } from "@utils/displayName";
-import { SettingsTabs } from "../settingsTabs";
+import { SettingsTabs } from "@pages/settings/settingsTabs";
 import "./style.css";
 
 export function AccountSettings() {

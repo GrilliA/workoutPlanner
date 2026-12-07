@@ -1,11 +1,11 @@
 import express, { Router, type Request, type Response } from "express";
-import { acceptWaitlist } from "./accept";
-import { handleWaitlistBodyError, MAX_WAITLIST_BODY_BYTES, rejectLargeWaitlistBody } from "./bodyLimit";
-import { applyWaitlistCors } from "./cors";
-import { sendWaitlistMail } from "./mailer";
-import { waitlistRateLimit } from "./rateLimit";
-import { readSmtpConfig } from "./smtp";
-import { insertWaitlistSignup } from "./store";
+import { acceptWaitlist } from "./services/accept";
+import { handleWaitlistBodyError, MAX_WAITLIST_BODY_BYTES, rejectLargeWaitlistBody } from "./services/bodyLimit";
+import { applyWaitlistCors } from "./services/cors";
+import { sendWaitlistMail } from "./services/mailer";
+import { waitlistRateLimit } from "./services/rateLimit";
+import { readSmtpConfig } from "./services/smtp";
+import { insertWaitlistSignup } from "./services/store";
 
 const postWaitlist = async (req: Request, res: Response): Promise<void> => {
   const result = await acceptWaitlist(req.body, {
