@@ -20,6 +20,7 @@ import { coachAnalyticsRouter } from "../modules/analytics";
 import { loadSessionHistoryPage } from "../modules/sessions";
 import { hashPassword } from "../modules/auth";
 import { getAuthUser } from "../types/auth";
+import { coachMealPlanRouter } from "../modules/nutrition";
 
 export const coachRouter = Router();
 
@@ -32,6 +33,7 @@ coachRouter.use(coachingRouter);
 coachRouter.use(clientsRouter);
 coachRouter.use(coachAssignmentsRouter);
 coachRouter.use(coachAnalyticsRouter);
+coachRouter.use(coachMealPlanRouter);
 
 
 coachRouter.get("/dashboard", async (req, res) => {

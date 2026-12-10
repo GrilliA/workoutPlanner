@@ -7,6 +7,7 @@ import {
   getUpcomingAssignmentForAthlete,
 } from "../../assignments";
 import { getAthleteCoach } from "../../coaching";
+import { athleteNutritionFrom, loadActiveMealPlanSummary, type AthleteNutrition } from "../../nutrition";
 import { isWithinRollingWindow, ROLLING_WINDOW_DAYS } from "../../analytics";
 import { computeSessionVolumeKg, groupLoggedSetsBySession } from "../../sessions";
 import { listEnrichedWorkoutDays } from "../../programs";
@@ -83,6 +84,7 @@ export type AthleteHomeInput = {
   schedules: AthleteHomeSchedule[];
   completedSessions: AthleteHomeSession[];
   coaching: AthleteCoaching | null;
+  nutrition: AthleteNutrition | null;
 };
 
 export type AthleteHome = {
@@ -116,6 +118,7 @@ export type AthleteHome = {
   } | null;
   hasUnseenAssignment: boolean;
   coaching: AthleteCoaching | null;
+  nutrition: AthleteNutrition | null;
   /** Coach program that starts after today: visible, not yet usable for a session. */
   upcomingProgram: {
     workoutId: number;
@@ -255,6 +258,7 @@ export const buildAthleteHome = (input: AthleteHomeInput): AthleteHome => {
       : null,
     hasUnseenAssignment: input.activeAssignment !== null && input.activeAssignment.seenAt === null,
     coaching: input.coaching,
+    nutrition: input.nutrition,
     upcomingProgram: upcoming
       ? {
           workoutId: upcoming.workoutId,
@@ -266,6 +270,23 @@ export const buildAthleteHome = (input: AthleteHomeInput): AthleteHome => {
         }
       : null,
   };
+};
+
+/**
+ * Only the plan of the pair (current coach, athlete), as for `coaching`: a plan always belongs
+ * to a live link (it is deleted on unlink), and reading by pair says so without relying on it.
+ */
+const loadAthleteNutrition = async (
+  athleteId: number,
+  coach: { coachId: number } | null,
+  todayKey: string,
+): Promise<AthleteNutrition | null> => {
+  if (coach === null) {
+    return null;
+  }
+
+  const day = await loadActiveMealPlanSummary(coach.coachId, athleteId, todayKey);
+  return athleteNutritionFrom(day, todayKey);
 };
 
 const loadRecentCompletedSessions = async (
@@ -365,7 +386,7 @@ export const loadAthleteHome = async (
     ...(upcomingAssignment ? [upcomingAssignment.workoutId] : []),
   ];
 
-  const [daysByWorkout, schedules, coaching] = await Promise.all([
+  const [daysByWorkout, schedules, coaching, nutrition] = await Promise.all([
     Promise.all(
       listedWorkoutIds.map(async (workoutId) => ({
         workoutId,
@@ -384,6 +405,7 @@ export const loadAthleteHome = async (
       }),
     ),
     loadAthleteCoaching(userId, coach, todayKey),
+    loadAthleteNutrition(userId, coach, todayKey),
   ]);
 
   return buildAthleteHome({
@@ -407,5 +429,6 @@ export const loadAthleteHome = async (
     schedules,
     completedSessions,
     coaching,
+    nutrition,
   });
 };

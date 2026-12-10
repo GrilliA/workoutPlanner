@@ -3,6 +3,7 @@ import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { todayInRome } from "../utils/romeCalendar";
 import { athleteHomeRouter } from "../modules/home";
+import { athleteMealPlanRouter } from "../modules/nutrition";
 import { loadAthleteCoaching } from "../modules/subscriptions";
 import {
   getAthleteCoach,
@@ -16,6 +17,7 @@ export const athleteRouter = Router();
 athleteRouter.use(requireAuth, requireRole("athlete"));
 
 athleteRouter.use("/home", athleteHomeRouter);
+athleteRouter.use(athleteMealPlanRouter);
 
 athleteRouter.get("/coach", async (req, res) => {
   const athlete = getAuthUser(req);

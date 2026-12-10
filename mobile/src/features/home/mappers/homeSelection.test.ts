@@ -44,6 +44,7 @@ const makeHome = (overrides: Partial<AthleteHome> = {}): AthleteHome => ({
   hasUnseenAssignment: false,
   coaching: null,
   upcomingProgram: null,
+  nutrition: null,
   ...overrides,
 });
 
