@@ -17,5 +17,14 @@
     "currentPasswordWrong": "Your current password is wrong.",
     "newPasswordSame": "The new password must be different from the current one.",
     "userNotFound": "Account not found."
+  },
+  "coaching": {
+    "invalidAthleteId": "Invalid client.",
+    "clientNotFound": "This client is no longer linked to you.",
+    "inviteCodeRequired": "Enter the invite code.",
+    "invalidInviteCode": "Invalid invite code. Check it with your coach.",
+    "alreadyLinked": "You are already linked to a coach. Remove them before linking another.",
+    "linkFailed": "Linking failed. Please try again.",
+    "noLinkedCoach": "No coach linked."
   }
 }
