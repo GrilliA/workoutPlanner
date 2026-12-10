@@ -17,5 +17,14 @@
     "currentPasswordWrong": "La password attuale non è corretta.",
     "newPasswordSame": "La nuova password deve essere diversa da quella attuale.",
     "userNotFound": "Account non trovato."
+  },
+  "coaching": {
+    "invalidAthleteId": "Cliente non valido.",
+    "clientNotFound": "Questo cliente non è più collegato a te.",
+    "inviteCodeRequired": "Inserisci il codice invito.",
+    "invalidInviteCode": "Codice invito non valido. Controlla con il tuo coach.",
+    "alreadyLinked": "Sei già collegato a un coach. Rimuovilo prima di collegarne un altro.",
+    "linkFailed": "Collegamento non riuscito. Riprova.",
+    "noLinkedCoach": "Nessun coach collegato."
   }
 }

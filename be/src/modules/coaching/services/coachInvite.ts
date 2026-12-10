@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../../../db";
 import { coachAthletes, coachInviteCodes, users } from "../../../db/schema";
 import { unlinkCoachAthlete } from "./coachAthleteAccess";
+import { COACHING_ERRORS, type CoachingError } from "../errors";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 8;
@@ -122,20 +123,16 @@ export const linkAthleteToCoachByCode = async (
   rawCode: string,
 ): Promise<
   | { ok: true; coach: NonNullable<Awaited<ReturnType<typeof getAthleteCoach>>> }
-  | { ok: false; status: number; error: string }
+  | { ok: false; status: number; error: CoachingError }
 > => {
   const existing = await getAthleteCoach(athleteId);
   if (existing) {
-    return {
-      ok: false,
-      status: 409,
-      error: "Already linked to a coach. Unlink first to join another.",
-    };
+    return { ok: false, status: 409, error: COACHING_ERRORS.alreadyLinked };
   }
 
   const invite = await findCoachByInviteCode(rawCode);
   if (!invite) {
-    return { ok: false, status: 404, error: "Invalid invite code" };
+    return { ok: false, status: 404, error: COACHING_ERRORS.invalidInviteCode };
   }
 
   try {
@@ -144,16 +141,12 @@ export const linkAthleteToCoachByCode = async (
       athleteId,
     });
   } catch {
-    return {
-      ok: false,
-      status: 409,
-      error: "Already linked to a coach. Unlink first to join another.",
-    };
+    return { ok: false, status: 409, error: COACHING_ERRORS.alreadyLinked };
   }
 
   const coach = await getAthleteCoach(athleteId);
   if (!coach) {
-    return { ok: false, status: 500, error: "Failed to link coach" };
+    return { ok: false, status: 500, error: COACHING_ERRORS.linkFailed };
   }
 
   return { ok: true, coach };
