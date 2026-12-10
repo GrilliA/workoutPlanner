@@ -3,7 +3,7 @@
 The coach–athlete link: invite codes, linking with a code, unlinking. The base the other coach modules build on.
 
 - **Used by:** `subscriptions`, `clients`, the coach composition router (`routes/coach.ts`), the athlete router (`routes/athlete.ts`), athlete home, analytics
-- **Public API:** see `index.ts` — link lookups (`findCoachAthleteLink`, `getCoachAthlete`, `listCoachAthletes`), invite and link/unlink, `setUnlinkSteps`
+- **Public API:** see `index.ts` — link lookups (`findLinkedCoachId`, `findCoachAthleteLink`, `getCoachAthlete`, `listCoachAthletes`), invite and link/unlink, `setUnlinkSteps`
 - **Depends on:** —
 - **Backend routes:** `/api/coach/invite-code`, `/api/coach/invite-code/rotate`, `DELETE /api/coach/clients/:athleteId` (`routes.ts`, mounted by `coachRouter`). The athlete side (`/api/athlete/coach`, `/api/athlete/coach/link`) stays in `routes/athlete.ts` because its answer includes the subscription status.
 - **Tables:** `coachathletes`, `coachinvitecodes`
