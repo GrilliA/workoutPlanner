@@ -10,6 +10,10 @@ import {
   offerLabel,
   totalPaidCents,
 } from "./subscriptionSummary.ts";
+import { createTestT } from "../../../i18n/createTestT.ts";
+import { subscriptionsLocales } from "../locales/index.ts";
+
+const t = createTestT("subscriptions", subscriptionsLocales);
 
 const offer = (id: number, name: string, archivedAt: string | null = null): Offer => ({
   id,
@@ -25,15 +29,15 @@ const offer = (id: number, name: string, archivedAt: string | null = null): Offe
 
 describe("formatDaysLeft", () => {
   it("counts the days ahead", () => {
-    assert.equal(formatDaysLeft(6), "tra 6 giorni");
-    assert.equal(formatDaysLeft(1), "domani");
-    assert.equal(formatDaysLeft(0), "scade oggi");
-    assert.equal(formatDaysLeft(2), "tra 2 giorni");
+    assert.equal(formatDaysLeft(6, t), "tra 6 giorni");
+    assert.equal(formatDaysLeft(1, t), "domani");
+    assert.equal(formatDaysLeft(0, t), "scade oggi");
+    assert.equal(formatDaysLeft(2, t), "tra 2 giorni");
   });
 
   it("counts the days since it expired", () => {
-    assert.equal(formatDaysLeft(-1), "scaduto da 1 giorno");
-    assert.equal(formatDaysLeft(-3), "scaduto da 3 giorni");
+    assert.equal(formatDaysLeft(-1, t), "scaduto da 1 giorno");
+    assert.equal(formatDaysLeft(-3, t), "scaduto da 3 giorni");
   });
 });
 
@@ -45,25 +49,25 @@ describe("formatSubscriptionStatus", () => {
       pausedUntil: null,
     });
 
-    assert.equal(formatSubscriptionStatus(state("active")), "In regola");
-    assert.equal(formatSubscriptionStatus(state("expiring")), "In scadenza");
-    assert.equal(formatSubscriptionStatus(state("expired")), "Scaduto");
-    assert.equal(formatSubscriptionStatus(state("ended")), "Chiuso");
+    assert.equal(formatSubscriptionStatus(state("active"), t, "it"), "In regola");
+    assert.equal(formatSubscriptionStatus(state("expiring"), t, "it"), "In scadenza");
+    assert.equal(formatSubscriptionStatus(state("expired"), t, "it"), "Scaduto");
+    assert.equal(formatSubscriptionStatus(state("ended"), t, "it"), "Chiuso");
   });
 
   it("says until when a paused subscription is paused", () => {
     assert.equal(
-      formatSubscriptionStatus({ status: "paused", daysLeft: 20, pausedUntil: "2026-11-30" }),
+      formatSubscriptionStatus({ status: "paused", daysLeft: 20, pausedUntil: "2026-11-30" }, t, "it"),
       "In pausa fino al 30 novembre 2026",
     );
   });
 
   it("keeps a paused badge even without the end date", () => {
-    assert.equal(formatSubscriptionStatus({ status: "paused", daysLeft: 20, pausedUntil: null }), "In pausa");
+    assert.equal(formatSubscriptionStatus({ status: "paused", daysLeft: 20, pausedUntil: null }, t, "it"), "In pausa");
   });
 
   it("names the status the API computed, without recomputing it from daysLeft", () => {
-    assert.equal(formatSubscriptionStatus({ status: "expired", daysLeft: -2, pausedUntil: null }), "Scaduto");
+    assert.equal(formatSubscriptionStatus({ status: "expired", daysLeft: -2, pausedUntil: null }, t, "it"), "Scaduto");
   });
 });
 
@@ -71,17 +75,17 @@ describe("formatOfferName", () => {
   const offers = [offer(1, "Coaching mensile"), offer(2, "Trimestrale", "2026-10-01T00:00:00.000Z")];
 
   it("finds the offer by id and marks an archived one", () => {
-    assert.equal(formatOfferName(1, offers), "Coaching mensile");
-    assert.equal(formatOfferName(2, offers), "Trimestrale (archiviata)");
+    assert.equal(formatOfferName(1, offers, t), "Coaching mensile");
+    assert.equal(formatOfferName(2, offers, t), "Trimestrale (archiviata)");
   });
 
   it("says when the offer no longer exists", () => {
-    assert.equal(formatOfferName(null, offers), "Offerta non più disponibile");
-    assert.equal(formatOfferName(9, offers), "Offerta non più disponibile");
+    assert.equal(formatOfferName(null, offers, t), "Offerta non più disponibile");
+    assert.equal(formatOfferName(9, offers, t), "Offerta non più disponibile");
   });
 
   it("shows a dash when the price list did not load", () => {
-    assert.equal(formatOfferName(1, undefined), "—");
+    assert.equal(formatOfferName(1, undefined, t), "—");
   });
 });
 
@@ -113,9 +117,9 @@ describe("monthsSince", () => {
 
 describe("formatMonthCount", () => {
   it("reads naturally for 0, 1 and more months", () => {
-    assert.equal(formatMonthCount(0), "meno di un mese");
-    assert.equal(formatMonthCount(1), "1 mese");
-    assert.equal(formatMonthCount(7), "7 mesi");
+    assert.equal(formatMonthCount(0, t), "meno di un mese");
+    assert.equal(formatMonthCount(1, t), "1 mese");
+    assert.equal(formatMonthCount(7, t), "7 mesi");
   });
 });
 
@@ -147,8 +151,24 @@ describe("offerLabel", () => {
 
   it("marks an archived offer", () => {
     assert.equal(
-      offerLabel(offer(2, "Trimestrale", "2026-10-01T00:00:00.000Z")),
+      offerLabel(offer(2, "Trimestrale", "2026-10-01T00:00:00.000Z"), t),
       "Trimestrale (archiviata)",
+    );
+  });
+});
+
+describe("summary in English", () => {
+  const englishT = createTestT("subscriptions", subscriptionsLocales, "en");
+
+  it("translates days left and the paused status with an English date", () => {
+    assert.equal(formatDaysLeft(6, englishT), "in 6 days");
+    assert.equal(
+      formatSubscriptionStatus(
+        { status: "paused", daysLeft: 20, pausedUntil: "2026-11-30" },
+        englishT,
+        "en",
+      ),
+      "Paused until 30 November 2026",
     );
   });
 });

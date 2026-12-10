@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import type { CoachClientListItem } from "@api";
 import { formatShortDate, withDatePreposition } from "@utils/romeCalendar";
@@ -11,6 +12,7 @@ type ClientTableProps = {
 };
 
 export function ClientTable({ caption, clients, today }: ClientTableProps) {
+  const { t: subscriptionsT } = useTranslation("subscriptions");
   return (
     <div className="client-table">
       <table>
@@ -43,10 +45,12 @@ export function ClientTable({ caption, clients, today }: ClientTableProps) {
                   {client.name !== null ? <span className="email">{client.email}</span> : null}
                 </th>
                 <td data-label="Stato">
-                  <span className={`status status--${statusTone}`}>{formatClientStatus(subscription)}</span>
+                  <span className={`status status--${statusTone}`}>{formatClientStatus(subscription, subscriptionsT)}</span>
                   {pausedUntil !== null ? (
                     <span className="status-until">
-                      fino {withDatePreposition("al", pausedUntil, (dateKey) => formatShortDate(dateKey, today))}
+                      fino {withDatePreposition("al", pausedUntil, {
+                        formatDate: (dateKey) => formatShortDate(dateKey, today),
+                      })}
                     </span>
                   ) : null}
                 </td>

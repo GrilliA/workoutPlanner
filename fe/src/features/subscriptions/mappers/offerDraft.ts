@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { SOURCE_LANGUAGE, type Language } from "@shared/i18n";
 import type { Offer, OfferInput, OfferPatch, PeriodUnit } from "@api";
 import { formatCentsAsInput, parseEurosToCents } from "@utils/money";
 
@@ -24,27 +26,27 @@ export const EMPTY_OFFER_DRAFT: OfferDraft = {
   isRecurring: true,
 };
 
-export function draftFromOffer(offer: Offer): OfferDraft {
+export function draftFromOffer(offer: Offer, language: Language = SOURCE_LANGUAGE): OfferDraft {
   return {
     name: offer.name,
-    priceText: formatCentsAsInput(offer.priceCents),
+    priceText: formatCentsAsInput(offer.priceCents, language),
     periodCountText: String(offer.periodCount),
     periodUnit: offer.periodUnit,
     isRecurring: offer.isRecurring,
   };
 }
 
-const nameError = (name: string): string | undefined => {
+const nameError = (name: string, t: TFunction<"subscriptions">): string | undefined => {
   if (name.length === 0) {
-    return "Inserisci il nome dell'offerta.";
+    return t("offerForm.errors.nameRequired");
   }
 
   if (name.includes("\0")) {
-    return "Il testo contiene un carattere non valido.";
+    return t("offerForm.errors.invalidText");
   }
 
   if (name.length > MAX_NAME_LENGTH) {
-    return "Il nome può avere al massimo 100 caratteri.";
+    return t("offerForm.errors.nameTooLong");
   }
 
   return undefined;
@@ -66,15 +68,16 @@ const parsePeriodCount = (text: string): number | null => {
 /** The same checks as the API, so a bad form never reaches it. */
 export function validateOfferDraft(
   draft: OfferDraft,
+  t: TFunction<"subscriptions">,
 ): { ok: true; value: OfferInput } | { ok: false; errors: OfferDraftErrors } {
   const name = draft.name.trim();
   const price = parseEurosToCents(draft.priceText);
   const periodCount = parsePeriodCount(draft.periodCountText);
   const periodCountError =
-    periodCount === null ? "La durata deve essere da 1 a 52 mesi o settimane." : undefined;
+    periodCount === null ? t("offerForm.errors.periodRange") : undefined;
   const errors: OfferDraftErrors = {
-    name: nameError(name),
-    price: price.ok ? undefined : price.error,
+    name: nameError(name, t),
+    price: price.ok ? undefined : t(`amount.${price.error}`),
     periodCount: periodCountError,
   };
   const hasErrors = Object.values(errors).some((error) => error !== undefined);

@@ -1,4 +1,7 @@
 import { useState } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+import { pickSupportedLanguage, type Language } from "@shared/i18n";
 import {
   ApiError,
   type Offer,
@@ -35,6 +38,8 @@ type SubscriptionTabProps = {
 };
 
 export function SubscriptionTab({ athleteId }: SubscriptionTabProps) {
+  const { t, i18n } = useTranslation("subscriptions");
+  const language = pickSupportedLanguage([i18n.language]);
   const today = todayInRome();
   const { detail: clientDetail, loading: isClientLoading } = useClientDetail(athleteId);
   const {
@@ -52,7 +57,7 @@ export function SubscriptionTab({ athleteId }: SubscriptionTabProps) {
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
 
   const client = clientDetail?.client ?? null;
-  const clientName = client?.name ?? client?.email ?? "Cliente";
+  const clientName = client?.name ?? client?.email ?? t("tab.clientFallback");
   const isLoading = isClientLoading || clientSubscription === undefined;
   const isNotFound = !isLoading && (client === null || clientSubscription === null);
   const loadedSubscription = isNotFound ? null : (clientSubscription ?? null);
@@ -81,9 +86,8 @@ export function SubscriptionTab({ athleteId }: SubscriptionTabProps) {
   // that follows brings the rest.
   const handlePaymentRecorded = (subscription: Subscription) => {
     setIsPaymentOpen(false);
-    toast.success(
-      `Pagamento registrato · pagato fino ${withDatePreposition("al", subscription.paidThrough)}`,
-    );
+    const date = withDatePreposition("al", subscription.paidThrough, { language });
+    toast.success(t("tab.paymentRecorded", { date }));
 
     if (detail === null) {
       reload();
@@ -110,7 +114,7 @@ export function SubscriptionTab({ athleteId }: SubscriptionTabProps) {
         aria-describedby={isEnded ? ENDED_NOTICE_ID : undefined}
         onClick={() => setIsPaymentOpen(true)}
       >
-        Registra pagamento
+        {t("tab.recordPayment")}
       </Button>
     );
 
@@ -124,13 +128,13 @@ export function SubscriptionTab({ athleteId }: SubscriptionTabProps) {
 
       {isLoading ? (
         <div className="subscription-tab__loading" role="status">
-          <span className="sr-only">Caricamento…</span>
+          <span className="sr-only">{t("tab.loading")}</span>
           <Skeleton height="12rem" />
           <Skeleton height="8rem" />
         </div>
       ) : null}
 
-      {isNotFound ? <p className="coach-empty">Cliente non trovato</p> : null}
+      {isNotFound ? <p className="coach-empty">{t("tab.clientNotFound")}</p> : null}
 
       {hasNoSubscription && openForm !== "create" ? (
         <SubscriptionEmpty
@@ -158,7 +162,7 @@ export function SubscriptionTab({ athleteId }: SubscriptionTabProps) {
         <div className="subscription-tab__content">
           {isEnded ? (
             <p className="subscription-tab__ended-notice" id={ENDED_NOTICE_ID}>
-              Abbonamento chiuso: riprendilo per registrare pagamenti o pause
+              {t("tab.endedNotice")}
             </p>
           ) : null}
 
@@ -227,7 +231,7 @@ export function SubscriptionTab({ athleteId }: SubscriptionTabProps) {
       {isPaymentOpen && detail !== null && !isEnded ? (
         <PaymentDialog
           athleteId={athleteId}
-          subtitle={paymentSubtitle(clientName, detail, offers)}
+          subtitle={paymentSubtitle({ clientName, detail, offers, t, language })}
           subscription={detail.subscription}
           activePause={detail.activePause}
           defaultMethod={lastPaymentMethod(payments)}
@@ -242,13 +246,19 @@ export function SubscriptionTab({ athleteId }: SubscriptionTabProps) {
 }
 
 /** "<Nome> · <Offerta> · <prezzo> ogni <durata>". */
-function paymentSubtitle(
-  clientName: string,
-  detail: SubscriptionDetail,
-  offers: Offer[] | undefined,
-): string {
-  const offerName = formatOfferName(detail.subscription.offerId, offers);
-  const price = `${formatEuros(detail.subscription.agreedPriceCents)} ${formatEveryPeriod(detail.subscription)}`;
+function paymentSubtitle(input: {
+  clientName: string;
+  detail: SubscriptionDetail;
+  offers: Offer[] | undefined;
+  t: TFunction<"subscriptions">;
+  language: Language;
+}): string {
+  const { subscription } = input.detail;
+  const offerName = formatOfferName(subscription.offerId, input.offers, input.t);
+  const price = input.t("card.agreedPriceValue", {
+    price: formatEuros(subscription.agreedPriceCents, input.language),
+    every: formatEveryPeriod(subscription, input.t),
+  });
 
-  return `${clientName} · ${offerName} · ${price}`;
+  return input.t("tab.paymentSubtitle", { client: input.clientName, offer: offerName, price });
 }

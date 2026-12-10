@@ -1,0 +1,289 @@
+{
+  "billing": {
+    "duration": {
+      "month_one": "{{count}} mese",
+      "month_other": "{{count}} mesi",
+      "week_one": "{{count}} settimana",
+      "week_other": "{{count}} settimane"
+    },
+    "every": {
+      "month": "ogni mese",
+      "week": "ogni settimana",
+      "months": "ogni {{count}} mesi",
+      "weeks": "ogni {{count}} settimane"
+    },
+    "schedule": {
+      "month": "Ogni mese",
+      "week": "Ogni settimana",
+      "months": "Ogni {{count}} mesi",
+      "weeks": "Ogni {{count}} settimane"
+    },
+    "recurring": "Ricorrente",
+    "oneOff": "Una tantum"
+  },
+  "amount": {
+    "empty": "Inserisci un importo.",
+    "format": "Scrivi l'importo in euro, con al massimo 2 decimali (es. 80 o 80,50).",
+    "range": "L'importo deve essere tra 0 e 10.000 €."
+  },
+  "card": {
+    "title": "Abbonamento",
+    "edit": "Modifica",
+    "paidThrough": "Pagato fino al",
+    "offer": "Offerta",
+    "agreedPrice": "Prezzo concordato",
+    "agreedPriceValue": "{{price}} {{every}}",
+    "listPrice": "listino {{price}}",
+    "renewal": "Rinnovo",
+    "clientSince": "Cliente dal",
+    "clientSinceWithTotal": "{{months}} · {{total}} in tutto"
+  },
+  "summary": {
+    "daysLeft": {
+      "future": "tra {{count}} giorni",
+      "tomorrow": "domani",
+      "today": "scade oggi",
+      "yesterday": "scaduto da 1 giorno",
+      "past": "scaduto da {{count}} giorni"
+    },
+    "status": {
+      "active": "In regola",
+      "expiring": "In scadenza",
+      "expired": "Scaduto",
+      "paused": "In pausa",
+      "ended": "Chiuso",
+      "pausedUntil": "In pausa fino {{date}}",
+      "none": "Senza abbonamento"
+    },
+    "offerGone": "Offerta non più disponibile",
+    "archivedOffer": "{{name}} (archiviata)",
+    "months": {
+      "none": "meno di un mese",
+      "count_one": "{{count}} mese",
+      "count_other": "{{count}} mesi"
+    }
+  },
+  "empty": {
+    "title": "Nessun abbonamento",
+    "message": "{{clientName}} non ha ancora un abbonamento. Scegli un'offerta per tenere traccia dei pagamenti.",
+    "create": "Crea abbonamento",
+    "createOfferFirst": "Crea prima un'offerta nel listino"
+  },
+  "offerTable": {
+    "offer": "Offerta",
+    "price": "Prezzo",
+    "duration": "Durata",
+    "renewal": "Rinnovo",
+    "actions": "Azioni",
+    "edit": "Modifica",
+    "editNamed": "Modifica {{name}}",
+    "archive": "Archivia",
+    "restore": "Ripristina",
+    "toggleNamed": "{{action}} {{name}}",
+    "toggling": "{{action}}…"
+  },
+  "offerForm": {
+    "newTitle": "Nuova offerta",
+    "editTitle": "Modifica offerta",
+    "name": "Nome",
+    "namePlaceholder": "Es. Coaching + nutrizione",
+    "price": "Prezzo (€)",
+    "duration": "Durata",
+    "unit": "Unità",
+    "months": "Mesi",
+    "weeks": "Settimane",
+    "renewal": "Rinnovo",
+    "add": "Aggiungi offerta",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "added": "Offerta aggiunta",
+    "updated": "Offerta aggiornata",
+    "addFailed": "Impossibile aggiungere l'offerta",
+    "saveFailed": "Impossibile salvare l'offerta",
+    "errors": {
+      "nameRequired": "Inserisci il nome dell'offerta.",
+      "invalidText": "Il testo contiene un carattere non valido.",
+      "nameTooLong": "Il nome può avere al massimo 100 caratteri.",
+      "periodRange": "La durata deve essere da 1 a 52 mesi o settimane."
+    }
+  },
+  "subscriptionForm": {
+    "newTitle": "Nuovo abbonamento",
+    "editTitle": "Modifica abbonamento",
+    "offer": "Offerta",
+    "offerPlaceholder": "Scegli un'offerta",
+    "offersUnavailable": "Listino non disponibile",
+    "agreedPrice": "Prezzo concordato (€)",
+    "startedOn": "Inizio",
+    "paidThrough": "Pagato fino al",
+    "paidThroughFixedHelper": "Si sposta solo con pagamenti e pause",
+    "paidThroughHelper": "Lascia uguale all'inizio se non ha ancora pagato",
+    "revisionWarning": "Dopo questa modifica non potrai più annullare l'ultimo pagamento o la pausa.",
+    "create": "Crea abbonamento",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "created": "Abbonamento creato",
+    "updated": "Abbonamento aggiornato",
+    "saveFailed": "Impossibile salvare l'abbonamento",
+    "errors": {
+      "offerRequired": "Scegli un'offerta.",
+      "invalidDate": "Data non valida (tra il 2000 e il 2099).",
+      "paidThroughBeforeStart": "«Pagato fino al» non può essere prima dell'inizio.",
+      "endedBeforeStart": "La chiusura non può essere prima dell'inizio."
+    }
+  },
+  "pause": {
+    "newTitle": "Metti in pausa",
+    "hint": "Per vacanze o infortunio. La scheda non cambia.",
+    "datesLegend": "Date della pausa",
+    "from": "Dal",
+    "to": "Al",
+    "submit": "Metti in pausa",
+    "created": "Pausa registrata",
+    "createFailed": "Impossibile registrare la pausa",
+    "invalidDate": "Data non valida (tra il 2000 e il 2099).",
+    "endedWarning": "Una pausa già finita non si potrà togliere.",
+    "activeTitle": "Pausa",
+    "scheduled": "Pausa programmata {{from}} {{to}}",
+    "pausedUntil": "In pausa fino {{to}}",
+    "cancel": "Annulla pausa",
+    "end": "Termina pausa",
+    "cancelled": "Pausa annullata",
+    "ended": "Pausa terminata",
+    "removeFailed": "Impossibile togliere la pausa",
+    "confirmTitle": "{{action}}?",
+    "confirmCancel": "La pausa viene annullata e «pagato fino al» torna com'era.",
+    "confirmEnd": "La pausa finisce ieri ({{date}}). I giorni non goduti tornano indietro.",
+    "back": "Indietro",
+    "notRemovable": "Non si può più togliere: dopo è stato registrato altro. Annulla prima l'ultima operazione.",
+    "preview": {
+      "length_one": "Pausa di {{count}} giorno.",
+      "length_other": "Pausa di {{count}} giorni.",
+      "unchanged": "{{length}} «Pagato fino al» resta {{date}}: era già scaduto all'inizio della pausa.",
+      "moves": "{{length}} «Pagato fino al» passa {{from}} {{to}}."
+    },
+    "errors": {
+      "endBeforeStart": "La fine della pausa non può essere prima dell'inizio.",
+      "startTooOld": "La pausa può iniziare al massimo 31 giorni fa.",
+      "tooLong": "La pausa può durare al massimo 180 giorni.",
+      "beforeSubscription": "La pausa non può iniziare prima dell'abbonamento."
+    }
+  },
+  "end": {
+    "title": "Chiudi abbonamento",
+    "endedOn": "Data di chiusura",
+    "submit": "Chiudi abbonamento",
+    "confirmTitle": "Chiudere l'abbonamento?",
+    "confirmMessage": "L'abbonamento si chiude {{date}}: da quel giorno non potrai registrare pagamenti né pause. Puoi riprenderlo quando vuoi.",
+    "back": "Indietro",
+    "sectionLabel": "Chiusura",
+    "endsOn": "Termina {{date}}",
+    "endedOnText": "Chiuso {{date}}",
+    "resume": "Riprendi",
+    "resumed": "Abbonamento ripreso",
+    "closed": "Abbonamento chiuso",
+    "saveFailed": "Impossibile aggiornare l'abbonamento",
+    "errors": {
+      "invalidDate": "Data non valida (tra il 2000 e il 2099).",
+      "beforeStart": "La chiusura non può essere prima dell'inizio."
+    }
+  },
+  "payment": {
+    "methods": {
+      "cash": "Contanti",
+      "bank_transfer": "Bonifico",
+      "satispay": "Satispay",
+      "paypal": "PayPal",
+      "other": "Altro"
+    },
+    "periods": {
+      "months": "Mesi pagati",
+      "weeks": "Settimane pagate",
+      "longer": "Periodi pagati ({{duration}} l'uno)"
+    },
+    "errors": {
+      "invalidDate": "Data non valida (tra il 2000 e il 2099).",
+      "paidOnInFuture": "La data del pagamento non può essere nel futuro.",
+      "methodRequired": "Scegli il metodo di pagamento."
+    },
+    "title": "Registra pagamento",
+    "close": "Chiudi",
+    "fewerPeriods": "Un periodo in meno",
+    "morePeriods": "Un periodo in più",
+    "amount": "Importo (€)",
+    "paidOn": "Pagato il",
+    "amountCapped": "Importo suggerito limitato a 10.000 €",
+    "submit": "Registra",
+    "submitAmount": "Registra {{amount}}",
+    "cancel": "Annulla",
+    "previewLoading": "Calcolo della nuova scadenza…",
+    "previewMissing": "Nuova scadenza non disponibile: cambia la data o i periodi per riprovare.",
+    "previewFailed": "Impossibile calcolare la nuova scadenza",
+    "recordFailed": "Impossibile registrare il pagamento",
+    "startsLegend": "Da quando parte",
+    "starts": {
+      "paid_through": "Dalla fine del periodo pagato",
+      "paid_on": "Dal giorno del pagamento"
+    },
+    "startLabel": "{{start}} ({{date}})",
+    "coversTo": "fino {{date}}",
+    "wouldShorten": "accorcerebbe il periodo già pagato",
+    "paidThrough": "Pagato fino al",
+    "becomes": "diventa",
+    "coverage": {
+      "paidOn": "Il nuovo periodo riparte dal giorno del pagamento.",
+      "paidThrough": "Il nuovo periodo parte {{date}}, la fine di quello già pagato, anche se il pagamento arriva in ritardo."
+    },
+    "pauseWarning": "Questa copertura attraversa la pausa {{from}} {{to}}: i giorni pagati che cadono nella pausa non vengono recuperati. Per recuperarli: annulla la pausa, registra il pagamento, poi rimetti la pausa.",
+    "method": "Metodo",
+    "note": "Nota (facoltativa)",
+    "notePlaceholder": "Es. pagato in palestra"
+  },
+  "history": {
+    "title": "Pagamenti",
+    "loading": "Caricamento pagamenti…",
+    "unavailable": "Pagamenti non disponibili.",
+    "none": "Nessun pagamento registrato",
+    "date": "Data",
+    "amount": "Importo",
+    "method": "Metodo",
+    "covers": "Copre",
+    "note": "Nota",
+    "actions": "Azioni",
+    "coverage": "{{from}} – {{to}}",
+    "undo": "Annulla",
+    "undoNamed": "Annulla il pagamento {{date}}",
+    "showAll": "Mostra tutti {{article}} {{count}} pagamenti",
+    "undoTitle": "Annulla pagamento",
+    "undoConfirm": "Annulla pagamento",
+    "back": "Indietro",
+    "undoMessage": "Annullare il pagamento {{date}}? «Pagato fino al» torna com'era prima di questo pagamento.",
+    "undone": "Pagamento annullato",
+    "undoFailed": "Impossibile annullare il pagamento"
+  },
+  "tab": {
+    "clientFallback": "Cliente",
+    "loading": "Caricamento…",
+    "clientNotFound": "Cliente non trovato",
+    "recordPayment": "Registra pagamento",
+    "endedNotice": "Abbonamento chiuso: riprendilo per registrare pagamenti o pause",
+    "paymentRecorded": "Pagamento registrato · pagato fino {{date}}",
+    "paymentSubtitle": "{{client}} · {{offer}} · {{price}}",
+    "paymentsFailed": "Impossibile caricare i pagamenti",
+    "offersFailed": "Impossibile caricare il listino"
+  },
+  "offers": {
+    "eyebrow": "Impostazioni",
+    "title": "Listino",
+    "sectionTitle": "Le tue offerte",
+    "note": "Se cambi un prezzo vale per i nuovi abbonamenti. Chi è già cliente mantiene il prezzo concordato.",
+    "loading": "Caricamento…",
+    "none": "Nessuna offerta. Crea la prima per poter assegnare un abbonamento.",
+    "activeCaption": "Offerte attive",
+    "archivedTitle": "Archiviate",
+    "archivedCaption": "Offerte archiviate",
+    "restored": "Offerta ripristinata",
+    "archived": "Offerta archiviata",
+    "archiveFailed": "Impossibile aggiornare l'offerta"
+  }
+}

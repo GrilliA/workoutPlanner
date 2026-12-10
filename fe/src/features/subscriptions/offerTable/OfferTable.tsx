@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { pickSupportedLanguage } from "@shared/i18n";
 import type { Offer } from "@api";
 import { formatDuration, formatRenewalKind } from "@utils/billingPeriod";
 import { formatEuros } from "@utils/money";
@@ -21,6 +23,8 @@ export function OfferTable({
   onEdit,
   onToggleArchive,
 }: OfferTableProps) {
+  const { t, i18n } = useTranslation("subscriptions");
+  const language = pickSupportedLanguage([i18n.language]);
   const isArchiving = togglingOfferId !== undefined;
 
   return (
@@ -29,19 +33,19 @@ export function OfferTable({
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
-            <th scope="col">Offerta</th>
-            <th scope="col">Prezzo</th>
-            <th scope="col">Durata</th>
-            <th scope="col">Rinnovo</th>
+            <th scope="col">{t("offerTable.offer")}</th>
+            <th scope="col">{t("offerTable.price")}</th>
+            <th scope="col">{t("offerTable.duration")}</th>
+            <th scope="col">{t("offerTable.renewal")}</th>
             <th scope="col">
-              <span className="sr-only">Azioni</span>
+              <span className="sr-only">{t("offerTable.actions")}</span>
             </th>
           </tr>
         </thead>
         <tbody>
           {offers.map((offer) => {
             const isArchived = offer.archivedAt !== null;
-            const toggleLabel = isArchived ? "Ripristina" : "Archivia";
+            const toggleLabel = isArchived ? t("offerTable.restore") : t("offerTable.archive");
             const isToggling = togglingOfferId === offer.id;
 
             return (
@@ -49,20 +53,20 @@ export function OfferTable({
                 <th scope="row" className="name">
                   {offer.name}
                 </th>
-                <td data-label="Prezzo" className="number">
-                  {formatEuros(offer.priceCents)}
+                <td data-label={t("offerTable.price")} className="number">
+                  {formatEuros(offer.priceCents, language)}
                 </td>
-                <td data-label="Durata">{formatDuration(offer)}</td>
-                <td data-label="Rinnovo">{formatRenewalKind(offer.isRecurring)}</td>
+                <td data-label={t("offerTable.duration")}>{formatDuration(offer, t)}</td>
+                <td data-label={t("offerTable.renewal")}>{formatRenewalKind(offer.isRecurring, t)}</td>
                 <td className="actions">
                   <button
                     type="button"
                     className="action"
                     onClick={() => onEdit(offer)}
                     disabled={editingOfferId === offer.id}
-                    aria-label={`Modifica ${offer.name}`}
+                    aria-label={t("offerTable.editNamed", { name: offer.name })}
                   >
-                    Modifica
+                    {t("offerTable.edit")}
                   </button>
                   <button
                     type="button"
@@ -70,9 +74,9 @@ export function OfferTable({
                     onClick={() => onToggleArchive(offer)}
                     disabled={isArchiving}
                     aria-busy={isToggling || undefined}
-                    aria-label={`${toggleLabel} ${offer.name}`}
+                    aria-label={t("offerTable.toggleNamed", { action: toggleLabel, name: offer.name })}
                   >
-                    {isToggling ? `${toggleLabel}…` : toggleLabel}
+                    {isToggling ? t("offerTable.toggling", { action: toggleLabel }) : toggleLabel}
                   </button>
                 </td>
               </tr>

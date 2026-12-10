@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { Link } from "wouter";
 import type { InboxItem } from "@api";
@@ -85,6 +86,7 @@ const focusElement = (element: HTMLElement | null) => {
 function InboxRow({ item, isRestored, isMarking, isMarkDisabled, today, onMarkHandled }: InboxRowProps) {
   const label = athleteLabel(item.athleteName, item.athleteEmail);
   const hasName = label !== item.athleteEmail;
+  const { t: subscriptionsT } = useTranslation("subscriptions");
   const statusTone = item.subscription?.status ?? "none";
   const paidThrough = formatPaidThrough(item.subscription, today);
   const riskLabel = item.risk === null ? null : CHURN_RISK_LABELS[item.risk.level];
@@ -115,7 +117,7 @@ function InboxRow({ item, isRestored, isMarking, isMarkDisabled, today, onMarkHa
         </ul>
 
         <p className="subscription">
-          <span className={`status status--${statusTone}`}>{formatClientStatus(item.subscription)}</span>
+          <span className={`status status--${statusTone}`}>{formatClientStatus(item.subscription, subscriptionsT)}</span>
           {paidThrough !== null ? <span className="paid-through">{paidThrough}</span> : null}
         </p>
       </div>

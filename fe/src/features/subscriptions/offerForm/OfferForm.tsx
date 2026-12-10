@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { pickSupportedLanguage } from "@shared/i18n";
 import {
   createCoachOffer,
   updateCoachOffer,
@@ -21,18 +23,6 @@ import {
 } from "../mappers/offerDraft";
 import "./style.css";
 
-const PERIOD_UNIT_OPTIONS = [
-  { value: "month", label: "Mesi" },
-  { value: "week", label: "Settimane" },
-];
-
-const RENEWAL_OPTIONS = [
-  { value: "recurring", label: "Ricorrente" },
-  { value: "once", label: "Una tantum" },
-];
-
-const CREATE_ERROR = "Impossibile aggiungere l'offerta";
-const UPDATE_ERROR = "Impossibile salvare l'offerta";
 
 type OfferFormProps = {
   /** The offer being edited, or null for a new one. */
@@ -43,30 +33,32 @@ type OfferFormProps = {
 };
 
 export function OfferForm({ offer, onSaved, onCancel, onWriteError }: OfferFormProps) {
+  const { t, i18n } = useTranslation("subscriptions");
+  const language = pickSupportedLanguage([i18n.language]);
   const isEditing = offer !== null;
   const [draft, setDraft] = useState<OfferDraft>(() =>
-    offer === null ? EMPTY_OFFER_DRAFT : draftFromOffer(offer),
+    offer === null ? EMPTY_OFFER_DRAFT : draftFromOffer(offer, language),
   );
   const [errors, setErrors] = useState<OfferDraftErrors>({});
 
   const create = useMutation({
     mutationFn: createCoachOffer,
     onSuccess: () => {
-      toast.success("Offerta aggiunta");
+      toast.success(t("offerForm.added"));
       setDraft(EMPTY_OFFER_DRAFT);
       onSaved();
     },
-    onError: (error) => onWriteError(error, CREATE_ERROR),
+    onError: (error) => onWriteError(error, t("offerForm.addFailed")),
   });
 
   const update = useMutation({
     mutationFn: (variables: { offerId: number; patch: OfferPatch }) =>
       updateCoachOffer(variables.offerId, variables.patch),
     onSuccess: () => {
-      toast.success("Offerta aggiornata");
+      toast.success(t("offerForm.updated"));
       onSaved();
     },
-    onError: (error) => onWriteError(error, UPDATE_ERROR),
+    onError: (error) => onWriteError(error, t("offerForm.saveFailed")),
   });
 
   const isSaving = create.isPending || update.isPending;
@@ -77,7 +69,7 @@ export function OfferForm({ offer, onSaved, onCancel, onWriteError }: OfferFormP
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    const result = validateOfferDraft(draft);
+    const result = validateOfferDraft(draft, t);
 
     if (!result.ok) {
       setErrors(result.errors);
@@ -102,8 +94,16 @@ export function OfferForm({ offer, onSaved, onCancel, onWriteError }: OfferFormP
     update.mutate({ offerId: offer.id, patch });
   };
 
-  const title = isEditing ? "Modifica offerta" : "Nuova offerta";
-  const submitLabel = isEditing ? "Salva" : "Aggiungi offerta";
+  const title = isEditing ? t("offerForm.editTitle") : t("offerForm.newTitle");
+  const submitLabel = isEditing ? t("offerForm.save") : t("offerForm.add");
+  const periodUnitOptions = [
+    { value: "month", label: t("offerForm.months") },
+    { value: "week", label: t("offerForm.weeks") },
+  ];
+  const renewalOptions = [
+    { value: "recurring", label: t("billing.recurring") },
+    { value: "once", label: t("billing.oneOff") },
+  ];
 
   return (
     <section className="offer-form" aria-labelledby="offer-form-title">
@@ -116,10 +116,10 @@ export function OfferForm({ offer, onSaved, onCancel, onWriteError }: OfferFormP
         <div className="field-name">
           <Input
             id="offer-name"
-            label="Nome"
+            label={t("offerForm.name")}
             value={draft.name}
             onChange={(event) => changeDraft({ name: event.target.value })}
-            placeholder="Es. Coaching + nutrizione"
+            placeholder={t("offerForm.namePlaceholder")}
             maxLength={100}
             error={errors.name}
             autoFocus={isEditing}
@@ -128,7 +128,7 @@ export function OfferForm({ offer, onSaved, onCancel, onWriteError }: OfferFormP
 
         <Input
           id="offer-price"
-          label="Prezzo (€)"
+          label={t("offerForm.price")}
           inputMode="decimal"
           value={draft.priceText}
           onChange={(event) => changeDraft({ priceText: event.target.value })}
@@ -139,7 +139,7 @@ export function OfferForm({ offer, onSaved, onCancel, onWriteError }: OfferFormP
         <div className="duration">
           <Input
             id="offer-period-count"
-            label="Durata"
+            label={t("offerForm.duration")}
             type="number"
             inputMode="numeric"
             min={1}
@@ -151,25 +151,25 @@ export function OfferForm({ offer, onSaved, onCancel, onWriteError }: OfferFormP
           />
           <Select
             id="offer-period-unit"
-            label="Unità"
+            label={t("offerForm.unit")}
             value={draft.periodUnit}
-            options={PERIOD_UNIT_OPTIONS}
+            options={periodUnitOptions}
             onChange={(value) => changeDraft({ periodUnit: value === "week" ? "week" : "month" })}
           />
         </div>
 
         <Select
           id="offer-renewal"
-          label="Rinnovo"
+          label={t("offerForm.renewal")}
           value={draft.isRecurring ? "recurring" : "once"}
-          options={RENEWAL_OPTIONS}
+          options={renewalOptions}
           onChange={(value) => changeDraft({ isRecurring: value === "recurring" })}
         />
 
         <div className="actions">
           {isEditing ? (
             <Button variant="ghost" onClick={onCancel} disabled={isSaving}>
-              Annulla
+              {t("offerForm.cancel")}
             </Button>
           ) : null}
           <Button type="submit" variant="primary" loading={isSaving}>

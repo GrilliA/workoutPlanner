@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { pickSupportedLanguage } from "@shared/i18n";
 import {
   createCoachClientPause,
   removeCoachClientPause,
@@ -19,9 +21,6 @@ import {
 } from "@utils/romeCalendar";
 import { describePausePreview, pauseDatesError, type PauseDates } from "../mappers/pause";
 import "./style.css";
-
-const CREATE_ERROR = "Impossibile registrare la pausa";
-const REMOVE_ERROR = "Impossibile togliere la pausa";
 
 type PauseSectionProps = {
   athleteId: number;
@@ -55,22 +54,24 @@ function NewPause({
   onPauseCreated,
   onWriteError,
 }: PauseSectionProps) {
+  const { t, i18n } = useTranslation("subscriptions");
+  const language = pickSupportedLanguage([i18n.language]);
   const [pause, setPause] = useState<PauseDates>({ startsOn: today, endsOn: "" });
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const create = useMutation({
     mutationFn: (dates: PauseDates) => createCoachClientPause(athleteId, dates),
     onSuccess: (created) => {
-      toast.success("Pausa registrata");
+      toast.success(t("pause.created"));
       setPause({ startsOn: today, endsOn: "" });
       onPauseCreated(created);
     },
-    onError: (error) => onWriteError(error, CREATE_ERROR),
+    onError: (error) => onWriteError(error, t("pause.createFailed")),
   });
 
   const areDatesComplete = isValidDateKey(pause.startsOn) && isValidDateKey(pause.endsOn);
   const datesError = areDatesComplete
-    ? pauseDatesError(pause, { today, startedOn: subscription.startedOn })
+    ? pauseDatesError(pause, { today, startedOn: subscription.startedOn }, t)
     : null;
   const isPreviewShown = areDatesComplete && datesError === null;
   const hasPauseEnded = isPreviewShown && pause.endsOn < today;
@@ -84,7 +85,7 @@ function NewPause({
     event.preventDefault();
 
     if (!areDatesComplete) {
-      setSubmitError("Data non valida (tra il 2000 e il 2099).");
+      setSubmitError(t("pause.invalidDate"));
       return;
     }
 
@@ -99,17 +100,17 @@ function NewPause({
     <section className="pause-section" aria-labelledby="pause-section-title">
       <div className="intro">
         <h2 id="pause-section-title" className="title">
-          Metti in pausa
+          {t("pause.newTitle")}
         </h2>
-        <p className="hint">Per vacanze o infortunio. La scheda non cambia.</p>
+        <p className="hint">{t("pause.hint")}</p>
       </div>
 
       <form className="form" noValidate onSubmit={handleSubmit}>
         <fieldset className="dates" disabled={isEnded}>
-          <legend className="sr-only">Date della pausa</legend>
+          <legend className="sr-only">{t("pause.datesLegend")}</legend>
           <Input
             id="pause-starts-on"
-            label="Dal"
+            label={t("pause.from")}
             type="date"
             min={addRomeDays(today, -31)}
             value={pause.startsOn}
@@ -117,7 +118,7 @@ function NewPause({
           />
           <Input
             id="pause-ends-on"
-            label="Al"
+            label={t("pause.to")}
             type="date"
             min={pause.startsOn}
             value={pause.endsOn}
@@ -133,12 +134,12 @@ function NewPause({
 
         {isPreviewShown ? (
           <p className="preview" role="status">
-            {describePausePreview(subscription, pause)}
+            {describePausePreview(subscription, pause, t, language)}
           </p>
         ) : null}
 
         {hasPauseEnded ? (
-          <p className="warning">Una pausa già finita non si potrà togliere.</p>
+          <p className="warning">{t("pause.endedWarning")}</p>
         ) : null}
 
         <div className="actions">
@@ -149,7 +150,7 @@ function NewPause({
             disabled={isEnded}
             aria-describedby={isEnded ? endedNoticeId : undefined}
           >
-            Metti in pausa
+            {t("pause.submit")}
           </Button>
         </div>
       </form>
@@ -165,6 +166,8 @@ function ActivePause({
   onChanged,
   onWriteError,
 }: PauseSectionProps & { activePause: Pause }) {
+  const { t, i18n } = useTranslation("subscriptions");
+  const language = pickSupportedLanguage([i18n.language]);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   // A pause that has not started is cancelled; a running one ends yesterday (contract R2).
@@ -173,20 +176,21 @@ function ActivePause({
   const remove = useMutation({
     mutationFn: () => removeCoachClientPause(athleteId),
     onSuccess: () => {
-      toast.success(isCancellable ? "Pausa annullata" : "Pausa terminata");
+      toast.success(isCancellable ? t("pause.cancelled") : t("pause.ended"));
       onChanged();
     },
-    onError: (error) => onWriteError(error, REMOVE_ERROR),
+    onError: (error) => onWriteError(error, t("pause.removeFailed")),
   });
 
   const isScheduled = activePause.startsOn > today;
-  const fromText = withDatePreposition("dal", activePause.startsOn);
-  const toText = withDatePreposition("al", activePause.endsOn);
-  const summary = isScheduled ? `Pausa programmata ${fromText} ${toText}` : `In pausa fino ${toText}`;
-  const actionLabel = isCancellable ? "Annulla pausa" : "Termina pausa";
+  const from = withDatePreposition("dal", activePause.startsOn, { language });
+  const to = withDatePreposition("al", activePause.endsOn, { language });
+  const summary = isScheduled ? t("pause.scheduled", { from, to }) : t("pause.pausedUntil", { to });
+  const actionLabel = isCancellable ? t("pause.cancel") : t("pause.end");
+  const yesterday = formatLongDate(addRomeDays(today, -1), language);
   const confirmMessage = isCancellable
-    ? "La pausa viene annullata e «pagato fino al» torna com'era."
-    : `La pausa finisce ieri (${formatLongDate(addRomeDays(today, -1))}). I giorni non goduti tornano indietro.`;
+    ? t("pause.confirmCancel")
+    : t("pause.confirmEnd", { date: yesterday });
 
   const confirmRemove = () => {
     setIsConfirmOpen(false);
@@ -197,7 +201,7 @@ function ActivePause({
     <section className="pause-section" aria-labelledby="pause-section-title">
       <div className="intro">
         <h2 id="pause-section-title" className="title">
-          Pausa
+          {t("pause.activeTitle")}
         </h2>
         <p className="summary">{summary}</p>
       </div>
@@ -214,18 +218,15 @@ function ActivePause({
           </Button>
         </div>
       ) : (
-        <p className="hint">
-          Non si può più togliere: dopo è stato registrato altro. Annulla prima l&apos;ultima
-          operazione.
-        </p>
+        <p className="hint">{t("pause.notRemovable")}</p>
       )}
 
       <ConfirmDialog
         isOpen={isConfirmOpen}
-        title={`${actionLabel}?`}
+        title={t("pause.confirmTitle", { action: actionLabel })}
         message={confirmMessage}
         confirmLabel={actionLabel}
-        cancelLabel="Indietro"
+        cancelLabel={t("pause.back")}
         onConfirm={confirmRemove}
         onCancel={() => setIsConfirmOpen(false)}
       />

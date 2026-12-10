@@ -69,9 +69,9 @@ export function formatPaidThrough(subscription: InboxItem["subscription"], today
     return null;
   }
 
-  const paidThrough = withDatePreposition("al", subscription.paidThrough, (dateKey) =>
-    formatShortDate(dateKey, today),
-  );
+  const paidThrough = withDatePreposition("al", subscription.paidThrough, {
+    formatDate: (dateKey) => formatShortDate(dateKey, today),
+  });
 
   return `Pagato fino ${paidThrough}`;
 }
