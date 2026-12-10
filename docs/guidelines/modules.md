@@ -1,6 +1,6 @@
 # Modules
 
-Every feature is a **module** with one English name (14 modules), used in every app. When you touch `clients` you work in `fe/src/features/clients`, `mobile/src/features/clients` and `be/src/modules/clients`, and nothing else unless the module README says so.
+Every feature is a **module** with one English name (15 modules), used in every app. When you touch `clients` you work in `fe/src/features/clients`, `mobile/src/features/clients` and `be/src/modules/clients`, and nothing else unless the module README says so.
 
 ## Modules
 
@@ -20,6 +20,7 @@ Every feature is a **module** with one English name (14 modules), used in every 
 | `home` | Athlete home screen | | ✓ | ✓ | schedule, sessions, assignments, coaching, subscriptions | moved |
 | `sessions` | Live session, rest timer, offline log and sync, session history | | ✓ | ✓ | programs, assignments | moved |
 | `waitlist` | Landing waitlist signups | | | ✓ | — | moved |
+| `nutrition` | Meal plans (AL): meal tags, day templates, client meal plan, meal logs, mode switch | ✓ | ✓ | ✓ | coaching, subscriptions | moved (AL1–AL5 ported from the old `main-diet`) |
 
 Order: one module per branch, **vertical** (web + backend + mobile together). Visual map: the "Architettura a moduli" artifact.
 
@@ -66,6 +67,7 @@ fe / mobile  features/<module>          ← parse responses with the contract
 | `schedule` | `workoutscheduleoverrides` |
 | `sessions` | `workoutsessions`, `loggedsets` |
 | `waitlist` | `waitlistsignups` |
+| `nutrition` | `mealtags`, `mealplans`, `mealplanmeals`, `mealplanitems`, `meallogs`, `mealplantemplates`, `mealplantemplatemeals` |
 
 `users` is read by many modules (names, roles): they read it through `auth` services or a join in their own query, never write it.
 

@@ -13,6 +13,7 @@ How to use:
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-10 | **`main-diet` rifatto da `main`**: il vecchio ramo era partito prima della modularizzazione (AL1–AL5 in `be/src/services`, `be/src/routes`, `fe/src/pages`). Il lavoro è stato riportato nel modulo **`nutrition`** (web, mobile, backend; 7 tabelle, nessun cambio di schema né di API). Il vecchio ramo resta nel tag `archive/main-diet-2026-12-10`. Adattamenti: `MealPlanEditor` riceve le tab del cliente come `tabs` (un modulo non importa le schermate di `clients`); le scritture dei tag in coda chiamano l'API direttamente, perché `useMutation` non ha più `mutateAsync` (#116); `fallback` tolto da `useQuery` / `useMutation` (#116) | Portare il vecchio ramo con un merge avrebbe riaperto in un colpo tutti i conflitti della modularizzazione; spostare i file nel modulo tiene il lavoro e lo mette sotto il controllo dei confini |
 | 2026-12-06 | Modulo **`waitlist`**: `be/src/waitlist` → `be/src/modules/waitlist` (`routes.ts` + `services/`), tabella in `db/schema/waitlistsignups.ts` come le altre (nessuna migrazione: lo schema non cambia). **Modularizzazione completata**: 14 moduli, nessun file in `be/src/services` né in `be/src/routes` fuori dai router di composizione | Lo schema era l'ultima tabella fuori da `db/schema`; con il README il controllo dei confini copre anche la waitlist |
 | 2026-12-06 | Modulo **`auth`** (web, mobile, backend) e "Il mio coach" nel modulo `coaching` del mobile. Backend: `routes/auth.ts` e i servizi di sessione, password e validazione in `modules/auth`; firma e verifica dell'access token in `utils/accessToken.ts`. Web: `src/auth` → `features/auth` con le pagine login, registrazione, `/` e `AccountSettings` (le tab delle impostazioni arrivano dalla pagina come `tabs`); l'alias `@auth` sparisce. Mobile: `src/auth` e `features/settings` → `features/auth` (schermate login e registrazione escono da `app/(auth)`), `coachscreen` → `features/coaching` | Il middleware `requireAuth` è caricato da ogni router: se importasse l'index di `auth`, CommonJS caricherebbe `auth/routes.ts` prima che il middleware esista. `AccountSettings` non può importare le tab della pagina impostazioni. "Il mio coach" è il legame coach–atleta, non l'account |
 | 2026-12-06 | Modulo **`home`** (backend + mobile). `services/athleteHome.ts` → `modules/home/services/athleteHome.ts`; `GET /athlete/home` passa a `athleteHomeRouter`, montato da `routes/athlete.ts`. `loadAthleteCoaching` va in `subscriptions` (lo usa anche `GET /athlete/coach`). Mobile: `features/home` diventa un modulo con `mappers/index.ts` (`formatKgValue`, `formatLongDate`) per Progressi e per la scheda; `CoachingStatusRow` è nell'index perché la usa "Il mio coach" | Lo stato del coaching per l'atleta è dati di `subscriptions` (tabella tra i moduli): stava nel file della Home solo perché ci era nato. Con `home` come modulo i controlli dei confini coprono anche gli import profondi di Progressi e della schermata scheda |
@@ -284,12 +285,12 @@ Piano: [`docs/plans/PT-registro.md`](docs/plans/PT-registro.md). Telefono e nomi
 
 Piano: [`docs/plans/AL-alimentazione.md`](docs/plans/AL-alimentazione.md). Ramo di integrazione `main-diet`, poi una PR finale `main-diet` → `main`. Mai "Dieta" nelle copy.
 
-- [ ] AL0 CI su `main-diet` e voce di decisione (supera il non-goal "nutrition")
-- [ ] AL1 Schema + migrazione + logica pura (prossimo pasto, giorno ammesso oggi o ieri, aderenza per giorno)
-- [ ] AL2 API coach del piano pasti + contratto + e2e
-- [ ] AL3 Pannello: tab Alimentazione (`/clients/:id/nutrition`), editor dei pasti, attiva/disattiva, ultimi 7 giorni
-- [ ] AL4 API atleta + `nutrition` in `/athlete/home` (dopo R6)
-- [ ] AL5 Mobile: switch Allenamento / Alimentazione e tab bar per modalità
+- [x] AL0 CI su `main-diet` e voce di decisione (supera il non-goal "nutrition"). Confluita in `main` con #100
+- [x] AL1 Schema + migrazione + logica pura (prossimo pasto, giorno ammesso oggi o ieri, aderenza per giorno). Confluita in `main-diet` con #102
+- [x] AL2 API coach del piano pasti + contratto + e2e. Confluita in `main-diet` con #103
+- [x] AL3 Pannello: tab Alimentazione (`/clients/:id/nutrition`), editor dei pasti, attiva/disattiva, ultimi 7 giorni; pagine Template pasti e Tag pasti, menu "Altro" nella barra in basso
+- [x] AL4 API atleta (`/athlete/meal-plan/today`, `PUT`/`DELETE`/`GET /athlete/meal-logs`) + `nutrition` in `/athlete/home` + e2e. Confluita in `main-diet` con #107; dal 2026-12-10 nel modulo `nutrition`
+- [x] AL5 Mobile: switch Allenamento / Alimentazione e tab bar per modalità (opzione A: un solo `Tabs`, `href: null` per modalità). `AppModeProvider` / `useAppMode` (scelta per utente in SecureStore, Alimentazione solo con `nutrition` non null), `ModeSwitch` in Home, route `meals` (Piano pasti), pill attiva indaco; Oggi, Piano pasti e Progressi alimentazione sono segnaposto fino ad AL6/AL7. Un link a una tab dell'altra modalità cambia modalità. Confluita in `main-diet` con #108; dal 2026-12-10 nel modulo `nutrition`
 - [ ] AL6 Mobile: Oggi ("Adesso tocca a") e Piano pasti
 - [ ] AL7 Mobile: Progressi alimentazione + integrazione in `main`
 

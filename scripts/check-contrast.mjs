@@ -33,6 +33,8 @@ const MOBILE_PAIRS = [
   { text: "text", background: "surface" },
   { text: "text", background: "surfaceElevated" },
   { text: "text", background: "accentBg" },
+  // Opzione non scelta dello switch Allenamento / Alimentazione (AL5).
+  { text: "text", background: "border" },
   { text: "onAccent", background: "accent" },
   { text: "accentText", background: "bg" },
   { text: "accentText", background: "surface" },
@@ -63,6 +65,8 @@ const WEB_PAIRS = [
   { text: "accent-text", background: "bg" },
   { text: "accent-text", background: "surface" },
   { text: "accent-text", background: "accent-bg" },
+  // The "altro" hatch of the adherence bars lies on the day track.
+  { text: "accent-text", background: "data-bg" },
   { text: "on-ink", background: "ink" },
   { text: "data", background: "surface" },
   { text: "data", background: "data-bg" },

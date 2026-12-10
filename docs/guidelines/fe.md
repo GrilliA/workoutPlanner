@@ -29,7 +29,7 @@ Every feature is a module in `src/features/<module>/`, with the same name on mob
 - Inside the module, relative paths as usual.
 - Pages in `pages/` stay thin: they read the route and compose modules.
 
-Modules: `auth`, `programs`, `catalog`, `clients`, `subscriptions`, `coaching`, `today`, `business`, `assignments`, `analytics`.
+Modules: `auth`, `programs`, `catalog`, `clients`, `subscriptions`, `coaching`, `today`, `business`, `assignments`, `analytics`, `nutrition`.
 
 ## Folders and files
 
