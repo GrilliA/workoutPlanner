@@ -2,9 +2,10 @@ import { PERIOD_UNITS, type PeriodUnit } from "../../../db/schema/coachoffers";
 import { PAYMENT_METHODS, type PaymentMethod } from "../../../db/schema/subscriptionpayments";
 import { isValidIsoDate } from "../../../utils/romeCalendar";
 import { addRomeDays } from "../../../utils/romeCalendar";
+import { SUBSCRIPTIONS_ERRORS, SUBSCRIPTION_VALIDATION_CODES } from "../errors";
 import { PAYMENT_STARTS, pauseLengthDays, type PauseDates, type PaymentStart } from "./subscription";
 
-type Invalid = { ok: false; error: string };
+type Invalid = { ok: false; error: string; code: string };
 type Valid<T> = { ok: true; value: T };
 type Parse<T> = (value: unknown) => Valid<T> | Invalid;
 
@@ -21,8 +22,8 @@ const EARLIEST_DATE = "2000-01-01";
 const LATEST_DATE = "2099-12-31";
 const DIGITS_PATTERN = /^\d+$/;
 
-const INVALID_BODY: Invalid = { ok: false, error: "Invalid request body" };
-const NO_FIELDS: Invalid = { ok: false, error: "At least one field is required" };
+const INVALID_BODY: Invalid = { ok: false, ...SUBSCRIPTIONS_ERRORS.invalidRequest };
+const NO_FIELDS: Invalid = { ok: false, ...SUBSCRIPTIONS_ERRORS.noFields };
 
 export type OfferInput = {
   name: string;
@@ -89,22 +90,22 @@ const hasAnyField = (input: Record<string, unknown>): boolean =>
   Object.values(input).some((value) => value !== undefined);
 
 const integerBetween =
-  (field: string, min: number, max: number): Parse<number> =>
+  (field: string, min: number, max: number, code: string): Parse<number> =>
   (value) => {
     if (!isIntegerBetween(value, min, max)) {
-      return { ok: false, error: `${field} must be an integer between ${min} and ${max}` };
+      return { ok: false, error: `${field} must be an integer between ${min} and ${max}`, code };
     }
 
     return { ok: true, value };
   };
 
 const oneOf =
-  <T extends string>(values: readonly T[], error: string): Parse<T> =>
+  <T extends string>(values: readonly T[], failure: Invalid): Parse<T> =>
   (value) => {
     const match = values.find((candidate) => candidate === value);
 
     if (match === undefined) {
-      return { ok: false, error };
+      return failure;
     }
 
     return { ok: true, value: match };
@@ -114,7 +115,7 @@ const booleanField =
   (field: string): Parse<boolean> =>
   (value) => {
     if (typeof value !== "boolean") {
-      return { ok: false, error: `${field} must be a boolean` };
+      return { ok: false, error: `${field} must be a boolean`, code: SUBSCRIPTION_VALIDATION_CODES.invalidRequest };
     }
 
     return { ok: true, value };
@@ -124,7 +125,7 @@ const calendarDate =
   (field: string): Parse<string> =>
   (value) => {
     if (!isCalendarDate(value)) {
-      return { ok: false, error: `${field} must be YYYY-MM-DD` };
+      return { ok: false, error: `${field} must be YYYY-MM-DD`, code: SUBSCRIPTION_VALIDATION_CODES.invalidDate };
     }
 
     return { ok: true, value };
@@ -147,7 +148,7 @@ const optional =
  */
 const rejectNul = (field: string, value: string): Invalid | null => {
   if (value.includes("\0")) {
-    return { ok: false, error: `${field} must not contain a NUL character` };
+    return { ok: false, error: `${field} must not contain a NUL character`, code: SUBSCRIPTION_VALIDATION_CODES.invalidText };
   }
 
   return null;
@@ -157,7 +158,7 @@ const parseOfferName: Parse<string> = (value) => {
   const name = typeof value === "string" ? value.trim() : "";
 
   if (name.length === 0) {
-    return { ok: false, error: "name is required" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.nameRequired };
   }
 
   const nulRejection = rejectNul("name", name);
@@ -167,15 +168,19 @@ const parseOfferName: Parse<string> = (value) => {
   }
 
   if (name.length > MAX_OFFER_NAME_LENGTH) {
-    return { ok: false, error: `name must be at most ${MAX_OFFER_NAME_LENGTH} characters` };
+    return {
+      ok: false,
+      error: `name must be at most ${MAX_OFFER_NAME_LENGTH} characters`,
+      code: SUBSCRIPTION_VALIDATION_CODES.nameTooLong,
+    };
   }
 
   return { ok: true, value: name };
 };
 
-const parsePriceCents = integerBetween("priceCents", 0, MAX_CENTS);
-const parsePeriodUnit = oneOf(PERIOD_UNITS, "periodUnit must be month or week");
-const parsePeriodCount = integerBetween("periodCount", 1, MAX_PERIOD_COUNT);
+const parsePriceCents = integerBetween("priceCents", 0, MAX_CENTS, SUBSCRIPTION_VALIDATION_CODES.amountRange);
+const parsePeriodUnit = oneOf(PERIOD_UNITS, { ok: false, ...SUBSCRIPTIONS_ERRORS.periodUnit });
+const parsePeriodCount = integerBetween("periodCount", 1, MAX_PERIOD_COUNT, SUBSCRIPTION_VALIDATION_CODES.periodRange);
 const parseIsRecurring = booleanField("isRecurring");
 
 export const validateOfferInput = (body: unknown): Valid<OfferInput> | Invalid => {
@@ -284,7 +289,7 @@ export const validateOfferPatch = (body: unknown): Valid<OfferPatch> | Invalid =
 
 const parseOfferId: Parse<number> = (value) => {
   if (!isDatabaseId(value)) {
-    return { ok: false, error: "Invalid offer id" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.invalidOfferId };
   }
 
   return { ok: true, value };
@@ -292,7 +297,11 @@ const parseOfferId: Parse<number> = (value) => {
 
 const parseEndedOn: Parse<string | null> = (value) => {
   if (value !== null && !isCalendarDate(value)) {
-    return { ok: false, error: "endedOn must be YYYY-MM-DD or null" };
+    return {
+      ok: false,
+      error: "endedOn must be YYYY-MM-DD or null",
+      code: SUBSCRIPTION_VALIDATION_CODES.invalidDate,
+    };
   }
 
   return { ok: true, value };
@@ -310,7 +319,7 @@ export const validateSubscriptionInput = (body: unknown): Valid<SubscriptionInpu
     return offerId;
   }
 
-  const agreedPriceCents = optional(integerBetween("agreedPriceCents", 0, MAX_CENTS))(
+  const agreedPriceCents = optional(integerBetween("agreedPriceCents", 0, MAX_CENTS, SUBSCRIPTION_VALIDATION_CODES.amountRange))(
     body.agreedPriceCents,
   );
 
@@ -352,13 +361,13 @@ const validateSubscriptionDates = (
   dates: SubscriptionDates,
 ): Valid<SubscriptionDates> | Invalid => {
   if (dates.paidThrough < dates.startedOn) {
-    return { ok: false, error: "paidThrough must be on or after startedOn" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.paidThroughBeforeStart };
   }
 
   const endsBeforeStart = dates.endedOn !== null && dates.endedOn < dates.startedOn;
 
   if (endsBeforeStart) {
-    return { ok: false, error: "endedOn must be on or after startedOn" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.endedBeforeStart };
   }
 
   return { ok: true, value: dates };
@@ -368,11 +377,15 @@ export const validateNewSubscription = (
   input: SubscriptionInput,
 ): Valid<NewSubscriptionInput> | Invalid => {
   if (input.offerId === undefined) {
-    return { ok: false, error: "offerId is required" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.offerIdRequired };
   }
 
   if (input.startedOn === undefined) {
-    return { ok: false, error: "startedOn must be YYYY-MM-DD" };
+    return {
+      ok: false,
+      error: "startedOn must be YYYY-MM-DD",
+      code: SUBSCRIPTION_VALIDATION_CODES.invalidDate,
+    };
   }
 
   const dates = validateSubscriptionDates({
@@ -407,7 +420,7 @@ export const validateSubscriptionUpdate = (
     input.paidThrough !== undefined && input.paidThrough !== saved.paidThrough;
 
   if (changesPaidThrough) {
-    return { ok: false, error: "paidThrough cannot be changed after creation" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.paidThroughFixed };
   }
 
   const endedOn = input.endedOn === undefined ? saved.endedOn : input.endedOn;
@@ -434,13 +447,18 @@ const paidOnUntil =
     }
 
     if (paidOn.value > today) {
-      return { ok: false, error: "paidOn must not be in the future" };
+      return { ok: false, ...SUBSCRIPTIONS_ERRORS.paidOnInFuture };
     }
 
     return paidOn;
   };
 
-const parsePaymentPeriods = integerBetween("periods", 1, MAX_PAYMENT_PERIODS);
+const parsePaymentPeriods = integerBetween(
+  "periods",
+  1,
+  MAX_PAYMENT_PERIODS,
+  SUBSCRIPTION_VALIDATION_CODES.paymentPeriodsRange,
+);
 
 /**
  * The preview suggestion is always an amount the payment POST accepts.
@@ -466,7 +484,7 @@ const parseNote: Parse<string | null> = (value) => {
   }
 
   if (typeof value !== "string") {
-    return { ok: false, error: "note must be a string or null" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.noteNotText };
   }
 
   const note = value.trim();
@@ -477,7 +495,11 @@ const parseNote: Parse<string | null> = (value) => {
   }
 
   if (note.length > MAX_NOTE_LENGTH) {
-    return { ok: false, error: `note must be at most ${MAX_NOTE_LENGTH} characters` };
+    return {
+      ok: false,
+      error: `note must be at most ${MAX_NOTE_LENGTH} characters`,
+      code: SUBSCRIPTION_VALIDATION_CODES.noteTooLong,
+    };
   }
 
   if (note.length === 0) {
@@ -495,7 +517,7 @@ export const validatePaymentInput = (
     return INVALID_BODY;
   }
 
-  const amountCents = integerBetween("amountCents", 0, MAX_CENTS)(body.amountCents);
+  const amountCents = integerBetween("amountCents", 0, MAX_CENTS, SUBSCRIPTION_VALIDATION_CODES.amountRange)(body.amountCents);
 
   if (!amountCents.ok) {
     return amountCents;
@@ -507,10 +529,11 @@ export const validatePaymentInput = (
     return paidOn;
   }
 
-  const method = oneOf(
-    PAYMENT_METHODS,
-    `method must be one of ${PAYMENT_METHODS.join(", ")}`,
-  )(body.method);
+  const method = oneOf(PAYMENT_METHODS, {
+    ok: false,
+    error: `method must be one of ${PAYMENT_METHODS.join(", ")}`,
+    code: SUBSCRIPTION_VALIDATION_CODES.paymentMethod,
+  })(body.method);
 
   if (!method.ok) {
     return method;
@@ -522,7 +545,7 @@ export const validatePaymentInput = (
     return periods;
   }
 
-  const start = optional(oneOf(PAYMENT_STARTS, "start must be paid_through or paid_on"))(
+  const start = optional(oneOf(PAYMENT_STARTS, { ok: false, ...SUBSCRIPTIONS_ERRORS.paymentStart }))(
     body.start,
   );
 
@@ -604,18 +627,26 @@ export const validatePauseInput = (body: unknown, today: string): Valid<PauseDat
   const pause = { startsOn: startsOn.value, endsOn: endsOn.value };
 
   if (pause.endsOn < pause.startsOn) {
-    return { ok: false, error: "endsOn must be on or after startsOn" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.pauseEndBeforeStart };
   }
 
   // A pause recorded late (a forgotten injury) is fine; older ones would rewrite settled months.
   const earliestStart = addRomeDays(today, -MAX_PAUSE_DAYS_AGO);
 
   if (pause.startsOn < earliestStart) {
-    return { ok: false, error: `startsOn must be at most ${MAX_PAUSE_DAYS_AGO} days ago` };
+    return {
+      ok: false,
+      error: `startsOn must be at most ${MAX_PAUSE_DAYS_AGO} days ago`,
+      code: SUBSCRIPTION_VALIDATION_CODES.pauseStartTooOld,
+    };
   }
 
   if (pauseLengthDays(pause) > MAX_PAUSE_DAYS) {
-    return { ok: false, error: `Pause must be at most ${MAX_PAUSE_DAYS} days` };
+    return {
+      ok: false,
+      error: `Pause must be at most ${MAX_PAUSE_DAYS} days`,
+      code: SUBSCRIPTION_VALIDATION_CODES.pauseTooLong,
+    };
   }
 
   return { ok: true, value: pause };

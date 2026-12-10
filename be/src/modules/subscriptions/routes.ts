@@ -1,6 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import { todayInRome } from "../../utils/romeCalendar";
-import { findCoachAthleteLink } from "../coaching";
+import { COACHING_ERRORS, findCoachAthleteLink } from "../coaching";
 import {
   createOffer,
   createPause,
@@ -25,6 +25,7 @@ import {
   validateSubscriptionInput,
 } from "./services/subscriptionValidation";
 import { getAuthUser } from "../../types/auth";
+import { SUBSCRIPTIONS_ERRORS } from "./errors";
 
 /** Price list, subscription, payments and pause. Mounted inside `coachRouter`, after its auth. */
 export const coachSubscriptionsRouter = Router();
@@ -34,7 +35,7 @@ const parseAthleteId = (req: Request, res: Response): number | null => {
   const athleteId = Number(req.params.athleteId);
 
   if (!isDatabaseId(athleteId)) {
-    res.status(400).json({ error: "Invalid athlete id" });
+    res.status(400).json(COACHING_ERRORS.invalidAthleteId);
     return null;
   }
 
@@ -56,7 +57,7 @@ export const findClientAthleteId = async (req: Request, res: Response): Promise<
   const link = await findCoachAthleteLink(coach.id, athleteId);
 
   if (!link) {
-    res.status(404).json({ error: "Client not found" });
+    res.status(404).json(COACHING_ERRORS.clientNotFound);
     return null;
   }
 
@@ -84,7 +85,7 @@ const findClientOrFormerClient = async (
   ]);
 
   if (link === null && subscription === null) {
-    res.status(404).json({ error: "Client not found" });
+    res.status(404).json(COACHING_ERRORS.clientNotFound);
     return null;
   }
 
@@ -102,7 +103,7 @@ coachSubscriptionsRouter.post("/offers", async (req, res) => {
   const parsed = validateOfferInput(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json({ error: parsed.error, code: parsed.code });
     return;
   }
 
@@ -115,21 +116,21 @@ coachSubscriptionsRouter.patch("/offers/:id", async (req, res) => {
   const offerId = Number(req.params.id);
 
   if (!isDatabaseId(offerId)) {
-    res.status(400).json({ error: "Invalid offer id" });
+    res.status(400).json(SUBSCRIPTIONS_ERRORS.invalidOfferId);
     return;
   }
 
   const parsed = validateOfferPatch(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json({ error: parsed.error, code: parsed.code });
     return;
   }
 
   const offer = await updateOffer(coach.id, offerId, parsed.value);
 
   if (!offer) {
-    res.status(404).json({ error: "Offer not found" });
+    res.status(404).json(SUBSCRIPTIONS_ERRORS.offerNotFound);
     return;
   }
 
@@ -163,7 +164,7 @@ coachSubscriptionsRouter.put("/clients/:athleteId/subscription", async (req, res
   const parsed = validateSubscriptionInput(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json({ error: parsed.error, code: parsed.code });
     return;
   }
 
@@ -171,7 +172,7 @@ coachSubscriptionsRouter.put("/clients/:athleteId/subscription", async (req, res
   const saved = await saveSubscription(coach.id, athleteId, parsed.value, todayInRome());
 
   if (!saved.ok) {
-    res.status(saved.status).json({ error: saved.error });
+    res.status(saved.status).json({ error: saved.error, code: saved.code });
     return;
   }
 
@@ -189,7 +190,7 @@ coachSubscriptionsRouter.get("/clients/:athleteId/payments/preview", async (req,
   const parsed = validatePaymentPreviewQuery(req.query, todayInRome());
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json({ error: parsed.error, code: parsed.code });
     return;
   }
 
@@ -197,7 +198,7 @@ coachSubscriptionsRouter.get("/clients/:athleteId/payments/preview", async (req,
   const preview = await loadPaymentPreview(coach.id, athleteId, parsed.value);
 
   if (!preview.ok) {
-    res.status(preview.status).json({ error: preview.error });
+    res.status(preview.status).json({ error: preview.error, code: preview.code });
     return;
   }
 
@@ -232,7 +233,7 @@ coachSubscriptionsRouter.post("/clients/:athleteId/payments", async (req, res) =
   const parsed = validatePaymentInput(req.body, today);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json({ error: parsed.error, code: parsed.code });
     return;
   }
 
@@ -240,7 +241,7 @@ coachSubscriptionsRouter.post("/clients/:athleteId/payments", async (req, res) =
   const recorded = await recordPayment(coach.id, athleteId, parsed.value, today);
 
   if (!recorded.ok) {
-    res.status(recorded.status).json({ error: recorded.error });
+    res.status(recorded.status).json({ error: recorded.error, code: recorded.code });
     return;
   }
 
@@ -258,7 +259,7 @@ coachSubscriptionsRouter.delete("/clients/:athleteId/payments/:id", async (req, 
   const paymentId = Number(req.params.id);
 
   if (!isDatabaseId(paymentId)) {
-    res.status(400).json({ error: "Invalid payment id" });
+    res.status(400).json(SUBSCRIPTIONS_ERRORS.invalidPaymentId);
     return;
   }
 
@@ -266,7 +267,7 @@ coachSubscriptionsRouter.delete("/clients/:athleteId/payments/:id", async (req, 
   const undone = await undoPayment(coach.id, athleteId, paymentId, todayInRome());
 
   if (!undone.ok) {
-    res.status(undone.status).json({ error: undone.error });
+    res.status(undone.status).json({ error: undone.error, code: undone.code });
     return;
   }
 
@@ -284,7 +285,7 @@ coachSubscriptionsRouter.post("/clients/:athleteId/pause", async (req, res) => {
   const parsed = validatePauseInput(req.body, today);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json({ error: parsed.error, code: parsed.code });
     return;
   }
 
@@ -292,7 +293,7 @@ coachSubscriptionsRouter.post("/clients/:athleteId/pause", async (req, res) => {
   const created = await createPause(coach.id, athleteId, parsed.value, today);
 
   if (!created.ok) {
-    res.status(created.status).json({ error: created.error });
+    res.status(created.status).json({ error: created.error, code: created.code });
     return;
   }
 
@@ -311,7 +312,7 @@ coachSubscriptionsRouter.delete("/clients/:athleteId/pause", async (req, res) =>
   const removed = await removeActivePause(coach.id, athleteId, todayInRome());
 
   if (!removed.ok) {
-    res.status(removed.status).json({ error: removed.error });
+    res.status(removed.status).json({ error: removed.error, code: removed.code });
     return;
   }
 
