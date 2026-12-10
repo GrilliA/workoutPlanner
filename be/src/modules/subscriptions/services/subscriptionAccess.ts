@@ -33,10 +33,13 @@ import {
   type SubscriptionInput,
 } from "./subscriptionValidation";
 import { athleteCoachingFrom, type AthleteCoaching } from "./athleteCoaching";
+import { COACHING_ERRORS } from "../../coaching";
+import type { ApiErrorBody } from "../../../utils/commonErrors";
+import { SUBSCRIPTIONS_ERRORS } from "../errors";
 
 type Reader = Pick<typeof db, "select">;
 
-type Failure = { ok: false; status: 400 | 404 | 409; error: string };
+type Failure = { ok: false; status: 400 | 404 | 409; error: string; code: string };
 type Result<T> = { ok: true; value: T } | Failure;
 
 type SubscriptionRow = typeof clientSubscriptions.$inferSelect;
@@ -60,20 +63,24 @@ type SubscriptionTerms = Partial<
 // Many 12 × 52-week payments would push toISOString() past year 9999, a string Postgres rejects.
 const LATEST_PAID_THROUGH = "2199-12-31";
 
-const CLIENT_NOT_FOUND: Failure = { ok: false, status: 404, error: "Client not found" };
-const SUBSCRIPTION_NOT_FOUND: Failure = { ok: false, status: 404, error: "Subscription not found" };
-const SUBSCRIPTION_ENDED: Failure = { ok: false, status: 409, error: "Subscription has ended" };
-const PAYMENT_NOT_FOUND: Failure = { ok: false, status: 404, error: "Payment not found" };
+const CLIENT_NOT_FOUND: Failure = { ok: false, status: 404, ...COACHING_ERRORS.clientNotFound };
+const SUBSCRIPTION_NOT_FOUND: Failure = {
+  ok: false,
+  status: 404,
+  ...SUBSCRIPTIONS_ERRORS.subscriptionNotFound,
+};
+const SUBSCRIPTION_ENDED: Failure = { ok: false, status: 409, ...SUBSCRIPTIONS_ERRORS.subscriptionEnded };
+const PAYMENT_NOT_FOUND: Failure = { ok: false, status: 404, ...SUBSCRIPTIONS_ERRORS.paymentNotFound };
 const OUT_OF_RANGE: Failure = {
   ok: false,
   status: 400,
-  error: "Resulting paidThrough is out of range",
+  ...SUBSCRIPTIONS_ERRORS.paidThroughOutOfRange,
 };
 
 const NO_SUBSCRIPTION = { subscription: null, state: null, activePause: null };
 
-const badRequest = (error: string): Failure => ({ ok: false, status: 400, error });
-const conflict = (error: string): Failure => ({ ok: false, status: 409, error });
+const badRequest = (body: ApiErrorBody): Failure => ({ ok: false, status: 400, ...body });
+const conflict = (body: ApiErrorBody): Failure => ({ ok: false, status: 409, ...body });
 
 const offerColumns = {
   id: coachOffers.id,
@@ -291,11 +298,11 @@ const findUsableOffer = async (
     .where(and(eq(coachOffers.id, offerId), eq(coachOffers.coachId, coachId)));
 
   if (!offer) {
-    return { ok: false, status: 404, error: "Offer not found" };
+    return { ok: false, status: 404, ...SUBSCRIPTIONS_ERRORS.offerNotFound };
   }
 
   if (offer.archivedAt !== null) {
-    return conflict("Offer is archived");
+    return conflict(SUBSCRIPTIONS_ERRORS.offerArchived);
   }
 
   return { ok: true, value: offer };
@@ -316,7 +323,7 @@ const insertSubscription = async (
   const terms = validateNewSubscription(input);
 
   if (!terms.ok) {
-    return badRequest(terms.error);
+    return badRequest(terms);
   }
 
   const offer = await findUsableOffer(tx, coachId, terms.value.offerId);
@@ -389,7 +396,7 @@ const updateSubscription = async (
   const dates = validateSubscriptionUpdate(input, saved);
 
   if (!dates.ok) {
-    return badRequest(dates.error);
+    return badRequest(dates);
   }
 
   const terms = await termsForUpdate(tx, coachId, saved, input);
@@ -440,7 +447,7 @@ export const saveSubscription = async (
     // inserts hit the unique pair and become 409. A creation that starts after the
     // first commit finds the row and updates it (200).
     if (isUniqueViolation(error)) {
-      return conflict("Subscription already exists");
+      return conflict(SUBSCRIPTIONS_ERRORS.subscriptionExists);
     }
 
     throw error;
@@ -540,7 +547,7 @@ export const recordPayment = (
     const isAllowed = preview.options.some((option) => option.start === start && option.isAllowed);
 
     if (!isAllowed) {
-      return badRequest("Payment would shorten the paid period");
+      return badRequest(SUBSCRIPTIONS_ERRORS.paymentShortensPeriod);
     }
 
     const coverage = coverageForPayment({
@@ -645,7 +652,7 @@ export const undoPayment = (
     });
 
     if (!undo.ok) {
-      return conflict(undo.error);
+      return conflict(undo);
     }
 
     await tx
@@ -678,7 +685,7 @@ export const createPause = (
     }
 
     if (dates.startsOn < subscription.startedOn) {
-      return badRequest("startsOn must be on or after startedOn");
+      return badRequest(SUBSCRIPTIONS_ERRORS.pauseBeforeSubscription);
     }
 
     if (hasSubscriptionEnded(subscription.endedOn, today)) {
@@ -688,13 +695,13 @@ export const createPause = (
     const livePauses = await listLivePauses(tx, subscription.id);
 
     if (findActivePause(livePauses, today) !== null) {
-      return conflict("Subscription already has an active pause");
+      return conflict(SUBSCRIPTIONS_ERRORS.activePauseExists);
     }
 
     const overlapsAnotherPause = livePauses.some((pause) => pausesOverlap(pause, dates));
 
     if (overlapsAnotherPause) {
-      return conflict("Pause overlaps another pause");
+      return conflict(SUBSCRIPTIONS_ERRORS.pauseOverlap);
     }
 
     const shifted = applyPause({
@@ -784,17 +791,17 @@ export const removeActivePause = (coachId: number, athleteId: number, today: str
     const activePause = findActivePause(livePauses, today);
 
     if (activePause === null && livePauses.length > 0) {
-      return conflict("Pause has already ended");
+      return conflict(SUBSCRIPTIONS_ERRORS.pauseEnded);
     }
 
     if (activePause === null) {
-      return { ok: false as const, status: 404 as const, error: "No active pause" };
+      return { ok: false as const, status: 404 as const, ...SUBSCRIPTIONS_ERRORS.noActivePause };
     }
 
     const removal = pauseRemoval({ pause: activePause, subscription, today });
 
     if (!removal.ok) {
-      return conflict(removal.error);
+      return conflict(removal);
     }
 
     await writePauseRemoval(tx, subscription.id, activePause.id, removal.value);

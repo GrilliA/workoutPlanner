@@ -6,6 +6,7 @@ import errorsEn from "./locales/en/errors.json";
 import errorsIt from "./locales/it/errors.json";
 
 export {
+  LOCALE_TAGS,
   SOURCE_LANGUAGE,
   pickSupportedLanguage,
   type Language,

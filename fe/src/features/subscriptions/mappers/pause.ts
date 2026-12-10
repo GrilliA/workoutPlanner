@@ -1,4 +1,8 @@
+import type { TFunction } from "i18next";
+import type { Language } from "@shared/i18n";
 import { addRomeDays, daysBetweenDateKeys, withDatePreposition } from "@utils/romeCalendar";
+
+type SubscriptionsT = TFunction<"subscriptions">;
 
 export type PauseDates = {
   startsOn: string;
@@ -40,41 +44,44 @@ export function previewPause(input: {
 export function describePausePreview(
   subscription: { paidThrough: string; billingDay: number },
   pause: PauseDates,
+  t: SubscriptionsT,
+  language: Language,
 ): string {
-  const length = pauseLengthDays(pause);
-  const lengthText = length === 1 ? "Pausa di 1 giorno." : `Pausa di ${length} giorni.`;
+  const lengthText = t("pause.preview.length", { count: pauseLengthDays(pause) });
   const preview = previewPause({ ...subscription, pause });
   const { paidThrough } = subscription;
 
   if (preview.paidThrough === paidThrough) {
-    return `${lengthText} «Pagato fino al» resta ${withDatePreposition("il", paidThrough)}: era già scaduto all'inizio della pausa.`;
+    const date = withDatePreposition("il", paidThrough, { language });
+    return t("pause.preview.unchanged", { length: lengthText, date });
   }
 
-  const fromText = withDatePreposition("dal", paidThrough);
-  const toText = withDatePreposition("al", preview.paidThrough);
+  const from = withDatePreposition("dal", paidThrough, { language });
+  const to = withDatePreposition("al", preview.paidThrough, { language });
 
-  return `${lengthText} «Pagato fino al» passa ${fromText} ${toText}.`;
+  return t("pause.preview.moves", { length: lengthText, from, to });
 }
 
 /** The checks the API makes on a new pause, with its copy; null when the dates are fine. */
 export function pauseDatesError(
   pause: PauseDates,
   context: { today: string; startedOn: string },
+  t: SubscriptionsT,
 ): string | null {
   if (pause.endsOn < pause.startsOn) {
-    return "La fine della pausa non può essere prima dell'inizio.";
+    return t("pause.errors.endBeforeStart");
   }
 
   if (pause.startsOn < addRomeDays(context.today, -MAX_PAUSE_DAYS_AGO)) {
-    return "La pausa può iniziare al massimo 31 giorni fa.";
+    return t("pause.errors.startTooOld");
   }
 
   if (pauseLengthDays(pause) > MAX_PAUSE_DAYS) {
-    return "La pausa può durare al massimo 180 giorni.";
+    return t("pause.errors.tooLong");
   }
 
   if (pause.startsOn < context.startedOn) {
-    return "La pausa non può iniziare prima dell'abbonamento.";
+    return t("pause.errors.beforeSubscription");
   }
 
   return null;

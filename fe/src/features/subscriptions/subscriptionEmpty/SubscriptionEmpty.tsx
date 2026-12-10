@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { Button } from "@components/button";
 import "./style.css";
@@ -10,22 +11,21 @@ type SubscriptionEmptyProps = {
 };
 
 export function SubscriptionEmpty({ clientName, hasActiveOffers, onCreate }: SubscriptionEmptyProps) {
+  const { t } = useTranslation("subscriptions");
+
   return (
     <section className="subscription-empty" aria-labelledby="subscription-empty-title">
       <h2 id="subscription-empty-title" className="title">
-        Nessun abbonamento
+        {t("empty.title")}
       </h2>
-      <p className="message">
-        {clientName} non ha ancora un abbonamento. Scegli un&apos;offerta per tenere traccia dei
-        pagamenti.
-      </p>
+      <p className="message">{t("empty.message", { clientName })}</p>
       {hasActiveOffers ? (
         <Button variant="primary" onClick={onCreate}>
-          Crea abbonamento
+          {t("empty.create")}
         </Button>
       ) : (
         <Link href="/settings/offers" className="offers-link">
-          Crea prima un&apos;offerta nel listino
+          {t("empty.createOfferFirst")}
         </Link>
       )}
     </section>

@@ -2,6 +2,9 @@ export const SUPPORTED_LANGUAGES = ["it", "en"] as const;
 
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
+/** The BCP 47 tag each language formats dates and numbers with (`Intl`). */
+export const LOCALE_TAGS: Record<Language, string> = { it: "it-IT", en: "en-GB" };
+
 /** Italian is the source language: every key exists in Italian first. */
 export const SOURCE_LANGUAGE: Language = "it";
 

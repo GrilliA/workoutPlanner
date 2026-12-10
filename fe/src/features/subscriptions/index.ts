@@ -11,3 +11,4 @@ export { SubscriptionEnd } from "./subscriptionEnd";
 export { SubscriptionForm } from "./subscriptionForm";
 export { OfferForm } from "./offerForm";
 export { OfferTable } from "./offerTable";
+export { subscriptionsLocales } from "./locales";

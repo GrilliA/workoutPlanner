@@ -9,6 +9,10 @@ import {
   paidOnError,
   paymentPeriodsLabel,
 } from "./paymentForm.ts";
+import { createTestT } from "../../../i18n/createTestT.ts";
+import { subscriptionsLocales } from "../locales/index.ts";
+
+const t = createTestT("subscriptions", subscriptionsLocales);
 
 const november = { startsOn: "2026-11-01", endsOn: "2026-11-30" };
 
@@ -74,17 +78,17 @@ describe("doesCoverageCrossPause at the edges", () => {
 
 describe("paymentPeriodsLabel", () => {
   it("names months and weeks for a single period", () => {
-    assert.equal(paymentPeriodsLabel({ periodUnit: "month", periodCount: 1 }), "Mesi pagati");
-    assert.equal(paymentPeriodsLabel({ periodUnit: "week", periodCount: 1 }), "Settimane pagate");
+    assert.equal(paymentPeriodsLabel({ periodUnit: "month", periodCount: 1 }, t), "Mesi pagati");
+    assert.equal(paymentPeriodsLabel({ periodUnit: "week", periodCount: 1 }, t), "Settimane pagate");
   });
 
   it("says how long each period is otherwise", () => {
     assert.equal(
-      paymentPeriodsLabel({ periodUnit: "month", periodCount: 3 }),
+      paymentPeriodsLabel({ periodUnit: "month", periodCount: 3 }, t),
       "Periodi pagati (3 mesi l'uno)",
     );
     assert.equal(
-      paymentPeriodsLabel({ periodUnit: "week", periodCount: 12 }),
+      paymentPeriodsLabel({ periodUnit: "week", periodCount: 12 }, t),
       "Periodi pagati (12 settimane l'uno)",
     );
   });
@@ -92,30 +96,30 @@ describe("paymentPeriodsLabel", () => {
 
 describe("paidOnError", () => {
   it("accepts today and the past", () => {
-    assert.equal(paidOnError("2026-10-26", "2026-10-26"), null);
-    assert.equal(paidOnError("2026-01-01", "2026-10-26"), null);
+    assert.equal(paidOnError("2026-10-26", "2026-10-26", t), null);
+    assert.equal(paidOnError("2026-01-01", "2026-10-26", t), null);
   });
 
   it("refuses a future day", () => {
     assert.equal(
-      paidOnError("2026-10-27", "2026-10-26"),
+      paidOnError("2026-10-27", "2026-10-26", t),
       "La data del pagamento non può essere nel futuro.",
     );
   });
 
   it("accepts the first day the API accepts and refuses an impossible day", () => {
-    assert.equal(paidOnError("2000-01-01", "2026-10-26"), null);
-    assert.equal(paidOnError("2026-02-29", "2026-10-26"), "Data non valida (tra il 2000 e il 2099).");
+    assert.equal(paidOnError("2000-01-01", "2026-10-26", t), null);
+    assert.equal(paidOnError("2026-02-29", "2026-10-26", t), "Data non valida (tra il 2000 e il 2099).");
   });
 
   it("refuses the day after today across a month end", () => {
-    assert.equal(paidOnError("2026-11-01", "2026-10-31"), "La data del pagamento non può essere nel futuro.");
-    assert.equal(paidOnError("2026-10-31", "2026-10-31"), null);
+    assert.equal(paidOnError("2026-11-01", "2026-10-31", t), "La data del pagamento non può essere nel futuro.");
+    assert.equal(paidOnError("2026-10-31", "2026-10-31", t), null);
   });
 
   it("refuses an empty or out of range day", () => {
-    assert.equal(paidOnError("", "2026-10-26"), "Data non valida (tra il 2000 e il 2099).");
-    assert.equal(paidOnError("1999-12-31", "2026-10-26"), "Data non valida (tra il 2000 e il 2099).");
+    assert.equal(paidOnError("", "2026-10-26", t), "Data non valida (tra il 2000 e il 2099).");
+    assert.equal(paidOnError("1999-12-31", "2026-10-26", t), "Data non valida (tra il 2000 e il 2099).");
   });
 });
 

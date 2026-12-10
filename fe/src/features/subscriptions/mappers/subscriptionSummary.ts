@@ -1,49 +1,62 @@
+import type { TFunction } from "i18next";
+import type { Language } from "@shared/i18n";
 import type { Offer, Payment, SubscriptionState } from "@api";
 import { withDatePreposition } from "@utils/romeCalendar";
 
+type SubscriptionsT = TFunction<"subscriptions">;
+
 /** "tra 6 giorni", "domani", "scade oggi", "scaduto da 3 giorni". */
-export function formatDaysLeft(daysLeft: number): string {
+export function formatDaysLeft(daysLeft: number, t: SubscriptionsT): string {
   if (daysLeft > 1) {
-    return `tra ${daysLeft} giorni`;
+    return t("summary.daysLeft.future", { count: daysLeft });
   }
 
   if (daysLeft === 1) {
-    return "domani";
+    return t("summary.daysLeft.tomorrow");
   }
 
   if (daysLeft === 0) {
-    return "scade oggi";
+    return t("summary.daysLeft.today");
   }
 
   if (daysLeft === -1) {
-    return "scaduto da 1 giorno";
+    return t("summary.daysLeft.yesterday");
   }
 
-  return `scaduto da ${-daysLeft} giorni`;
+  return t("summary.daysLeft.past", { count: -daysLeft });
 }
 
 /** The badge of the subscription card, from the state the API computes. */
-export function formatSubscriptionStatus(state: SubscriptionState): string {
+export function formatSubscriptionStatus(
+  state: SubscriptionState,
+  t: SubscriptionsT,
+  language: Language,
+): string {
   if (state.status === "paused" && state.pausedUntil !== null) {
-    return `In pausa fino ${withDatePreposition("al", state.pausedUntil)}`;
+    const date = withDatePreposition("al", state.pausedUntil, { language });
+    return t("summary.status.pausedUntil", { date });
   }
 
-  const labels: Record<SubscriptionState["status"], string> = {
-    active: "In regola",
-    expiring: "In scadenza",
-    expired: "Scaduto",
-    paused: "In pausa",
-    ended: "Chiuso",
-  };
+  return subscriptionStatusLabel(state.status, t);
+}
 
-  return labels[state.status];
+/** The status alone, "Senza abbonamento" without one: the clients list pill. */
+export function subscriptionStatusLabel(
+  status: SubscriptionState["status"] | "none",
+  t: SubscriptionsT,
+): string {
+  return t(`summary.status.${status}`);
 }
 
 /**
  * The offer line of the card. `offers` is undefined when the price list did not load: the
  * name is unknown, which is not the same as an offer that no longer exists.
  */
-export function formatOfferName(offerId: number | null, offers: Offer[] | undefined): string {
+export function formatOfferName(
+  offerId: number | null,
+  offers: Offer[] | undefined,
+  t: SubscriptionsT,
+): string {
   if (offers === undefined) {
     return "—";
   }
@@ -51,15 +64,19 @@ export function formatOfferName(offerId: number | null, offers: Offer[] | undefi
   const offer = offers.find((candidate) => candidate.id === offerId);
 
   if (offer === undefined) {
-    return "Offerta non più disponibile";
+    return t("summary.offerGone");
   }
 
-  return offerLabel(offer);
+  return offerLabel(offer, t);
 }
 
 /** The offer name, marked when it is archived. */
-export function offerLabel(offer: Offer): string {
-  return offer.archivedAt === null ? offer.name : `${offer.name} (archiviata)`;
+export function offerLabel(offer: Offer, t: SubscriptionsT): string {
+  if (offer.archivedAt === null) {
+    return offer.name;
+  }
+
+  return t("summary.archivedOffer", { name: offer.name });
 }
 
 /**
@@ -79,12 +96,12 @@ export function monthsSince(startedOn: string, today: string): number {
   return Math.max(months, 0);
 }
 
-export function formatMonthCount(months: number): string {
+export function formatMonthCount(months: number, t: SubscriptionsT): string {
   if (months === 0) {
-    return "meno di un mese";
+    return t("summary.months.none");
   }
 
-  return months === 1 ? "1 mese" : `${months} mesi`;
+  return t("summary.months.count", { count: months });
 }
 
 export function totalPaidCents(payments: Payment[]): number {
