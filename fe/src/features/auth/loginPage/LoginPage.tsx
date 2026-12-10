@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, Redirect } from "wouter";
 import { ApiError } from "@api";
 import { useAuth } from "../useAuth";
@@ -9,6 +10,7 @@ import "../authpage.css";
 
 export const LoginPage = () => {
   const { login, status } = useAuth();
+  const { t } = useTranslation("auth");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +24,7 @@ export const LoginPage = () => {
     try {
       await login({ email, password });
     } catch (err) {
-      setError(ApiError.messageFrom(err, "Impossibile accedere"));
+      setError(ApiError.messageFrom(err, t("login.failed")));
     } finally {
       setSubmitting(false);
     }
@@ -46,19 +48,15 @@ export const LoginPage = () => {
     <main className="auth-page">
       <div className="auth-brand">
         <BrandLogo size="lg" layout="stack" />
-        <p className="auth-eyebrow">Area coach</p>
-        <h1 className="auth-tagline">
-          Visualizza il percorso. Guida i tuoi atleti.
-        </h1>
-        <p className="auth-support">
-          Accedi al pannello per clienti, schede e scadenze.
-        </p>
+        <p className="auth-eyebrow">{t("coachArea")}</p>
+        <h1 className="auth-tagline">{t("login.tagline")}</h1>
+        <p className="auth-support">{t("login.support")}</p>
       </div>
 
       <form className="form" onSubmit={handleSubmit}>
         <Input
           id="login-email"
-          label="Email"
+          label={t("fields.email")}
           type="email"
           name="email"
           value={email}
@@ -71,12 +69,12 @@ export const LoginPage = () => {
         <div className="password">
           <Input
             id="login-password"
-            label="Password"
+            label={t("fields.password")}
             type="password"
             name="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            placeholder="Password"
+            placeholder={t("fields.password")}
             autoComplete="current-password"
             required
           />
@@ -90,11 +88,11 @@ export const LoginPage = () => {
           className="submit"
           loading={submitting}
         >
-          Accedi
+          {t("login.submit")}
         </Button>
 
         <p className="footer-link">
-          Non hai un account coach? <Link href="/register">Registrati</Link>
+          {t("login.noAccount")} <Link href="/register">{t("login.toRegister")}</Link>
         </p>
       </form>
     </main>
