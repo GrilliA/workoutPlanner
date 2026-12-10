@@ -133,10 +133,22 @@ describe("withDatePreposition", () => {
   it("uses the given date format", () => {
     const shortDate = (dateKey: string) => formatShortDate(dateKey, "2026-10-26");
 
-    assert.equal(withDatePreposition("al", "2026-11-05", shortDate), "al 5 nov");
-    assert.equal(withDatePreposition("al", "2026-11-08", shortDate), "all'8 nov");
+    assert.equal(withDatePreposition("al", "2026-11-05", { formatDate: shortDate }), "al 5 nov");
+    assert.equal(withDatePreposition("al", "2026-11-08", { formatDate: shortDate }), "all'8 nov");
   });
 });
+
+describe("dates in English", () => {
+  it("formats the long and the short date with English month names", () => {
+    assert.equal(formatLongDate("2026-11-08", "en"), "8 November 2026");
+    assert.equal(formatShortDate("2026-11-08", "2026-12-01", "en"), "8 Nov");
+  });
+
+  it("adds no preposition: the English sentence carries it", () => {
+    assert.equal(withDatePreposition("al", "2026-11-08", { language: "en" }), "8 November 2026");
+  });
+});
+
 
 describe("isNumberSpokenWithVowel", () => {
   it("is true for uno, otto, undici, ottanta… and ottocento…", () => {

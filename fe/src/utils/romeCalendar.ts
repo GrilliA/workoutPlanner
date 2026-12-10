@@ -1,3 +1,5 @@
+import { LOCALE_TAGS, SOURCE_LANGUAGE, type Language } from "@shared/i18n";
+
 const ROME_TIME_ZONE = "Europe/Rome";
 
 export const WEEKDAY_LABELS_SHORT = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"] as const;
@@ -85,36 +87,44 @@ export const isValidDateKey = (value: string): boolean => {
 export const daysBetweenDateKeys = (from: string, to: string): number =>
   Math.round((dateKeyToUtc(to).getTime() - dateKeyToUtc(from).getTime()) / MILLISECONDS_PER_DAY);
 
-const longDateFormatter = new Intl.DateTimeFormat("it-IT", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+// One formatter per language and style: building an Intl formatter costs more than using it.
+const dateFormatters = new Map<string, Intl.DateTimeFormat>();
 
-const shortDateFormatter = new Intl.DateTimeFormat("it-IT", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
+const dateFormatterFor = (
+  language: Language,
+  style: "long" | "short" | "shortWithYear",
+): Intl.DateTimeFormat => {
+  const cacheKey = `${language}:${style}`;
+  const cached = dateFormatters.get(cacheKey);
 
-const shortDateWithYearFormatter = new Intl.DateTimeFormat("it-IT", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+  if (cached !== undefined) {
+    return cached;
+  }
 
-/** "2026-10-28" → "28 ottobre 2026". */
-export const formatLongDate = (dateKey: string): string =>
-  longDateFormatter.format(dateKeyToUtc(dateKey));
+  const options: Record<typeof style, Intl.DateTimeFormatOptions> = {
+    long: { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" },
+    short: { day: "numeric", month: "short", timeZone: "UTC" },
+    shortWithYear: { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" },
+  };
+  const formatter = new Intl.DateTimeFormat(LOCALE_TAGS[language], options[style]);
+  dateFormatters.set(cacheKey, formatter);
+  return formatter;
+};
+
+/** "2026-10-28" → "28 ottobre 2026" (English: "28 October 2026"). */
+export const formatLongDate = (dateKey: string, language: Language = SOURCE_LANGUAGE): string =>
+  dateFormatterFor(language, "long").format(dateKeyToUtc(dateKey));
 
 /** "29 set" in the current year, "29 set 2025" otherwise. */
-export const formatShortDate = (dateKey: string, today: string): string => {
+export const formatShortDate = (
+  dateKey: string,
+  today: string,
+  language: Language = SOURCE_LANGUAGE,
+): string => {
   const isThisYear = dateKey.slice(0, 4) === today.slice(0, 4);
-  const formatter = isThisYear ? shortDateFormatter : shortDateWithYearFormatter;
+  const style = isThisYear ? "short" : "shortWithYear";
 
-  return formatter.format(dateKeyToUtc(dateKey));
+  return dateFormatterFor(language, style).format(dateKeyToUtc(dateKey));
 };
 
 const shortMonthFormatter = new Intl.DateTimeFormat("it-IT", { month: "short", timeZone: "UTC" });
@@ -156,16 +166,30 @@ const ELIDED_PREPOSITIONS: Record<DatePreposition, string> = {
   del: "dell'",
 };
 
+type DateInSentenceOptions = {
+  /** A date that starts with the day, such as `formatShortDate` ("all'8 nov"). */
+  formatDate?: (dateKey: string) => string;
+  language?: Language;
+};
+
 /**
- * "al 2 novembre 2026", "all'11 novembre 2026", "l'8 novembre 2026". `formatDate` swaps the long
- * date for another one that starts with the day, such as `formatShortDate` ("all'8 nov").
+ * The date as it sits in a sentence. Italian adds the article to the preposition: "al 2 novembre
+ * 2026", "all'11 novembre 2026", "l'8 novembre 2026". English adds nothing: the translated
+ * sentence carries its own preposition ("until {{date}}").
  */
 export const withDatePreposition = (
   preposition: DatePreposition,
   dateKey: string,
-  formatDate: (dateKey: string) => string = formatLongDate,
+  options: DateInSentenceOptions = {},
 ): string => {
+  const language = options.language ?? SOURCE_LANGUAGE;
+  const formatDate = options.formatDate ?? ((key: string) => formatLongDate(key, language));
   const date = formatDate(dateKey);
+
+  if (language !== "it") {
+    return date;
+  }
+
   const day = Number(dateKey.slice(8, 10));
 
   if (isNumberSpokenWithVowel(day)) {
