@@ -6,6 +6,8 @@ import { authRateLimit } from "../../middleware/authRateLimit";
 import { sessionRequestOriginAllowed } from "../../middleware/cors";
 import { requireAuth } from "../../middleware/requireAuth";
 import { signAccessToken, toAuthUser } from "../../utils/accessToken";
+import { COMMON_ERRORS } from "../../utils/commonErrors";
+import { AUTH_ERRORS } from "./errors";
 import { hashPassword, verifyPassword } from "./services/password";
 import {
   validateLoginInput,
@@ -27,9 +29,6 @@ import type { AuthenticatedRequest } from "../../types/auth";
 
 export const authRouter = Router();
 
-const INVALID_CREDENTIALS = "Invalid email or password";
-const UNAUTHORIZED = "Unauthorized";
-
 /** Mobile clients send `X-Client: mobile` — they cannot rely on httpOnly cookies. */
 const isMobileClient = (req: Request): boolean =>
   req.header("X-Client")?.toLowerCase() === "mobile";
@@ -40,7 +39,7 @@ const forbidUntrustedOrigin = (req: Request, res: Response): boolean => {
     return false;
   }
 
-  res.status(403).json({ error: "Forbidden" });
+  res.status(403).json(COMMON_ERRORS.forbidden);
   return true;
 };
 
@@ -63,7 +62,7 @@ authRouter.post("/register", authRateLimit, async (req, res) => {
   const parsed = validateRegisterInput(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json(parsed.error);
     return;
   }
 
@@ -84,7 +83,7 @@ authRouter.post("/register", authRateLimit, async (req, res) => {
     });
 
   if (!created) {
-    res.status(409).json({ error: "Email already registered" });
+    res.status(409).json(AUTH_ERRORS.emailTaken);
     return;
   }
 
@@ -104,7 +103,7 @@ authRouter.post("/login", authRateLimit, async (req, res) => {
   const parsed = validateLoginInput(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json(parsed.error);
     return;
   }
 
@@ -122,14 +121,14 @@ authRouter.post("/login", authRateLimit, async (req, res) => {
     .where(eq(users.email, email));
 
   if (!userRow) {
-    res.status(401).json({ error: INVALID_CREDENTIALS });
+    res.status(401).json(AUTH_ERRORS.invalidCredentials);
     return;
   }
 
   const passwordMatches = await verifyPassword(password, userRow.passwordHash);
 
   if (!passwordMatches) {
-    res.status(401).json({ error: INVALID_CREDENTIALS });
+    res.status(401).json(AUTH_ERRORS.invalidCredentials);
     return;
   }
 
@@ -149,7 +148,7 @@ authRouter.post("/refresh", async (req, res) => {
   const refreshToken = readRefreshToken(req);
 
   if (!refreshToken) {
-    res.status(401).json({ error: UNAUTHORIZED });
+    res.status(401).json(COMMON_ERRORS.unauthorized);
     return;
   }
 
@@ -157,7 +156,7 @@ authRouter.post("/refresh", async (req, res) => {
 
   if (!session) {
     clearRefreshCookie(res);
-    res.status(401).json({ error: UNAUTHORIZED });
+    res.status(401).json(COMMON_ERRORS.unauthorized);
     return;
   }
 
@@ -174,7 +173,7 @@ authRouter.post("/refresh", async (req, res) => {
   if (!userRow) {
     await revokeRefreshSession(refreshToken);
     clearRefreshCookie(res);
-    res.status(401).json({ error: UNAUTHORIZED });
+    res.status(401).json(COMMON_ERRORS.unauthorized);
     return;
   }
 
@@ -183,7 +182,7 @@ authRouter.post("/refresh", async (req, res) => {
   const newRefreshToken = await rotateRefreshSession(refreshToken, user.id);
 
   if (!newRefreshToken) {
-    res.status(401).json({ error: UNAUTHORIZED });
+    res.status(401).json(COMMON_ERRORS.unauthorized);
     return;
   }
 
@@ -222,7 +221,7 @@ authRouter.patch("/me", requireAuth, async (req, res) => {
   const parsed = validateUpdateProfileInput(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json(parsed.error);
     return;
   }
 
@@ -248,7 +247,7 @@ authRouter.patch("/password", requireAuth, async (req, res) => {
   const parsed = validateChangePasswordInput(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json(parsed.error);
     return;
   }
 
@@ -258,7 +257,7 @@ authRouter.patch("/password", requireAuth, async (req, res) => {
     .where(eq(users.id, user.id));
 
   if (!userRow) {
-    res.status(404).json({ error: "User not found" });
+    res.status(404).json(AUTH_ERRORS.userNotFound);
     return;
   }
 
@@ -268,7 +267,7 @@ authRouter.patch("/password", requireAuth, async (req, res) => {
   );
 
   if (!passwordMatches) {
-    res.status(401).json({ error: "Current password is incorrect" });
+    res.status(401).json(AUTH_ERRORS.currentPasswordWrong);
     return;
   }
 

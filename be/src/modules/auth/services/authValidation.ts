@@ -1,3 +1,5 @@
+import { AUTH_ERRORS, type AuthError } from "../errors";
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -16,15 +18,15 @@ export const normalizeEmail = (email: string): string => email.trim().toLowerCas
 
 export const validateRegisterInput = (
   input: RegisterInput,
-): { ok: true; value: RegisterInput } | { ok: false; error: string } => {
+): { ok: true; value: RegisterInput } | { ok: false; error: AuthError } => {
   const email = normalizeEmail(input.email);
 
   if (!EMAIL_PATTERN.test(email)) {
-    return { ok: false, error: "Invalid email" };
+    return { ok: false, error: AUTH_ERRORS.invalidEmail };
   }
 
   if (typeof input.password !== "string" || input.password.length < MIN_PASSWORD_LENGTH) {
-    return { ok: false, error: "Password must be at least 8 characters" };
+    return { ok: false, error: AUTH_ERRORS.passwordTooShort };
   }
 
   const name =
@@ -40,15 +42,15 @@ export const validateRegisterInput = (
 
 export const validateLoginInput = (
   input: LoginInput,
-): { ok: true; value: LoginInput } | { ok: false; error: string } => {
+): { ok: true; value: LoginInput } | { ok: false; error: AuthError } => {
   const email = normalizeEmail(input.email);
 
   if (!EMAIL_PATTERN.test(email)) {
-    return { ok: false, error: "Invalid email" };
+    return { ok: false, error: AUTH_ERRORS.invalidEmail };
   }
 
   if (typeof input.password !== "string" || input.password.length === 0) {
-    return { ok: false, error: "Password is required" };
+    return { ok: false, error: AUTH_ERRORS.passwordRequired };
   }
 
   return {
@@ -70,15 +72,15 @@ export const validateUpdateProfileInput = (
   body: unknown,
 ):
   | { ok: true; value: UpdateProfileInput }
-  | { ok: false; error: string } => {
+  | { ok: false; error: AuthError } => {
   if (!body || typeof body !== "object") {
-    return { ok: false, error: "Invalid request body" };
+    return { ok: false, error: AUTH_ERRORS.invalidRequest };
   }
 
   const input = body as Record<string, unknown>;
 
   if (!("name" in input)) {
-    return { ok: false, error: "At least one field is required" };
+    return { ok: false, error: AUTH_ERRORS.noProfileFields };
   }
 
   if (input.name === null) {
@@ -86,7 +88,7 @@ export const validateUpdateProfileInput = (
   }
 
   if (typeof input.name !== "string") {
-    return { ok: false, error: "name must be a string" };
+    return { ok: false, error: AUTH_ERRORS.nameNotText };
   }
 
   const name = input.name.trim();
@@ -98,9 +100,9 @@ export const validateChangePasswordInput = (
   body: unknown,
 ):
   | { ok: true; value: ChangePasswordInput }
-  | { ok: false; error: string } => {
+  | { ok: false; error: AuthError } => {
   if (!body || typeof body !== "object") {
-    return { ok: false, error: "Invalid request body" };
+    return { ok: false, error: AUTH_ERRORS.invalidRequest };
   }
 
   const input = body as Record<string, unknown>;
@@ -109,15 +111,15 @@ export const validateChangePasswordInput = (
   const newPassword = typeof input.newPassword === "string" ? input.newPassword : "";
 
   if (!currentPassword) {
-    return { ok: false, error: "currentPassword is required" };
+    return { ok: false, error: AUTH_ERRORS.currentPasswordRequired };
   }
 
   if (newPassword.length < MIN_PASSWORD_LENGTH) {
-    return { ok: false, error: "Password must be at least 8 characters" };
+    return { ok: false, error: AUTH_ERRORS.passwordTooShort };
   }
 
   if (currentPassword === newPassword) {
-    return { ok: false, error: "New password must be different" };
+    return { ok: false, error: AUTH_ERRORS.newPasswordSame };
   }
 
   return { ok: true, value: { currentPassword, newPassword } };
