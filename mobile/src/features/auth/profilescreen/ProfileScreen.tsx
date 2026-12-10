@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { updateProfile } from "../../../api";
 import { ApiError } from "../../../api/client";
 import { useAuth } from "../useAuth";
@@ -8,6 +9,7 @@ import { SettingsSubscreen } from "../subscreen";
 /** Account › Profilo: il nome mostrato al coach e nella Home. */
 export function ProfileScreen() {
   const { user, setUser } = useAuth();
+  const { t } = useTranslation("auth");
   const [name, setName] = useState(user?.name ?? "");
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,27 +22,27 @@ export function ProfileScreen() {
     try {
       const { user: updated } = await updateProfile({ name: name.trim() || null });
       setUser(updated);
-      setMessage("Profilo aggiornato");
+      setMessage(t("profile.saved"));
     } catch (err) {
-      setError(ApiError.messageFrom(err, "Salvataggio non riuscito"));
+      setError(ApiError.messageFrom(err, t("profile.failed")));
     } finally {
       setIsBusy(false);
     }
   };
 
   return (
-    <SettingsSubscreen title="Profilo">
+    <SettingsSubscreen title={t("settings.profile")}>
       {error ? <ErrorBanner message={error} /> : null}
       {message ? (
         <AppText tone="accent" variant="label">
           {message}
         </AppText>
       ) : null}
-      <Meta>Nome</Meta>
-      <Field value={name} onChangeText={setName} autoCapitalize="words" placeholder="Nome" />
-      <Meta>Email: {user?.email}</Meta>
+      <Meta>{t("profile.name")}</Meta>
+      <Field value={name} onChangeText={setName} autoCapitalize="words" placeholder={t("profile.name")} />
+      <Meta>{t("profile.email", { email: user?.email })}</Meta>
       <PrimaryButton
-        label="Salva"
+        label={t("profile.save")}
         onPress={() => {
           void onSave();
         }}

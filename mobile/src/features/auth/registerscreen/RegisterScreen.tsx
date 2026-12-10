@@ -1,4 +1,5 @@
 import { Link, router } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -21,6 +22,7 @@ import { colors, spacing } from "../../../theme";
 
 export function RegisterScreen() {
   const { register } = useAuth();
+  const { t } = useTranslation("auth");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,9 +40,7 @@ export function RegisterScreen() {
       });
       router.replace("/(app)");
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : "Registrazione non riuscita",
-      );
+      setError(ApiError.messageFrom(err, t("register.failed")));
     } finally {
       setBusy(false);
     }
@@ -54,43 +54,40 @@ export function RegisterScreen() {
       >
         <View style={styles.brand}>
           <BrandLogo size="lg" />
-          <AppText style={styles.title}>Crea il tuo account</AppText>
-          <Body style={styles.intro}>
-            Crea le tue schede da solo. Un coach lo puoi collegare dopo, con il suo
-            codice invito.
-          </Body>
+          <AppText style={styles.title}>{t("register.title")}</AppText>
+          <Body style={styles.intro}>{t("register.intro")}</Body>
         </View>
         <View style={styles.form}>
           {error ? <ErrorBanner message={error} /> : null}
           <Field
-            placeholder="Nome (opzionale)"
+            placeholder={t("register.namePlaceholder")}
             value={name}
             onChangeText={setName}
             autoCapitalize="words"
           />
           <Field
-            placeholder="Email"
+            placeholder={t("fields.email")}
             keyboardType="email-address"
             value={email}
             onChangeText={setEmail}
             autoComplete="email"
           />
           <Field
-            placeholder="Password (min. 8)"
+            placeholder={t("register.passwordPlaceholder")}
             secureTextEntry
             value={password}
             onChangeText={setPassword}
             autoComplete="new-password"
           />
           <PrimaryButton
-            label={busy ? "Creazione…" : "Registrati"}
+            label={busy ? t("register.submitting") : t("register.submit")}
             onPress={() => {
               void onSubmit();
             }}
             disabled={busy || !email || password.length < 8}
           />
           <Link href="/(auth)/login" asChild>
-            <AppText style={styles.link}>Hai già un account? Accedi</AppText>
+            <AppText style={styles.link}>{t("register.toLogin")}</AppText>
           </Link>
         </View>
       </KeyboardAvoidingView>

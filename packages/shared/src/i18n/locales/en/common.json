@@ -1,0 +1,6 @@
+{
+  "retry": "Try again",
+  "networkUnavailable": "No connection.",
+  "sessionExpired": "Your session has expired. Please sign in again.",
+  "serverError": "Server error. Please try again."
+}

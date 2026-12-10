@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, Redirect } from "wouter";
 import { ApiError } from "@api";
 import { useAuth } from "../useAuth";
@@ -9,6 +10,7 @@ import "../authpage.css";
 
 export const RegisterPage = () => {
   const { register, status } = useAuth();
+  const { t } = useTranslation("auth");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,7 +29,7 @@ export const RegisterPage = () => {
         name: name.trim() || undefined,
       });
     } catch (err) {
-      setError(ApiError.messageFrom(err, "Impossibile registrarsi"));
+      setError(ApiError.messageFrom(err, t("register.failed")));
     } finally {
       setSubmitting(false);
     }
@@ -51,28 +53,26 @@ export const RegisterPage = () => {
     <main className="auth-page">
       <div className="auth-brand">
         <BrandLogo size="lg" layout="stack" />
-        <p className="auth-eyebrow">Area coach</p>
-        <h1 className="auth-tagline">Crea il tuo account coach</h1>
-        <p className="auth-support">
-          Gestisci clienti, template e scadenze da un unico pannello.
-        </p>
+        <p className="auth-eyebrow">{t("coachArea")}</p>
+        <h1 className="auth-tagline">{t("register.tagline")}</h1>
+        <p className="auth-support">{t("register.support")}</p>
       </div>
 
       <form className="form" onSubmit={handleSubmit}>
         <Input
           id="register-name"
-          label="Nome"
+          label={t("fields.name")}
           type="text"
           name="name"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Il tuo nome"
+          placeholder={t("fields.namePlaceholder")}
           autoComplete="name"
         />
 
         <Input
           id="register-email"
-          label="Email"
+          label={t("fields.email")}
           type="email"
           name="email"
           value={email}
@@ -84,12 +84,12 @@ export const RegisterPage = () => {
 
         <Input
           id="register-password"
-          label="Password"
+          label={t("fields.password")}
           type="password"
           name="password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          placeholder="Minimo 8 caratteri"
+          placeholder={t("register.passwordPlaceholder")}
           autoComplete="new-password"
           minLength={8}
           required
@@ -103,11 +103,11 @@ export const RegisterPage = () => {
           className="submit"
           loading={submitting}
         >
-          Crea account coach
+          {t("register.submit")}
         </Button>
 
         <p className="footer-link">
-          Hai già un account? <Link href="/login">Accedi</Link>
+          {t("register.hasAccount")} <Link href="/login">{t("register.toLogin")}</Link>
         </p>
       </form>
     </main>

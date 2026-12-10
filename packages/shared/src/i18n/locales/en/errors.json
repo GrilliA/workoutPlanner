@@ -1,0 +1,21 @@
+{
+  "common": {
+    "unauthorized": "Your session has expired. Please sign in again.",
+    "forbidden": "You don't have access to this action.",
+    "tooManyAttempts": "Too many attempts. Please try again later."
+  },
+  "auth": {
+    "invalidRequest": "Invalid request.",
+    "invalidEmail": "Enter a valid email.",
+    "passwordRequired": "Enter your password.",
+    "passwordTooShort": "The password must be at least 8 characters.",
+    "emailTaken": "An account with this email already exists.",
+    "invalidCredentials": "Wrong email or password.",
+    "noProfileFields": "There is nothing to update.",
+    "nameNotText": "The name is not valid.",
+    "currentPasswordRequired": "Enter your current password.",
+    "currentPasswordWrong": "Your current password is wrong.",
+    "newPasswordSame": "The new password must be different from the current one.",
+    "userNotFound": "Account not found."
+  }
+}

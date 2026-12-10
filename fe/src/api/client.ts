@@ -1,5 +1,8 @@
+import i18next from "i18next";
 import { z } from "zod";
+import { SOURCE_LANGUAGE } from "@shared/i18n";
 import { API_BASE } from "./config";
+import { translateApiErrorCode } from "./errorCodeCopy";
 import { translateApiErrorMessage } from "./knownErrorMessages";
 import { apiErrorSchema } from "./schemas";
 import { accessTokenSchema } from "./schemas/auth";
@@ -10,11 +13,14 @@ const INVALID_RESPONSE_MESSAGE = "Risposta API non valida";
 
 export class ApiError extends Error {
   readonly status: number;
+  /** Error code from the backend (`auth.invalidCredentials`), when the endpoint sends one. */
+  readonly code: string | undefined;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 
 
@@ -24,18 +30,26 @@ export class ApiError extends Error {
     }
 
     if (err.status === 0) {
-      return "Connessione non disponibile";
+      return i18next.t("networkUnavailable");
+    }
+
+    const codeCopy = translateApiErrorCode(err.code);
+
+    if (codeCopy !== null) {
+      return codeCopy;
     }
 
     if (err.status === 401) {
-      return "Sessione scaduta. Accedi di nuovo.";
+      return i18next.t("sessionExpired");
     }
 
     if (err.status >= 500) {
-      return "Errore del server. Riprova.";
+      return i18next.t("serverError");
     }
 
-    const translated = translateApiErrorMessage(err.message);
+    // Modules that send no code yet: their English strings only have Italian copy.
+    const isItalian = i18next.resolvedLanguage === SOURCE_LANGUAGE;
+    const translated = isItalian ? translateApiErrorMessage(err.message) : null;
 
     if (translated !== null) {
       return translated;
@@ -103,6 +117,7 @@ const refreshAccessTokenDirect = async (): Promise<string | null> => {
     throw new ApiError(
       response.status,
       parsed.success ? parsed.data.error : UNKNOWN_ERROR_MESSAGE,
+      parsed.success ? parsed.data.code : undefined,
     );
   }
 
@@ -203,6 +218,7 @@ async function sendRequest<TResponse>(
     throw new ApiError(
       response.status,
       parsed.success ? parsed.data.error : UNKNOWN_ERROR_MESSAGE,
+      parsed.success ? parsed.data.code : undefined,
     );
   }
 

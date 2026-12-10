@@ -39,7 +39,7 @@ cd landing && npm run check && npm run build
 - `be/.env` credentials: `postgres:postgres` (must match `docker-compose.yml`)
 - Frontend web: relative `/api/...` URLs; Vite proxies them in dev
 - **Native** (`mobile/`): API base in `mobile/src/api/config.ts` (Railway prod). Auth: `X-Client: mobile` header + SecureStore. Web keeps httpOnly cookies.
-- UI copy is **Italian**
+- UI copy: **Italian** source, English translation, through i18next — see [`docs/guidelines/i18n.md`](docs/guidelines/i18n.md) (modules not migrated yet still have Italian in the code)
 - React: no default `useCallback` / `useMemo` — see [`docs/guidelines/fe.md`](docs/guidelines/fe.md)
 - Log / roadmap: `WORKBOOK.md`
 - Mobile onboarding: [`mobile/README.md`](mobile/README.md)
@@ -78,6 +78,7 @@ FE component folders are **camelCase** (`errorBoundary/ErrorBoundary.tsx`). Deta
 | Agent process (names, finish check, ask with options) | [`docs/guidelines/agents.md`](docs/guidelines/agents.md) |
 | Modules (one name per feature in web, mobile, backend; contracts; table owners) | [`docs/guidelines/modules.md`](docs/guidelines/modules.md) |
 | Code style, all packages (names, simple code, pragmatic functional) | [`docs/guidelines/code-style.md`](docs/guidelines/code-style.md) |
+| i18n (copy files, error codes, migration) | [`docs/guidelines/i18n.md`](docs/guidelines/i18n.md) |
 | Git / branch / commit | [`docs/guidelines/git.md`](docs/guidelines/git.md) |
 | Frontend web (folders, React, CSS, API) | [`docs/guidelines/fe.md`](docs/guidelines/fe.md) |
 | Backend | [`docs/guidelines/be.md`](docs/guidelines/be.md) |
