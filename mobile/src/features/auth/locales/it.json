@@ -1,0 +1,54 @@
+{
+  "fields": {
+    "email": "Email",
+    "password": "Password"
+  },
+  "login": {
+    "title": "Bentornato",
+    "intro": "Accedi per allenarti e registrare le serie.",
+    "submit": "Accedi",
+    "submitting": "Accesso…",
+    "failed": "Login non riuscito ({{detail}}). API: {{apiBase}}",
+    "unknownError": "errore sconosciuto",
+    "toRegister": "Crea un account"
+  },
+  "register": {
+    "title": "Crea il tuo account",
+    "intro": "Crea le tue schede da solo. Un coach lo puoi collegare dopo, con il suo codice invito.",
+    "namePlaceholder": "Nome (opzionale)",
+    "passwordPlaceholder": "Password (min. 8)",
+    "submit": "Registrati",
+    "submitting": "Creazione…",
+    "failed": "Registrazione non riuscita",
+    "toLogin": "Hai già un account? Accedi"
+  },
+  "coachBlock": {
+    "eyebrow": "Area coach",
+    "title": "Il pannello web è riservato ai coach",
+    "support": "Accedi dal browser per gestire clienti, schede e assegnazioni. L'app mobile è dedicata agli atleti.",
+    "signOut": "Esci"
+  },
+  "settings": {
+    "athleteFallbackName": "Atleta",
+    "coach": "Coach",
+    "coachNotLinked": "Non collegato",
+    "profile": "Profilo",
+    "password": "Password",
+    "signOut": "Esci"
+  },
+  "profile": {
+    "name": "Nome",
+    "email": "Email: {{email}}",
+    "save": "Salva",
+    "saved": "Profilo aggiornato",
+    "failed": "Salvataggio non riuscito"
+  },
+  "password": {
+    "current": "Password attuale",
+    "new": "Nuova password",
+    "minLength": "Almeno {{count}} caratteri.",
+    "save": "Aggiorna password",
+    "saved": "Password aggiornata",
+    "failed": "Aggiornamento non riuscito"
+  }
+}

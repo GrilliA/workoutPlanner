@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { changePassword } from "../../../api";
 import { ApiError } from "../../../api/client";
 import { AppText, ErrorBanner, Field, Meta, PrimaryButton } from "../../../components";
@@ -8,6 +9,7 @@ const MIN_PASSWORD_LENGTH = 8;
 
 /** Account › Password: attuale + nuova (almeno 8 caratteri). */
 export function PasswordScreen() {
+  const { t } = useTranslation("auth");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [isBusy, setIsBusy] = useState(false);
@@ -24,16 +26,16 @@ export function PasswordScreen() {
       await changePassword({ currentPassword, newPassword });
       setCurrentPassword("");
       setNewPassword("");
-      setMessage("Password aggiornata");
+      setMessage(t("password.saved"));
     } catch (err) {
-      setError(ApiError.messageFrom(err, "Aggiornamento non riuscito"));
+      setError(ApiError.messageFrom(err, t("password.failed")));
     } finally {
       setIsBusy(false);
     }
   };
 
   return (
-    <SettingsSubscreen title="Password">
+    <SettingsSubscreen title={t("settings.password")}>
       {error ? <ErrorBanner message={error} /> : null}
       {message ? (
         <AppText tone="accent" variant="label">
@@ -41,20 +43,20 @@ export function PasswordScreen() {
         </AppText>
       ) : null}
       <Field
-        placeholder="Password attuale"
+        placeholder={t("password.current")}
         secureTextEntry
         value={currentPassword}
         onChangeText={setCurrentPassword}
       />
       <Field
-        placeholder="Nuova password"
+        placeholder={t("password.new")}
         secureTextEntry
         value={newPassword}
         onChangeText={setNewPassword}
       />
-      <Meta>Almeno {MIN_PASSWORD_LENGTH} caratteri.</Meta>
+      <Meta>{t("password.minLength", { count: MIN_PASSWORD_LENGTH })}</Meta>
       <PrimaryButton
-        label="Aggiorna password"
+        label={t("password.save")}
         onPress={() => {
           void onSave();
         }}
