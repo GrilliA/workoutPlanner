@@ -18,14 +18,8 @@ import {
 } from "./responseCache";
 
 const KNOWN_API_ERROR_MESSAGES: Record<string, string> = {
-  "Invite code is required": "Inserisci il codice invito.",
   "Unknown catalog exercise":
     "Un esercizio non è più nel catalogo: aggiorna la scheda e sceglilo di nuovo.",
-  "Invalid invite code":
-    "Codice invito non valido. Controlla con il tuo coach.",
-  "Already linked to a coach. Unlink first to join another.":
-    "Sei già collegato a un coach. Rimuovilo prima di collegarne un altro.",
-  "No linked coach": "Nessun coach collegato.",
   "Workout is inactive": "Questa scheda non è attiva in questo momento.",
   "A coach program is in progress. Cancel the assignment to train on another program.":
     "Hai un programma del coach attivo: annullalo per allenarti su un'altra scheda.",

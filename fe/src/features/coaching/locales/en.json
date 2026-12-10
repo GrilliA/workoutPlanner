@@ -1,0 +1,15 @@
+{
+  "invite": {
+    "title": "Invite a client",
+    "subtitle": "Share the code: the athlete enters it in the app after signing up",
+    "unavailable": "Code not available",
+    "intro": "The athlete creates their own account on mobile, then links your code in the Coach section. An athlete can have only one coach at a time.",
+    "label": "Invite code",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "copyFailed": "Could not copy the code",
+    "rotate": "Regenerate",
+    "rotated": "New code generated",
+    "rotateFailed": "Could not regenerate the code"
+  }
+}

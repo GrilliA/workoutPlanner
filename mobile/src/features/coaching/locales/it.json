@@ -1,0 +1,18 @@
+{
+  "coach": {
+    "title": "Coach",
+    "loadFailed": "Errore di caricamento",
+    "yourCoach": "Il tuo coach",
+    "linkIntro": "Inserisci il codice invito del tuo coach per ricevere le sue schede.",
+    "codePlaceholder": "Codice invito",
+    "link": "Collega coach",
+    "linked": "Coach collegato",
+    "linkFailed": "Codice non valido",
+    "unlink": "Rimuovi coach",
+    "unlinkWarning": "Le schede assegnate dal coach verranno revocate. Potrai collegarne un altro dopo.",
+    "confirmUnlink": "Sì, rimuovi coach",
+    "cancel": "Annulla",
+    "unlinked": "Coach rimosso",
+    "unlinkFailed": "Rimozione non riuscita"
+  }
+}
