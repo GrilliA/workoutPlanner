@@ -7,5 +7,6 @@ export { RootPage } from "./rootPage";
 export { LoginPage } from "./loginPage";
 export { RegisterPage } from "./registerPage";
 export { AccountSettings } from "./accountSettings";
+export { DeleteAccountPage } from "./deleteAccountPage";
 export { authLocales } from "./locales";
 export type { AuthState, AuthStatus, AuthUser } from "./types";

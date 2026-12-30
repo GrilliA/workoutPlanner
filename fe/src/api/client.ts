@@ -71,8 +71,18 @@ type RequestOptions<TResponse> = {
   signal?: AbortSignal;
 };
 
-/** Endpoints that open or close the session: a 401 there is the answer, not an expired token. */
-const SESSION_PATHS = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"];
+/**
+ * Endpoints where a 401 is the answer: the client never renews the token and repeats the call.
+ * `/auth/account` is here because the refresh cookie is shared between tabs: a renewed token can
+ * belong to another account, and the repeated DELETE would remove that one.
+ */
+const SESSION_PATHS = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/refresh",
+  "/auth/logout",
+  "/auth/account",
+];
 
 const isSessionPath = (path: string): boolean => SESSION_PATHS.includes(path);
 

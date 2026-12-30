@@ -86,7 +86,7 @@ export {
   deleteExercise,
 } from "./exercises";
 export { searchCatalogExercises, getCatalogExercise, getCatalogFacets } from "./catalog";
-export { login, register, getMe, updateProfile, changePassword, logout } from "./auth";
+export { login, register, getMe, updateProfile, changePassword, deleteAccount, logout } from "./auth";
 export {
   startSession,
   getSessionsByWorkout,
