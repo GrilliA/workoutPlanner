@@ -7,6 +7,8 @@ import {
   workoutDayWeekdays,
   workouts,
 } from "../../../db/schema";
+import { COMMON_ERRORS } from "../../../utils/commonErrors";
+import { lockActiveUser } from "../../auth";
 import { parseExerciseBody } from "./exerciseAccess";
 import { summarizeSetPrescriptions, type SetPrescription } from "./exerciseSetValidation";
 import {
@@ -150,7 +152,7 @@ type SaveWorkoutProgramResult =
       ok: true;
       workout: typeof workouts.$inferSelect & { exerciseCount: number };
     }
-  | { ok: false; status: 400 | 404; error: string };
+  | { ok: false; status: 400 | 401 | 404; error: string };
 
 export type SaveWorkoutProgramOptions = {
   kind?: "template" | "program";
@@ -182,6 +184,10 @@ export const saveWorkoutProgram = async (
             .for("update")
         )[0]
       : null;
+
+    if (!workoutId && !(await lockActiveUser(tx, userId))) {
+      return { ok: false, status: 401, error: COMMON_ERRORS.unauthorized.error };
+    }
 
     if (workoutId && !existingWorkout) {
       return { ok: false, status: 404, error: "Workout not found" };

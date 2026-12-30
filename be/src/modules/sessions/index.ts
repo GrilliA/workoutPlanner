@@ -7,6 +7,9 @@ export { sessionSetsRouter } from "./routes/sets";
 // History (used by the coach client detail)
 export { loadSessionHistoryPage } from "./services/sessionHistoryAccess";
 
+// Account deletion step
+export { deleteSessionsOfUser } from "./services/sessionAccess";
+
 // Per-session totals (used by analytics)
 export {
   computeSessionDurationMin,

@@ -11,7 +11,7 @@ import {
   listAthleteAssignmentsForCoach,
   listCoachRecentActivity,
 } from "../modules/assignments";
-import { coachingRouter, getCoachAthlete } from "../modules/coaching";
+import { coachingRouter, getCoachAthlete, lockCoachAthleteLink } from "../modules/coaching";
 import { clientsRouter, validateResetPasswordInput } from "../modules/clients";
 import { coachTemplatesRouter } from "../modules/programs";
 import { coachAnalyticsRouter } from "../modules/analytics";
@@ -94,14 +94,20 @@ coachRouter.post("/clients/:athleteId/reset-password", async (req, res) => {
 
   const passwordHash = await hashPassword(parsed.value.password);
 
-  await db.transaction((tx) => replacePassword(tx, athleteId, passwordHash));
+  const isReset = await db.transaction(async (tx) => {
+    // Unlinked, or the athlete's account deleted, while the password was being hashed.
+    if (!(await lockCoachAthleteLink(tx, coach.id, athleteId))) {
+      return false;
+    }
+
+    await replacePassword(tx, athleteId, passwordHash);
+    return true;
+  });
+
+  if (!isReset) {
+    res.status(404).json({ error: "Client not found" });
+    return;
+  }
 
   res.json({ ok: true });
 });
-
-
-
-
-
-
-

@@ -8,6 +8,7 @@ import {
   workoutSessions,
 } from "../../../db/schema";
 import { buildRenewalWeeks, computeAssignmentStatus, daysUntilExpiry, type RenewalWeek } from "./assignmentStatus";
+import { clientEmail } from "../../../utils/deletedAccount";
 import { todayInRome } from "../../../utils/romeCalendar";
 import { syncAssignmentStatusesForAthlete, syncAssignmentStatusesForCoach } from "./programAssignment";
 
@@ -119,7 +120,7 @@ export const getCoachDashboardStats = async (
           id: row.id,
           athleteId: row.athleteId,
           athleteName: row.athleteName,
-          athleteEmail: row.athleteEmail,
+          athleteEmail: clientEmail(row.athleteEmail),
           workoutId: row.workoutId,
           workoutName: row.workoutName,
           expiresAt: row.expiresAt,
@@ -134,7 +135,7 @@ export const getCoachDashboardStats = async (
         id: row.id,
         athleteId: row.athleteId,
         athleteName: row.athleteName,
-        athleteEmail: row.athleteEmail,
+        athleteEmail: clientEmail(row.athleteEmail),
         workoutId: row.workoutId,
         workoutName: row.workoutName,
         expiresAt: row.expiresAt,
@@ -225,7 +226,7 @@ export const listCoachRecentActivity = async (
 export const listCoachAssignments = async (coachId: number) => {
   await syncAssignmentStatusesForCoach(coachId);
 
-  return db
+  const assignments = await db
     .select({
       id: programAssignments.id,
       workoutId: programAssignments.workoutId,
@@ -243,6 +244,11 @@ export const listCoachAssignments = async (coachId: number) => {
     .innerJoin(workouts, eq(programAssignments.workoutId, workouts.id))
     .innerJoin(users, eq(programAssignments.athleteId, users.id))
     .where(eq(programAssignments.coachId, coachId));
+
+  return assignments.map((assignment) => ({
+    ...assignment,
+    athleteEmail: clientEmail(assignment.athleteEmail),
+  }));
 };
 
 export const listAthleteAssignmentsForCoach = async (

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { ApiError, changePassword, updateProfile, useMutation } from "@api";
 import { useAuth } from "../useAuth";
+import { DeleteAccountSection } from "../deleteAccountSection";
 import { Input } from "@components/input";
 import { Button } from "@components/button";
 import { toast } from "@components/toast";
@@ -191,6 +192,8 @@ export function AccountSettings({ tabs }: { tabs: ReactNode }) {
           {t("account.signOut")}
         </Button>
       </section>
+
+      <DeleteAccountSection email={user.email} />
     </div>
   );
 }

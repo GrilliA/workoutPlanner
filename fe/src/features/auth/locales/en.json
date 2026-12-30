@@ -71,5 +71,26 @@
     "passwordsDiffer": "The passwords don't match",
     "passwordTooShort": "The new password must be at least 8 characters",
     "signOut": "Sign out"
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "coachLoses": "You permanently lose your clients, templates, subscriptions and payments.",
+    "athletesKeep": "Your athletes keep their workouts, but the program you assigned is closed.",
+    "password": "Password to confirm deletion",
+    "submit": "Delete account",
+    "confirmTitle": "Delete this account?",
+    "confirmMessage": "The account {{email}} will be permanently deleted. This can't be undone.",
+    "confirm": "Delete permanently",
+    "cancel": "Cancel",
+    "deleted": "Account deleted",
+    "failed": "Could not delete the account",
+    "otherAccount": "This browser is now signed in as {{signedInEmail}}. Nothing was deleted. To delete {{email}}, sign out and sign in again with that account."
+  },
+  "deleteAccountPage": {
+    "title": "Delete your account",
+    "support": "Sign in with the account you want to delete. You don't need the app.",
+    "athleteLoses": "If you are an athlete, you permanently lose your programs, workouts and progress. Your coach keeps your subscription and payments, including any notes they wrote. Your name and email are removed.",
+    "coachLoses": "If you are a coach, you permanently lose your clients, templates, subscriptions and payments. Your athletes keep their workouts, but the program you assigned is closed.",
+    "doneSupport": "You can no longer sign in with this account. You can close this page."
   }
 }

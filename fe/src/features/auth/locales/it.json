@@ -71,5 +71,26 @@
     "passwordsDiffer": "Le password non coincidono",
     "passwordTooShort": "La nuova password deve avere almeno 8 caratteri",
     "signOut": "Esci dall'account"
+  },
+  "deleteAccount": {
+    "title": "Elimina account",
+    "coachLoses": "Perdi per sempre clienti, template, abbonamenti e pagamenti.",
+    "athletesKeep": "I tuoi atleti tengono i loro allenamenti, ma la scheda che hai assegnato si chiude.",
+    "password": "Password per confermare l'eliminazione",
+    "submit": "Elimina account",
+    "confirmTitle": "Eliminare l'account?",
+    "confirmMessage": "L'account {{email}} viene eliminato per sempre. Non si può annullare.",
+    "confirm": "Elimina per sempre",
+    "cancel": "Annulla",
+    "deleted": "Account eliminato",
+    "failed": "Impossibile eliminare l'account",
+    "otherAccount": "In questo browser ora è aperto l'account {{signedInEmail}}. Non è stato eliminato niente. Per eliminare {{email}}, esci e accedi di nuovo con quell'account."
+  },
+  "deleteAccountPage": {
+    "title": "Elimina il tuo account",
+    "support": "Accedi con l'account da eliminare. Non serve l'app.",
+    "athleteLoses": "Se sei un atleta, perdi per sempre schede, allenamenti e progressi. Il tuo coach conserva abbonamento e pagamenti, comprese le note che ha scritto. Il tuo nome e la tua email vengono rimossi.",
+    "coachLoses": "Se sei un coach, perdi per sempre clienti, template, abbonamenti e pagamenti. I tuoi atleti tengono i loro allenamenti, ma la scheda che hai assegnato si chiude.",
+    "doneSupport": "Non puoi più accedere con questo account. Puoi chiudere la pagina."
   }
 }

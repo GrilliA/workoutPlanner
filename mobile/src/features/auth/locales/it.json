@@ -45,7 +45,8 @@
     "coachNotLinked": "Non collegato",
     "profile": "Profilo",
     "password": "Password",
-    "signOut": "Esci"
+    "signOut": "Esci",
+    "deleteAccount": "Elimina account"
   },
   "profile": {
     "name": "Nome",
@@ -61,5 +62,19 @@
     "save": "Aggiorna password",
     "saved": "Password aggiornata",
     "failed": "Aggiornamento non riuscito"
+  },
+  "deleteAccount": {
+    "youLose": "Perdi per sempre schede, allenamenti e progressi, anche quelli non ancora sincronizzati.",
+    "coachKeeps": "Il tuo coach conserva abbonamento e pagamenti, comprese le note che ha scritto. Il tuo nome e la tua email vengono rimossi.",
+    "password": "Password attuale",
+    "submit": "Elimina account",
+    "submitting": "Eliminazione…",
+    "confirmTitle": "Eliminare l'account?",
+    "confirmMessage": "Schede, allenamenti e progressi vengono cancellati per sempre. Non si può annullare.",
+    "confirm": "Elimina per sempre",
+    "cancel": "Annulla",
+    "deleted": "Account eliminato",
+    "deletedMessage": "Non puoi più accedere con questo account.",
+    "failed": "Eliminazione non riuscita"
   }
 }

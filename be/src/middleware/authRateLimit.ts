@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import type { AuthenticatedRequest } from "../types/auth";
 import { COMMON_ERRORS } from "../utils/commonErrors";
 
 const WINDOW_MS = 15 * 60 * 1000;
@@ -11,13 +12,23 @@ type Attempt = {
 
 const attempts = new Map<string, Attempt>();
 
+/** Only for a single route (`router.post(path, authRateLimit, …)`): `req.route` is not set in `router.use`. */
 const getKey = (req: Request): string => {
+  // The declared path: `req.path` changes with `/Login` or `/login/`, and each would get its own counter.
+  const path: string = req.route.path;
+  const user = (req as Partial<AuthenticatedRequest>).user;
+
+  // After requireAuth the account is known: an email in the body must not open a new counter.
+  if (user) {
+    return `${path}:user:${user.id}`;
+  }
+
   const email =
     req.body && typeof req.body === "object" && typeof req.body.email === "string"
       ? req.body.email.trim().toLowerCase()
       : "";
 
-  return `${req.path}:${req.ip}:${email}`;
+  return `${path}:${req.ip}:${email}`;
 };
 
 export function authRateLimit(

@@ -90,6 +90,13 @@ export function SettingsScreen() {
               void onLogout();
             }}
           />
+          <View style={styles.separator} />
+          <SettingsRow
+            icon="trash"
+            tone="danger"
+            title={t("settings.deleteAccount")}
+            onPress={() => router.push("/(app)/settings/delete-account")}
+          />
         </View>
       </ScrollView>
     </Screen>

@@ -9,5 +9,6 @@ export { RegisterPage } from "./registerPage";
 export { ForgotPasswordPage } from "./forgotPasswordPage";
 export { ResetPasswordPage } from "./resetPasswordPage";
 export { AccountSettings } from "./accountSettings";
+export { DeleteAccountPage } from "./deleteAccountPage";
 export { authLocales } from "./locales";
 export type { AuthState, AuthStatus, AuthUser } from "./types";

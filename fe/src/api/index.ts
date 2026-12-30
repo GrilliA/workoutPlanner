@@ -92,6 +92,7 @@ export {
   getMe,
   updateProfile,
   changePassword,
+  deleteAccount,
   requestPasswordReset,
   resetPassword,
   logout,

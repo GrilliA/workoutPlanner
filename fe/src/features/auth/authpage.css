@@ -95,6 +95,13 @@
     color: var(--error);
   }
 
+  & .form-note {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--text);
+  }
+
   & .footer-link {
     margin-top: 0.5rem;
     font-size: 14px;

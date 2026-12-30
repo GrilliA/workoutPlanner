@@ -68,6 +68,18 @@ export type ChangePasswordInput = {
   newPassword: string;
 };
 
+export const validateDeleteAccountInput = (
+  body: unknown,
+): { ok: true; value: { password: string } } | { ok: false; error: AuthError } => {
+  const password = (body as { password?: unknown } | null | undefined)?.password;
+
+  if (typeof password !== "string" || password.length === 0) {
+    return { ok: false, error: AUTH_ERRORS.passwordRequired };
+  }
+
+  return { ok: true, value: { password } };
+};
+
 export const validateUpdateProfileInput = (
   body: unknown,
 ):

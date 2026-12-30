@@ -28,6 +28,7 @@ export {
   getMe,
   updateProfile,
   changePassword,
+  deleteAccount,
   requestPasswordReset,
   logout,
 } from "./auth";
