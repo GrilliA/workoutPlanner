@@ -7,6 +7,7 @@ import errorsIt from "./locales/it/errors.json";
 
 export {
   SOURCE_LANGUAGE,
+  chooseAppLanguage,
   pickSupportedLanguage,
   type Language,
 } from "./languages";

@@ -24,3 +24,17 @@ export function pickSupportedLanguage(preferredTags: readonly string[]): Languag
 
   return SOURCE_LANGUAGE;
 }
+
+/**
+ * Off until every module is translated: with it on, a device in English would show
+ * some screens in English and the others in Italian.
+ */
+export const FOLLOW_DEVICE_LANGUAGE: boolean = false;
+
+/** The language the app starts in: the device's one, or Italian while translations are partial. */
+export function chooseAppLanguage(
+  deviceTags: readonly string[],
+  followDevice = FOLLOW_DEVICE_LANGUAGE,
+): Language {
+  return followDevice ? pickSupportedLanguage(deviceTags) : SOURCE_LANGUAGE;
+}
