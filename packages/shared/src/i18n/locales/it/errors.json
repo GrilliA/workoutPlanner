@@ -1,0 +1,21 @@
+{
+  "common": {
+    "unauthorized": "Sessione scaduta. Accedi di nuovo.",
+    "forbidden": "Non hai accesso a questa operazione.",
+    "tooManyAttempts": "Troppi tentativi. Riprova più tardi."
+  },
+  "auth": {
+    "invalidRequest": "Richiesta non valida.",
+    "invalidEmail": "Inserisci un'email valida.",
+    "passwordRequired": "Inserisci la password.",
+    "passwordTooShort": "La password deve avere almeno 8 caratteri.",
+    "emailTaken": "Esiste già un account con questa email.",
+    "invalidCredentials": "Email o password non corretti.",
+    "noProfileFields": "Non c'è niente da aggiornare.",
+    "nameNotText": "Il nome non è valido.",
+    "currentPasswordRequired": "Inserisci la password attuale.",
+    "currentPasswordWrong": "La password attuale non è corretta.",
+    "newPasswordSame": "La nuova password deve essere diversa da quella attuale.",
+    "userNotFound": "Account non trovato."
+  }
+}

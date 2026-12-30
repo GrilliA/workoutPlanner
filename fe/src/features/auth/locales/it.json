@@ -1,0 +1,54 @@
+{
+  "coachArea": "Area coach",
+  "fields": {
+    "name": "Nome",
+    "namePlaceholder": "Il tuo nome",
+    "email": "Email",
+    "password": "Password"
+  },
+  "login": {
+    "tagline": "Visualizza il percorso. Guida i tuoi atleti.",
+    "support": "Accedi al pannello per clienti, schede e scadenze.",
+    "submit": "Accedi",
+    "failed": "Impossibile accedere",
+    "noAccount": "Non hai un account coach?",
+    "toRegister": "Registrati"
+  },
+  "register": {
+    "tagline": "Crea il tuo account coach",
+    "support": "Gestisci clienti, template e scadenze da un unico pannello.",
+    "passwordPlaceholder": "Minimo 8 caratteri",
+    "submit": "Crea account coach",
+    "failed": "Impossibile registrarsi",
+    "hasAccount": "Hai già un account?",
+    "toLogin": "Accedi"
+  },
+  "session": {
+    "checking": "Verifica della sessione…",
+    "checkFailed": "Impossibile verificare la sessione"
+  },
+  "athleteBlock": {
+    "eyebrow": "App atleta",
+    "title": "L'area web è riservata ai coach",
+    "support": "Accedi dall'app mobile per allenarti e registrare le serie.",
+    "signOut": "Esci"
+  },
+  "account": {
+    "eyebrow": "Impostazioni",
+    "title": "Account",
+    "profile": "Profilo",
+    "saveProfile": "Salva profilo",
+    "profileSaved": "Profilo aggiornato",
+    "profileFailed": "Impossibile aggiornare il profilo",
+    "password": "Password",
+    "currentPassword": "Password attuale",
+    "newPassword": "Nuova password",
+    "confirmPassword": "Conferma nuova password",
+    "savePassword": "Aggiorna password",
+    "passwordSaved": "Password aggiornata",
+    "passwordFailed": "Impossibile aggiornare la password",
+    "passwordsDiffer": "Le password non coincidono",
+    "passwordTooShort": "La nuova password deve avere almeno 8 caratteri",
+    "signOut": "Esci dall'account"
+  }
+}

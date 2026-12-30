@@ -7,4 +7,5 @@ Login, register, the session (access token, refresh, bootstrap) and the coach's 
 - **Depends on:** —
 - **Backend:** `be/src/modules/auth` (`/auth/register`, `/login`, `/refresh`, `/logout`, `/me`, `/password`)
 - **Contract:** `fe/src/api/schemas/auth.ts`
+- **Copy:** `locales/{it,en}.json`, namespace `auth` (exported as `authLocales`)
 - **Touches also:** `AccountSettings` takes the settings tabs from `pages/settings` as `tabs`, so the module does not import the page

@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { AppText, BrandLogo, PrimaryButton, Screen } from "../../components";
 import { colors, spacing } from "../../theme";
@@ -7,6 +8,7 @@ import { useAuth } from "./useAuth";
 /** Blocks coach accounts — mobile is athlete-only. */
 export function CoachBlockScreen() {
   const { logout } = useAuth();
+  const { t } = useTranslation("auth");
 
   const onLogout = () => {
     void logout().then(() => {
@@ -18,13 +20,10 @@ export function CoachBlockScreen() {
     <Screen>
       <View style={styles.content}>
         <BrandLogo size="lg" />
-        <AppText style={styles.eyebrow}>Area coach</AppText>
-        <AppText style={styles.title}>Il pannello web è riservato ai coach</AppText>
-        <AppText style={styles.support}>
-          Accedi dal browser per gestire clienti, schede e assegnazioni. L'app
-          mobile è dedicata agli atleti.
-        </AppText>
-        <PrimaryButton label="Esci" onPress={onLogout} />
+        <AppText style={styles.eyebrow}>{t("coachBlock.eyebrow")}</AppText>
+        <AppText style={styles.title}>{t("coachBlock.title")}</AppText>
+        <AppText style={styles.support}>{t("coachBlock.support")}</AppText>
+        <PrimaryButton label={t("coachBlock.signOut")} onPress={onLogout} />
       </View>
     </Screen>
   );

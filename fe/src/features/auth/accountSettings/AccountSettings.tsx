@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { ApiError, changePassword, updateProfile, useMutation } from "@api";
 import { useAuth } from "../useAuth";
@@ -11,6 +12,7 @@ import "./style.css";
 /** `tabs`: the settings section tabs, owned by the settings page. */
 export function AccountSettings({ tabs }: { tabs: ReactNode }) {
   const { user, setUser, logout } = useAuth();
+  const { t } = useTranslation("auth");
   const [, setLocation] = useLocation();
 
   const [name, setName] = useState(user?.name ?? "");
@@ -25,10 +27,10 @@ export function AccountSettings({ tabs }: { tabs: ReactNode }) {
     onSuccess: ({ user: updated }) => {
       setUser(updated);
       setName(updated.name ?? "");
-      toast.success("Profilo aggiornato");
+      toast.success(t("account.profileSaved"));
     },
     onError: (err) => {
-      toast.error(ApiError.messageFrom(err, "Impossibile aggiornare il profilo"));
+      toast.error(ApiError.messageFrom(err, t("account.profileFailed")));
     },
   });
 
@@ -38,12 +40,10 @@ export function AccountSettings({ tabs }: { tabs: ReactNode }) {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      toast.success("Password aggiornata");
+      toast.success(t("account.passwordSaved"));
     },
     onError: (err) => {
-      toast.error(
-        ApiError.messageFrom(err, "Impossibile aggiornare la password"),
-      );
+      toast.error(ApiError.messageFrom(err, t("account.passwordFailed")));
     },
   });
 
@@ -63,12 +63,12 @@ export function AccountSettings({ tabs }: { tabs: ReactNode }) {
     setPasswordError(null);
 
     if (newPassword !== confirmPassword) {
-      setPasswordError("Le password non coincidono");
+      setPasswordError(t("account.passwordsDiffer"));
       return;
     }
 
     if (newPassword.length < 8) {
-      setPasswordError("La nuova password deve avere almeno 8 caratteri");
+      setPasswordError(t("account.passwordTooShort"));
       return;
     }
 
@@ -83,8 +83,8 @@ export function AccountSettings({ tabs }: { tabs: ReactNode }) {
   return (
     <div className="account-settings page-container">
       <header className="header">
-        <p className="eyebrow">Impostazioni</p>
-        <h1 className="title">Account</h1>
+        <p className="eyebrow">{t("account.eyebrow")}</p>
+        <h1 className="title">{t("account.title")}</h1>
       </header>
 
       {tabs}
@@ -104,22 +104,22 @@ export function AccountSettings({ tabs }: { tabs: ReactNode }) {
 
       <section className="settings-section" aria-labelledby="profile-form-title">
         <h2 id="profile-form-title" className="section-title">
-          Profilo
+          {t("account.profile")}
         </h2>
 
         <div className="panel">
           <Input
             id="settings-name"
-            label="Nome"
+            label={t("fields.name")}
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Il tuo nome"
+            placeholder={t("fields.namePlaceholder")}
             autoComplete="name"
           />
 
           <Input
             id="settings-email"
-            label="Email"
+            label={t("fields.email")}
             value={user.email}
             disabled
             readOnly
@@ -130,20 +130,20 @@ export function AccountSettings({ tabs }: { tabs: ReactNode }) {
             loading={saveProfile.isPending}
             onClick={() => void handleSaveProfile()}
           >
-            Salva profilo
+            {t("account.saveProfile")}
           </Button>
         </div>
       </section>
 
       <section className="settings-section" aria-labelledby="password-form-title">
         <h2 id="password-form-title" className="section-title">
-          Password
+          {t("account.password")}
         </h2>
 
         <div className="panel">
           <Input
             id="settings-current-password"
-            label="Password attuale"
+            label={t("account.currentPassword")}
             type="password"
             value={currentPassword}
             onChange={(event) => setCurrentPassword(event.target.value)}
@@ -152,7 +152,7 @@ export function AccountSettings({ tabs }: { tabs: ReactNode }) {
 
           <Input
             id="settings-new-password"
-            label="Nuova password"
+            label={t("account.newPassword")}
             type="password"
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
@@ -162,7 +162,7 @@ export function AccountSettings({ tabs }: { tabs: ReactNode }) {
 
           <Input
             id="settings-confirm-password"
-            label="Conferma nuova password"
+            label={t("account.confirmPassword")}
             type="password"
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
@@ -181,14 +181,14 @@ export function AccountSettings({ tabs }: { tabs: ReactNode }) {
             loading={savePassword.isPending}
             onClick={() => void handleChangePassword()}
           >
-            Aggiorna password
+            {t("account.savePassword")}
           </Button>
         </div>
       </section>
 
       <section className="settings-section">
         <Button variant="ghost" onClick={() => void handleLogout()}>
-          Esci dall&apos;account
+          {t("account.signOut")}
         </Button>
       </section>
     </div>

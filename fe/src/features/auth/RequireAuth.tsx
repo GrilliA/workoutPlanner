@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { Redirect } from "wouter";
 import { BrandLogo } from "@components/brandLogo";
 import { Button } from "@components/button";
@@ -11,13 +12,14 @@ type RequireAuthProps = {
 
 export function RequireAuth({ children }: RequireAuthProps) {
   const { status, user, retryBootstrap, logout } = useAuth();
+  const { t } = useTranslation("auth");
 
   if (status === "loading") {
     return (
       <main aria-busy="true" aria-live="polite" className="auth-page">
         <div className="auth-brand">
           <BrandLogo size="md" layout="stack" />
-          <p className="auth-support">Verifica della sessione…</p>
+          <p className="auth-support">{t("session.checking")}</p>
         </div>
       </main>
     );
@@ -28,11 +30,11 @@ export function RequireAuth({ children }: RequireAuthProps) {
       <main role="alert" className="auth-page">
         <div className="auth-brand">
           <BrandLogo size="md" layout="stack" />
-          <p className="auth-tagline">Impossibile verificare la sessione</p>
+          <p className="auth-tagline">{t("session.checkFailed")}</p>
         </div>
         <div className="form">
           <Button variant="primary" type="button" onClick={retryBootstrap}>
-            Riprova
+            {t("retry", { ns: "common" })}
           </Button>
         </div>
       </main>
@@ -48,13 +50,9 @@ export function RequireAuth({ children }: RequireAuthProps) {
       <main className="auth-page" role="status">
         <div className="auth-brand">
           <BrandLogo size="lg" layout="stack" />
-          <p className="auth-eyebrow">App atleta</p>
-          <h1 className="auth-tagline">
-            L&apos;area web è riservata ai coach
-          </h1>
-          <p className="auth-support">
-            Accedi dall&apos;app mobile per allenarti e registrare le serie.
-          </p>
+          <p className="auth-eyebrow">{t("athleteBlock.eyebrow")}</p>
+          <h1 className="auth-tagline">{t("athleteBlock.title")}</h1>
+          <p className="auth-support">{t("athleteBlock.support")}</p>
         </div>
         <div className="form">
           <Button
@@ -66,7 +64,7 @@ export function RequireAuth({ children }: RequireAuthProps) {
               void logout();
             }}
           >
-            Esci
+            {t("athleteBlock.signOut")}
           </Button>
         </div>
       </main>

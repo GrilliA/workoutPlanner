@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { COMMON_ERRORS } from "../utils/commonErrors";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 10;
@@ -38,7 +39,7 @@ export function authRateLimit(
 
   if (current && current.count >= MAX_ATTEMPTS) {
     res.setHeader("Retry-After", Math.ceil((current.resetAt - now) / 1000));
-    res.status(429).json({ error: "Troppi tentativi. Riprova più tardi" });
+    res.status(429).json(COMMON_ERRORS.tooManyAttempts);
     return;
   }
 

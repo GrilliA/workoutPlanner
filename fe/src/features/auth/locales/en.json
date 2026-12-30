@@ -1,0 +1,54 @@
+{
+  "coachArea": "Coach area",
+  "fields": {
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "email": "Email",
+    "password": "Password"
+  },
+  "login": {
+    "tagline": "See the journey. Guide your athletes.",
+    "support": "Sign in to manage clients, programs and renewals.",
+    "submit": "Sign in",
+    "failed": "Could not sign in",
+    "noAccount": "Don't have a coach account?",
+    "toRegister": "Sign up"
+  },
+  "register": {
+    "tagline": "Create your coach account",
+    "support": "Manage clients, templates and renewals from one panel.",
+    "passwordPlaceholder": "At least 8 characters",
+    "submit": "Create coach account",
+    "failed": "Could not sign up",
+    "hasAccount": "Already have an account?",
+    "toLogin": "Sign in"
+  },
+  "session": {
+    "checking": "Checking your session…",
+    "checkFailed": "Could not check your session"
+  },
+  "athleteBlock": {
+    "eyebrow": "Athlete app",
+    "title": "The web area is for coaches only",
+    "support": "Sign in from the mobile app to train and log your sets.",
+    "signOut": "Sign out"
+  },
+  "account": {
+    "eyebrow": "Settings",
+    "title": "Account",
+    "profile": "Profile",
+    "saveProfile": "Save profile",
+    "profileSaved": "Profile updated",
+    "profileFailed": "Could not update the profile",
+    "password": "Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "savePassword": "Update password",
+    "passwordSaved": "Password updated",
+    "passwordFailed": "Could not update the password",
+    "passwordsDiffer": "The passwords don't match",
+    "passwordTooShort": "The new password must be at least 8 characters",
+    "signOut": "Sign out"
+  }
+}

@@ -11,6 +11,7 @@ Code used by both the coach web panel (`fe/`) and the athlete app (`mobile/`): o
 | --- | --- | --- |
 | `src/contracts/` | `programs`, `schedule` | Zod schemas (the API contract): workouts, program days, exercises (`programs`); day for a date and overrides (`schedule.ts`) |
 | `src/schedaTxt/` | `programs` | "Incolla scheda" TXT parser, AI prompt, example, gold tests |
+| `src/i18n/` | all | Supported languages, device language pick, `common` and `errors` copy (it, en), `missingTranslationKeys` for the per-module tests |
 | `src/analytics/` | `analytics` | Weekly chart model (`buildWeeklyChart`), period options (`STATS_RANGE_OPTIONS`), number and date labels |
 
 `fe/src/api/schemas/{workout,workoutday,exercise,schedule}.ts` and the mobile ones re-export from here, so `@api` imports keep working.

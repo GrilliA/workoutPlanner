@@ -1,6 +1,6 @@
 # Frontend web (`fe/`)
 
-React + Vite. UI copy is **Italian**. Style: functions, immutable data, pure mappers.
+React + Vite. UI copy is **Italian** first, translated with i18next ([`i18n.md`](i18n.md)). Style: functions, immutable data, pure mappers.
 
 A feature (e.g. Oggi) lives **under its page**, not in `components/`. `components/` is shared UI primitives only (`button/`, `input/`, `card/`, `skeleton/`, `appShell/`, `pageHeader/`, `pageError/`, `confirmDialog/`).
 

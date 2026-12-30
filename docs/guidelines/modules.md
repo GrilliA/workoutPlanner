@@ -77,6 +77,7 @@ fe/src/features/<module>/          be/src/modules/<module>/
 ├── README.md                      ├── README.md
 ├── api/          data hooks       ├── routes.ts     thin handlers
 ├── mappers/      pure + tests     ├── services/     logic, row → contract
+├── locales/      it.json, en.json ├── errors.ts     error codes (i18n)
 ├── types.ts                       └── access.ts     who can see what
 └── <component>/
 ```

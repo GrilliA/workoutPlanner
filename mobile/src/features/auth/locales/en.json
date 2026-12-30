@@ -1,0 +1,54 @@
+{
+  "fields": {
+    "email": "Email",
+    "password": "Password"
+  },
+  "login": {
+    "title": "Welcome back",
+    "intro": "Sign in to train and log your sets.",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "failed": "Sign-in failed ({{detail}}). API: {{apiBase}}",
+    "unknownError": "unknown error",
+    "toRegister": "Create an account"
+  },
+  "register": {
+    "title": "Create your account",
+    "intro": "Build your own programs. You can link a coach later with their invite code.",
+    "namePlaceholder": "Name (optional)",
+    "passwordPlaceholder": "Password (min. 8)",
+    "submit": "Sign up",
+    "submitting": "Creating…",
+    "failed": "Sign-up failed",
+    "toLogin": "Already have an account? Sign in"
+  },
+  "coachBlock": {
+    "eyebrow": "Coach area",
+    "title": "The web panel is for coaches",
+    "support": "Sign in from your browser to manage clients, programs and assignments. The mobile app is for athletes.",
+    "signOut": "Sign out"
+  },
+  "settings": {
+    "athleteFallbackName": "Athlete",
+    "coach": "Coach",
+    "coachNotLinked": "Not linked",
+    "profile": "Profile",
+    "password": "Password",
+    "signOut": "Sign out"
+  },
+  "profile": {
+    "name": "Name",
+    "email": "Email: {{email}}",
+    "save": "Save",
+    "saved": "Profile updated",
+    "failed": "Could not save"
+  },
+  "password": {
+    "current": "Current password",
+    "new": "New password",
+    "minLength": "At least {{count}} characters.",
+    "save": "Update password",
+    "saved": "Password updated",
+    "failed": "Could not update"
+  }
+}

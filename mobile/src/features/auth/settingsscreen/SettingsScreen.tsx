@@ -1,4 +1,5 @@
 import { router, useFocusEffect } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { getAthleteCoach } from "../../../api";
@@ -12,6 +13,7 @@ import { SettingsRow } from "../settingsrow";
 /** Account a righe: ogni riga apre la sua schermata. */
 export function SettingsScreen() {
   const { user, logout } = useAuth();
+  const { t } = useTranslation("auth");
   const tabBarInset = useTabBarInset();
   const [coachName, setCoachName] = useState<string | null>(null);
 
@@ -47,7 +49,7 @@ export function SettingsScreen() {
             </AppText>
           </View>
           <AppText tone="heading" style={styles.name}>
-            {user?.name?.trim() || "Atleta"}
+            {user?.name?.trim() || t("settings.athleteFallbackName")}
           </AppText>
           <Meta>{user?.email}</Meta>
         </View>
@@ -56,8 +58,8 @@ export function SettingsScreen() {
           <SettingsRow
             icon="person"
             tone="data"
-            title="Coach"
-            value={coachName ?? "Non collegato"}
+            title={t("settings.coach")}
+            value={coachName ?? t("settings.coachNotLinked")}
             onPress={() => router.push("/(app)/settings/coach")}
           />
         </View>
@@ -66,14 +68,14 @@ export function SettingsScreen() {
           <SettingsRow
             icon="pencil"
             tone="accent"
-            title="Profilo"
+            title={t("settings.profile")}
             onPress={() => router.push("/(app)/settings/profile")}
           />
           <View style={styles.separator} />
           <SettingsRow
             icon="key"
             tone="warning"
-            title="Password"
+            title={t("settings.password")}
             onPress={() => router.push("/(app)/settings/password")}
           />
         </View>
@@ -82,7 +84,7 @@ export function SettingsScreen() {
           <SettingsRow
             icon="logout"
             tone="danger"
-            title="Esci"
+            title={t("settings.signOut")}
             isDanger
             onPress={() => {
               void onLogout();

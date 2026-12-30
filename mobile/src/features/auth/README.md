@@ -7,3 +7,4 @@ Login, register, the session (tokens in SecureStore, bootstrap, coach block scre
 - **Depends on:** —
 - **Backend:** `be/src/modules/auth` (`/auth/*`); the Account tab also reads `GET /athlete/coach` for the coach row
 - **Contract:** `src/api/schemas/auth.ts`
+- **Copy:** `locales/{it,en}.json`, namespace `auth` (exported as `authLocales`)
