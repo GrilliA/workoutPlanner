@@ -109,6 +109,11 @@ export const RegisterPage = () => {
         <p className="footer-link">
           {t("register.hasAccount")} <Link href="/login">{t("register.toLogin")}</Link>
         </p>
+        <p className="footer-link">
+          <a href="https://grillia.github.io/workoutPlanner/landing/privacy/" target="_blank" rel="noreferrer">
+            {t("register.privacy")}
+          </a>
+        </p>
       </form>
     </main>
   );

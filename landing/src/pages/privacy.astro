@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+const homeHref = import.meta.env.BASE_URL;
+const deleteAccountHref = 'https://grillia.github.io/workoutPlanner/delete-account';
+// Da completare prima di pubblicare.
+const owner = '[NOME E COGNOME O RAGIONE SOCIALE, INDIRIZZO, P. IVA O CODICE FISCALE]';
+const contactEmail = '[EMAIL DI CONTATTO]';
+const emailProvider = '[FORNITORE DELLE EMAIL]';
+const updatedOn = '[DATA DI PUBBLICAZIONE]';
+---
+<Base title="Informativa privacy di Traccia" description="Quali dati raccoglie Traccia, perché, chi li vede e come eliminarli.">
+  <header class="nav">
+    <div class="wrap"><div class="nav-in"><a class="logo" href={homeHref}>tracci<b>a</b></a></div></div>
+  </header>
+
+  <main class="legal wrap">
+    <h1>Informativa privacy</h1>
+    <p>Ultimo aggiornamento: {updatedOn}. Vale per l'app Traccia, il pannello web per i coach e la lista d'attesa.</p>
+
+    <h2>Chi tratta i tuoi dati</h2>
+    <p>Titolare del trattamento: {owner}.<br />Per qualsiasi richiesta: {contactEmail}.</p>
+
+    <h2>Quali dati raccogliamo</h2>
+    <ul>
+      <li><strong>Account:</strong> email, nome (se lo inserisci), ruolo di atleta o coach e password. La password è salvata solo in forma cifrata non reversibile.</li>
+      <li><strong>Allenamento:</strong> schede, sessioni, esercizi, pesi, ripetizioni, tempi, sforzo percepito e orari.</li>
+      <li><strong>Rapporto con il coach:</strong> collegamento, scheda assegnata, abbonamento, pause e pagamenti registrati dal coach, con le sue note. Traccia non incassa pagamenti e non raccoglie dati di carte.</li>
+      <li><strong>Lista d'attesa:</strong> email, ruolo, eventuale codice invito e momento del consenso.</li>
+      <li><strong>Dati tecnici:</strong> indirizzo IP, usato per limitare i tentativi di accesso e presente nei registri dei fornitori che ospitano il servizio.</li>
+    </ul>
+    <p>Non raccogliamo posizione, contatti, foto o dati di altre app. Non usiamo pubblicità né strumenti di statistica di terzi.</p>
+
+    <h2>Perché li usiamo</h2>
+    <ul>
+      <li>Per darti il servizio: account, schede, allenamenti, progressi e collegamento con il coach (esecuzione del contratto).</li>
+      <li>Per proteggere gli account e prevenire abusi (legittimo interesse).</li>
+      <li>Per avvisarti del lancio, se ti sei iscritto alla lista d'attesa (consenso, che puoi revocare in ogni momento).</li>
+    </ul>
+
+    <h2>Chi li vede</h2>
+    <p>Se ti colleghi a un coach con il suo codice, il coach vede nome, email, schede, allenamenti e progressi. Puoi scollegarti quando vuoi. Non vendiamo i tuoi dati.</p>
+    <p>Per far funzionare il servizio usiamo questi fornitori:</p>
+    <ul>
+      <li>Railway: server dell'applicazione</li>
+      <li>Neon: database, nell'Unione europea (Francoforte)</li>
+      <li>GitHub: sito web e immagini degli esercizi</li>
+      <li>Google Fonts: caratteri del pannello web</li>
+      <li>{emailProvider}: invio delle email di servizio</li>
+    </ul>
+    <p>Alcuni fornitori possono trattare dati fuori dall'Unione europea, con le garanzie previste dal GDPR.</p>
+
+    <h2>Per quanto tempo li teniamo</h2>
+    <p>Finché hai un account. I dati della lista d'attesa restano fino al lancio o alla tua disiscrizione.</p>
+    <p>Quando elimini l'account cancelliamo subito i tuoi dati. C'è un'eccezione: se eri cliente di un coach con un abbonamento registrato, il coach conserva abbonamento, pause e pagamenti, comprese le note che ha scritto. Il tuo nome e la tua email vengono rimossi.</p>
+
+    <h2>Eliminare l'account</h2>
+    <p>Dall'app: Account, poi «Elimina account». Senza app: <a href={deleteAccountHref}>pagina per eliminare l'account</a>.</p>
+
+    <h2>I tuoi diritti</h2>
+    <p>Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne l'uso, riceverne una copia o opporti al trattamento. Scrivi a {contactEmail}. Puoi anche fare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+
+    <h2>Modifiche</h2>
+    <p>Se cambiamo questa informativa in modo importante, ti avvisiamo nell'app o via email.</p>
+  </main>
+</Base>
+
+<style>
+  .legal{max-width:720px;padding-top:40px;padding-bottom:80px;color:var(--text);line-height:1.6}
+  .legal h1{font-size:clamp(32px,6vw,44px);margin-bottom:16px}
+  .legal h2{font-size:22px;margin:36px 0 10px}
+  .legal ul{padding-left:20px}
+  .legal li{margin:6px 0}
+  .legal a{color:var(--accent-text);font-weight:700}
+</style>

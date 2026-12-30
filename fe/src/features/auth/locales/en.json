@@ -22,7 +22,8 @@
     "submit": "Create coach account",
     "failed": "Could not sign up",
     "hasAccount": "Already have an account?",
-    "toLogin": "Sign in"
+    "toLogin": "Sign in",
+    "privacy": "Privacy policy"
   },
   "forgotPassword": {
     "title": "Forgot password",

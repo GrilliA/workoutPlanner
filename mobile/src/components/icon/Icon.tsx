@@ -12,7 +12,8 @@ export type IconName =
   | "pencil"
   | "key"
   | "logout"
-  | "trash";
+  | "trash"
+  | "shield";
 
 type IconProps = {
   name: IconName;
@@ -124,6 +125,16 @@ export function Icon({ name, size = 22, color = colors.text }: IconProps) {
       {name === "trash" ? (
         <Path
           d="M5 7h14M10 7V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2M7 7l1 12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-12M10.5 11v5M13.5 11v5"
+          fill="none"
+          stroke={color}
+          strokeWidth={1.9}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : null}
+      {name === "shield" ? (
+        <Path
+          d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3M9 12l2 2 4-4"
           fill="none"
           stroke={color}
           strokeWidth={1.9}

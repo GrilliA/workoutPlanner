@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { ApiError } from "../../../api/client";
+import { openPrivacyPolicy } from "../privacyPolicy";
 import { useAuth } from "../useAuth";
 import {
   AppText,
@@ -89,6 +90,15 @@ export function RegisterScreen() {
           <Link href="/(auth)/login" asChild>
             <AppText style={styles.link}>{t("register.toLogin")}</AppText>
           </Link>
+          <AppText
+            accessibilityRole="link"
+            style={styles.link}
+            onPress={() => {
+              void openPrivacyPolicy();
+            }}
+          >
+            {t("register.privacy")}
+          </AppText>
         </View>
       </KeyboardAvoidingView>
     </Screen>

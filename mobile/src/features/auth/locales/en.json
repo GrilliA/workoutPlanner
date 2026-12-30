@@ -21,7 +21,8 @@
     "submit": "Sign up",
     "submitting": "Creating…",
     "failed": "Sign-up failed",
-    "toLogin": "Already have an account? Sign in"
+    "toLogin": "Already have an account? Sign in",
+    "privacy": "Privacy policy"
   },
   "forgotPassword": {
     "title": "Forgot password",
@@ -46,7 +47,8 @@
     "profile": "Profile",
     "password": "Password",
     "signOut": "Sign out",
-    "deleteAccount": "Delete account"
+    "deleteAccount": "Delete account",
+    "privacy": "Privacy"
   },
   "profile": {
     "name": "Name",

@@ -22,7 +22,8 @@
     "submit": "Crea account coach",
     "failed": "Impossibile registrarsi",
     "hasAccount": "Hai già un account?",
-    "toLogin": "Accedi"
+    "toLogin": "Accedi",
+    "privacy": "Informativa privacy"
   },
   "forgotPassword": {
     "title": "Password dimenticata",

@@ -21,7 +21,8 @@
     "submit": "Registrati",
     "submitting": "Creazione…",
     "failed": "Registrazione non riuscita",
-    "toLogin": "Hai già un account? Accedi"
+    "toLogin": "Hai già un account? Accedi",
+    "privacy": "Informativa privacy"
   },
   "forgotPassword": {
     "title": "Password dimenticata",
@@ -46,7 +47,8 @@
     "profile": "Profilo",
     "password": "Password",
     "signOut": "Esci",
-    "deleteAccount": "Elimina account"
+    "deleteAccount": "Elimina account",
+    "privacy": "Privacy"
   },
   "profile": {
     "name": "Nome",
