@@ -14,6 +14,10 @@ import {
   subscriptionInputForCreation,
   validateSubscriptionDraft,
 } from "./subscriptionDraft.ts";
+import { createTestT } from "../../../i18n/createTestT.ts";
+import { subscriptionsLocales } from "../locales/index.ts";
+
+const t = createTestT("subscriptions", subscriptionsLocales);
 
 const offer = (
   id: number,
@@ -84,7 +88,7 @@ describe("offerChoices", () => {
 
 describe("validateSubscriptionDraft for a new subscription", () => {
   it("needs an offer", () => {
-    const result = validateSubscriptionDraft(newSubscriptionDraft("2026-10-26"), offers, null);
+    const result = validateSubscriptionDraft(newSubscriptionDraft("2026-10-26"), offers, null, t);
 
     assert.equal(result.ok, false);
     assert.equal(result.ok ? null : result.errors.offerId, "Scegli un'offerta.");
@@ -94,7 +98,7 @@ describe("validateSubscriptionDraft for a new subscription", () => {
     const result = validateSubscriptionDraft(
       draftWithOffer(newSubscriptionDraft("2026-10-26"), "1"),
       offers,
-      null,
+      null, t,
     );
 
     assert.deepEqual(result, {
@@ -108,7 +112,7 @@ describe("validateSubscriptionDraft for a new subscription", () => {
       ...draftWithOffer(newSubscriptionDraft("2026-10-26"), "1"),
       paidThrough: "2026-10-25",
     };
-    const result = validateSubscriptionDraft(draft, offers, null);
+    const result = validateSubscriptionDraft(draft, offers, null, t);
 
     assert.equal(
       result.ok ? null : result.errors.paidThrough,
@@ -118,7 +122,7 @@ describe("validateSubscriptionDraft for a new subscription", () => {
 
   it("refuses a date outside 2000–2099", () => {
     const draft = { ...draftWithOffer(newSubscriptionDraft("1999-12-31"), "1") };
-    const result = validateSubscriptionDraft(draft, offers, null);
+    const result = validateSubscriptionDraft(draft, offers, null, t);
 
     assert.equal(result.ok ? null : result.errors.startedOn, "Data non valida (tra il 2000 e il 2099).");
   });
@@ -128,16 +132,16 @@ describe("validateSubscriptionDraft at the edges", () => {
   const withOffer = (today: string) => draftWithOffer(newSubscriptionDraft(today), "1");
 
   it("accepts paid through equal to the start and the edges of the API range", () => {
-    assert.equal(validateSubscriptionDraft(withOffer("2000-01-01"), offers, null).ok, true);
+    assert.equal(validateSubscriptionDraft(withOffer("2000-01-01"), offers, null, t).ok, true);
     assert.equal(
-      validateSubscriptionDraft({ ...withOffer("2026-10-26"), paidThrough: "2099-12-31" }, offers, null).ok,
+      validateSubscriptionDraft({ ...withOffer("2026-10-26"), paidThrough: "2099-12-31" }, offers, null, t).ok,
       true,
     );
   });
 
   it("refuses paid through after 2099 and an impossible start", () => {
-    const lateEnd = validateSubscriptionDraft({ ...withOffer("2026-10-26"), paidThrough: "2100-01-01" }, offers, null);
-    const impossibleStart = validateSubscriptionDraft(withOffer("2026-02-29"), offers, null);
+    const lateEnd = validateSubscriptionDraft({ ...withOffer("2026-10-26"), paidThrough: "2100-01-01" }, offers, null, t);
+    const impossibleStart = validateSubscriptionDraft(withOffer("2026-02-29"), offers, null, t);
 
     assert.equal(lateEnd.ok ? null : lateEnd.errors.paidThrough, "Data non valida (tra il 2000 e il 2099).");
     assert.equal(
@@ -147,13 +151,13 @@ describe("validateSubscriptionDraft at the edges", () => {
   });
 
   it("accepts a free subscription (0 €)", () => {
-    const result = validateSubscriptionDraft({ ...withOffer("2026-10-26"), priceText: "0" }, offers, null);
+    const result = validateSubscriptionDraft({ ...withOffer("2026-10-26"), priceText: "0" }, offers, null, t);
 
     assert.equal(result.ok ? result.value.agreedPriceCents : null, 0);
   });
 
   it("refuses a price with a thousands separator", () => {
-    const result = validateSubscriptionDraft({ ...withOffer("2026-10-26"), priceText: "1.000" }, offers, null);
+    const result = validateSubscriptionDraft({ ...withOffer("2026-10-26"), priceText: "1.000" }, offers, null, t);
 
     assert.equal(result.ok, false);
   });
@@ -162,7 +166,7 @@ describe("validateSubscriptionDraft at the edges", () => {
     const result = validateSubscriptionDraft(
       { ...withOffer("2026-09-17"), priceText: "70", paidThrough: "2026-10-17" },
       offers,
-      null,
+      null, t,
     );
 
     assert.deepEqual(result.ok ? subscriptionInputForCreation(result.value) : null, {
@@ -180,7 +184,7 @@ describe("validateSubscriptionDraft for an edit", () => {
     const result = validateSubscriptionDraft(
       { ...draftFromSubscription(closed), startedOn: "2026-10-02" },
       offers,
-      closed,
+      closed, t,
     );
 
     assert.equal(result.ok ? null : result.errors.startedOn, "La chiusura non può essere prima dell'inizio.");
@@ -190,7 +194,7 @@ describe("validateSubscriptionDraft for an edit", () => {
     const result = validateSubscriptionDraft(
       { ...draftFromSubscription(saved), startedOn: saved.paidThrough },
       offers,
-      saved,
+      saved, t,
     );
 
     assert.equal(result.ok, true);
@@ -201,7 +205,7 @@ describe("validateSubscriptionDraft for an edit", () => {
     const result = validateSubscriptionDraft(
       { ...draftFromSubscription(withoutOffer), priceText: "75" },
       offers,
-      withoutOffer,
+      withoutOffer, t,
     );
 
     assert.deepEqual(result.ok ? subscriptionChanges(withoutOffer, result.value) : null, {
@@ -215,7 +219,7 @@ describe("subscriptionChanges", () => {
     const result = validateSubscriptionDraft(
       { ...draftFromSubscription(saved), ...draftChanges },
       offers,
-      saved,
+      saved, t,
     );
     assert.equal(result.ok, true);
 
@@ -248,7 +252,7 @@ describe("subscriptionChanges", () => {
     const result = validateSubscriptionDraft(
       { ...draftFromSubscription(saved), startedOn: "2026-11-18" },
       offers,
-      saved,
+      saved, t,
     );
 
     assert.equal(result.ok, false);

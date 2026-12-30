@@ -1,5 +1,6 @@
 import type { CoachClientListItem } from "@api";
-import { formatSubscriptionStatus } from "@features/subscriptions/mappers";
+import type { TFunction } from "i18next";
+import { subscriptionStatusLabel } from "@features/subscriptions/mappers";
 
 export type ClientFilter = "all" | "expiring" | "expired" | "paused" | "withoutSubscription";
 
@@ -52,12 +53,11 @@ export function filterClients(clients: CoachClientListItem[], filter: ClientFilt
  * The status pill of a row: the subscription card label, or "Senza abbonamento". The table
  * shows the end of a pause on its own line, so the pill keeps only "In pausa".
  */
-export function formatClientStatus(subscription: CoachClientListItem["subscription"]): string {
-  if (subscription === null) {
-    return "Senza abbonamento";
-  }
-
-  return formatSubscriptionStatus({ ...subscription, pausedUntil: null });
+export function formatClientStatus(
+  subscription: CoachClientListItem["subscription"],
+  t: TFunction<"subscriptions">,
+): string {
+  return subscriptionStatusLabel(subscription?.status ?? "none", t);
 }
 
 /** "3 su 6"; only the count when there is no active program to compare with. */

@@ -7,6 +7,10 @@ import {
   offerChanges,
   validateOfferDraft,
 } from "./offerDraft.ts";
+import { createTestT } from "../../../i18n/createTestT.ts";
+import { subscriptionsLocales } from "../locales/index.ts";
+
+const t = createTestT("subscriptions", subscriptionsLocales);
 
 const savedOffer: Offer = {
   id: 3,
@@ -23,7 +27,7 @@ const savedOffer: Offer = {
 describe("validateOfferDraft", () => {
   it("builds the request from a valid draft, trimming the name", () => {
     assert.deepEqual(
-      validateOfferDraft({ ...EMPTY_OFFER_DRAFT, name: "  Trimestrale ", priceText: "199,90", periodCountText: "3" }),
+      validateOfferDraft({ ...EMPTY_OFFER_DRAFT, name: "  Trimestrale ", priceText: "199,90", periodCountText: "3" }, t),
       {
         ok: true,
         value: {
@@ -43,7 +47,7 @@ describe("validateOfferDraft", () => {
       name: "   ",
       priceText: "1.000,00",
       periodCountText: "53",
-    });
+    }, t);
 
     assert.deepEqual(result, {
       ok: false,
@@ -60,7 +64,7 @@ describe("validateOfferDraft", () => {
       ...EMPTY_OFFER_DRAFT,
       name: "a".repeat(101),
       priceText: "10000,50",
-    });
+    }, t);
 
     assert.equal(result.ok ? null : result.errors.name, "Il nome può avere al massimo 100 caratteri.");
     assert.equal(result.ok ? null : result.errors.price, "L'importo deve essere tra 0 e 10.000 €.");
@@ -68,7 +72,7 @@ describe("validateOfferDraft", () => {
 
   it("refuses a duration that is not a whole number from 1 to 52", () => {
     const durationError = (periodCountText: string) => {
-      const result = validateOfferDraft({ ...EMPTY_OFFER_DRAFT, name: "A", priceText: "1", periodCountText });
+      const result = validateOfferDraft({ ...EMPTY_OFFER_DRAFT, name: "A", priceText: "1", periodCountText }, t);
       return result.ok ? null : result.errors.periodCount;
     };
 
@@ -81,7 +85,7 @@ describe("validateOfferDraft", () => {
 
 describe("validateOfferDraft at the edges", () => {
   const valid = (changes: Partial<typeof EMPTY_OFFER_DRAFT>) =>
-    validateOfferDraft({ ...EMPTY_OFFER_DRAFT, name: "Offerta", priceText: "80", ...changes });
+    validateOfferDraft({ ...EMPTY_OFFER_DRAFT, name: "Offerta", priceText: "80", ...changes }, t);
 
   it("accepts a free offer (0 €) and the 10.000 € cap", () => {
     const free = valid({ priceText: "0" });
@@ -136,26 +140,26 @@ describe("validateOfferDraft at the edges", () => {
 
 describe("offerChanges", () => {
   it("is empty when the form is unchanged", () => {
-    const result = validateOfferDraft(draftFromOffer(savedOffer));
+    const result = validateOfferDraft(draftFromOffer(savedOffer), t);
 
     assert.deepEqual(result.ok ? offerChanges(savedOffer, result.value) : null, {});
   });
 
   it("ignores spaces added around the same name", () => {
-    const result = validateOfferDraft({ ...draftFromOffer(savedOffer), name: `  ${savedOffer.name}  ` });
+    const result = validateOfferDraft({ ...draftFromOffer(savedOffer), name: `  ${savedOffer.name}  ` }, t);
 
     assert.deepEqual(result.ok ? offerChanges(savedOffer, result.value) : null, {});
   });
 
   it("sends only the unit when only the unit changes", () => {
-    const result = validateOfferDraft({ ...draftFromOffer(savedOffer), periodUnit: "week" });
+    const result = validateOfferDraft({ ...draftFromOffer(savedOffer), periodUnit: "week" }, t);
 
     assert.deepEqual(result.ok ? offerChanges(savedOffer, result.value) : null, { periodUnit: "week" });
   });
 
   it("edits an archived offer like any other, without touching `archived`", () => {
     const archived = { ...savedOffer, archivedAt: "2026-10-01T00:00:00.000Z" };
-    const result = validateOfferDraft({ ...draftFromOffer(archived), priceText: "85,50" });
+    const result = validateOfferDraft({ ...draftFromOffer(archived), priceText: "85,50" }, t);
 
     assert.deepEqual(result.ok ? offerChanges(archived, result.value) : null, { priceCents: 8550 });
   });
@@ -165,7 +169,7 @@ describe("offerChanges", () => {
       ...draftFromOffer(savedOffer),
       priceText: "90",
       isRecurring: false,
-    });
+    }, t);
 
     assert.deepEqual(result.ok ? offerChanges(savedOffer, result.value) : null, {
       priceCents: 9000,

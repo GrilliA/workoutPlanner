@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+import { SOURCE_LANGUAGE, type Language } from "@shared/i18n";
 import type { Offer, Pause, Payment, Subscription, SubscriptionInput } from "@api";
 import { formatCentsAsInput, parseEurosToCents } from "@utils/money";
 import { isValidDateKey } from "@utils/romeCalendar";
@@ -24,17 +26,19 @@ type ValidSubscriptionDraft = {
   paidThrough: string;
 };
 
-const INVALID_DATE = "Data non valida (tra il 2000 e il 2099).";
-const PAID_THROUGH_BEFORE_START = "«Pagato fino al» non può essere prima dell'inizio.";
+type SubscriptionsT = TFunction<"subscriptions">;
 
 export function newSubscriptionDraft(today: string): SubscriptionDraft {
   return { offerId: "", priceText: null, startedOn: today, paidThrough: null };
 }
 
-export function draftFromSubscription(subscription: Subscription): SubscriptionDraft {
+export function draftFromSubscription(
+  subscription: Subscription,
+  language: Language = SOURCE_LANGUAGE,
+): SubscriptionDraft {
   return {
     offerId: subscription.offerId === null ? "" : String(subscription.offerId),
-    priceText: formatCentsAsInput(subscription.agreedPriceCents),
+    priceText: formatCentsAsInput(subscription.agreedPriceCents, language),
     startedOn: subscription.startedOn,
     paidThrough: subscription.paidThrough,
   };
@@ -48,14 +52,19 @@ export function draftWithOffer(draft: SubscriptionDraft, offerId: string): Subsc
 const findOffer = (offers: Offer[], offerId: string): Offer | undefined =>
   offers.find((offer) => String(offer.id) === offerId);
 
-export function draftPriceText(draft: SubscriptionDraft, offers: Offer[]): string {
+/** The price field: the coach's text, or the offer price in the interface's number format. */
+export function draftPriceText(
+  draft: SubscriptionDraft,
+  offers: Offer[],
+  language: Language = SOURCE_LANGUAGE,
+): string {
   if (draft.priceText !== null) {
     return draft.priceText;
   }
 
   const offer = findOffer(offers, draft.offerId);
 
-  return offer === undefined ? "" : formatCentsAsInput(offer.priceCents);
+  return offer === undefined ? "" : formatCentsAsInput(offer.priceCents, language);
 }
 
 export function draftPaidThrough(draft: SubscriptionDraft): string {
@@ -72,20 +81,23 @@ export function validateSubscriptionDraft(
   draft: SubscriptionDraft,
   offers: Offer[],
   saved: Subscription | null,
+  t: SubscriptionsT,
 ): { ok: true; value: ValidSubscriptionDraft } | { ok: false; errors: SubscriptionDraftErrors } {
   const offer = findOffer(offers, draft.offerId);
   const isOfferMissing = offer === undefined && saved === null;
   const price = parseEurosToCents(draftPriceText(draft, offers));
   const paidThrough = saved === null ? draftPaidThrough(draft) : saved.paidThrough;
 
-  const offerError = isOfferMissing ? "Scegli un'offerta." : undefined;
-  const priceError = price.ok ? undefined : price.error;
-  const startedOnError = isValidDateKey(draft.startedOn) ? undefined : INVALID_DATE;
-  const paidThroughError = paidThroughErrorFor(paidThrough, draft.startedOn, saved);
+  const offerError = isOfferMissing ? t("subscriptionForm.errors.offerRequired") : undefined;
+  const priceError = price.ok ? undefined : t(`amount.${price.error}`);
+  const startedOnError = isValidDateKey(draft.startedOn)
+    ? undefined
+    : t("subscriptionForm.errors.invalidDate");
+  const paidThroughError = paidThroughErrorFor(paidThrough, draft.startedOn, saved, t);
   const errors: SubscriptionDraftErrors = {
     offerId: offerError,
     price: priceError,
-    startedOn: startedOnError ?? endedOnErrorFor(draft.startedOn, saved),
+    startedOn: startedOnError ?? endedOnErrorFor(draft.startedOn, saved, t),
     paidThrough: paidThroughError,
   };
   const hasErrors = Object.values(errors).some((error) => error !== undefined);
@@ -109,26 +121,31 @@ const paidThroughErrorFor = (
   paidThrough: string,
   startedOn: string,
   saved: Subscription | null,
+  t: SubscriptionsT,
 ): string | undefined => {
   const isEditable = saved === null;
 
   if (isEditable && !isValidDateKey(paidThrough)) {
-    return INVALID_DATE;
+    return t("subscriptionForm.errors.invalidDate");
   }
 
   if (paidThrough < startedOn) {
-    return PAID_THROUGH_BEFORE_START;
+    return t("subscriptionForm.errors.paidThroughBeforeStart");
   }
 
   return undefined;
 };
 
 // A closed subscription cannot start after its end: the API refuses `endedOn < startedOn`.
-const endedOnErrorFor = (startedOn: string, saved: Subscription | null): string | undefined => {
+const endedOnErrorFor = (
+  startedOn: string,
+  saved: Subscription | null,
+  t: SubscriptionsT,
+): string | undefined => {
   const endedOn = saved?.endedOn ?? null;
 
   if (endedOn !== null && endedOn < startedOn) {
-    return "La chiusura non può essere prima dell'inizio.";
+    return t("subscriptionForm.errors.endedBeforeStart");
   }
 
   return undefined;

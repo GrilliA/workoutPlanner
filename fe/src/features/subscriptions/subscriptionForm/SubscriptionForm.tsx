@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { pickSupportedLanguage } from "@shared/i18n";
 import {
   saveCoachClientSubscription,
   useMutation,
@@ -32,8 +34,6 @@ import {
 import { offerLabel } from "../mappers/subscriptionSummary";
 import "./style.css";
 
-const SAVE_ERROR = "Impossibile salvare l'abbonamento";
-
 type SubscriptionFormProps = {
   athleteId: number;
   /** undefined while the price list loads or after it failed. */
@@ -59,27 +59,29 @@ export function SubscriptionForm({
   onCancel,
   onWriteError,
 }: SubscriptionFormProps) {
+  const { t, i18n } = useTranslation("subscriptions");
+  const language = pickSupportedLanguage([i18n.language]);
   const isEditing = saved !== null;
   const [draft, setDraft] = useState<SubscriptionDraft>(() =>
-    saved === null ? newSubscriptionDraft(today) : draftFromSubscription(saved),
+    saved === null ? newSubscriptionDraft(today) : draftFromSubscription(saved, language),
   );
   const [errors, setErrors] = useState<SubscriptionDraftErrors>({});
 
   const save = useMutation({
     mutationFn: (input: SubscriptionInput) => saveCoachClientSubscription(athleteId, input),
     onSuccess: (detail) => {
-      toast.success(isEditing ? "Abbonamento aggiornato" : "Abbonamento creato");
+      toast.success(isEditing ? t("subscriptionForm.updated") : t("subscriptionForm.created"));
       onSaved(detail);
     },
-    onError: (error) => onWriteError(error, SAVE_ERROR),
+    onError: (error) => onWriteError(error, t("subscriptionForm.saveFailed")),
   });
 
   const offerList = offers ?? [];
   const offerOptions = offerChoices(offerList, saved?.offerId ?? null).map((offer) => ({
     value: String(offer.id),
-    label: offerLabel(offer),
+    label: offerLabel(offer, t),
   }));
-  const validation = validateSubscriptionDraft(draft, offerList, saved);
+  const validation = validateSubscriptionDraft(draft, offerList, saved, t);
   const pendingChanges = saved !== null && validation.ok ? subscriptionChanges(saved, validation.value) : {};
   const isRevisionWarningShown =
     saved !== null &&
@@ -115,9 +117,12 @@ export function SubscriptionForm({
     save.mutate(pendingChanges);
   };
 
-  const title = isEditing ? "Modifica abbonamento" : "Nuovo abbonamento";
-  const submitLabel = isEditing ? "Salva" : "Crea abbonamento";
-  const offerPlaceholder = offers === undefined ? "Listino non disponibile" : "Scegli un'offerta";
+  const title = isEditing ? t("subscriptionForm.editTitle") : t("subscriptionForm.newTitle");
+  const submitLabel = isEditing ? t("subscriptionForm.save") : t("subscriptionForm.create");
+  const offerPlaceholder =
+    offers === undefined
+      ? t("subscriptionForm.offersUnavailable")
+      : t("subscriptionForm.offerPlaceholder");
 
   return (
     <section className="subscription-form" aria-labelledby="subscription-form-title">
@@ -128,7 +133,7 @@ export function SubscriptionForm({
       <form className="fields" noValidate onSubmit={handleSubmit}>
         <Select
           id="subscription-offer"
-          label="Offerta"
+          label={t("subscriptionForm.offer")}
           value={draft.offerId}
           options={offerOptions}
           placeholder={offerPlaceholder}
@@ -139,16 +144,16 @@ export function SubscriptionForm({
 
         <Input
           id="subscription-price"
-          label="Prezzo concordato (€)"
+          label={t("subscriptionForm.agreedPrice")}
           inputMode="decimal"
-          value={draftPriceText(draft, offerList)}
+          value={draftPriceText(draft, offerList, language)}
           onChange={(event) => changeDraft({ priceText: event.target.value })}
           error={errors.price}
         />
 
         <Input
           id="subscription-started-on"
-          label="Inizio"
+          label={t("subscriptionForm.startedOn")}
           type="date"
           value={draft.startedOn}
           onChange={(event) => changeDraft({ startedOn: event.target.value })}
@@ -158,35 +163,35 @@ export function SubscriptionForm({
         {isEditing ? (
           <Input
             id="subscription-paid-through"
-            label="Pagato fino al"
+            label={t("subscriptionForm.paidThrough")}
             type="date"
             value={saved.paidThrough}
             readOnly
-            helper="Si sposta solo con pagamenti e pause"
+            helper={t("subscriptionForm.paidThroughFixedHelper")}
             error={errors.paidThrough}
           />
         ) : (
           <Input
             id="subscription-paid-through"
-            label="Pagato fino al"
+            label={t("subscriptionForm.paidThrough")}
             type="date"
             min={draft.startedOn}
             value={draftPaidThrough(draft)}
             onChange={(event) => changeDraft({ paidThrough: event.target.value })}
-            helper="Lascia uguale all'inizio se non ha ancora pagato"
+            helper={t("subscriptionForm.paidThroughHelper")}
             error={errors.paidThrough}
           />
         )}
 
         {isRevisionWarningShown ? (
           <p className="warning" role="alert">
-            Dopo questa modifica non potrai più annullare l&apos;ultimo pagamento o la pausa.
+            {t("subscriptionForm.revisionWarning")}
           </p>
         ) : null}
 
         <div className="actions">
           <Button variant="ghost" onClick={onCancel} disabled={save.isPending}>
-            Annulla
+            {t("subscriptionForm.cancel")}
           </Button>
           <Button type="submit" variant="primary" loading={save.isPending}>
             {submitLabel}

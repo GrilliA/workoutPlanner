@@ -14,18 +14,18 @@ import {
 } from "./subscriptionValidation";
 
 const today = "2026-10-22";
-const invalid = (error: string) => ({ ok: false, error });
+const invalid = (error: string, code: string) => ({ ok: false, error, code });
 
 describe("request body", () => {
   it("must be a JSON object", () => {
     const notObjects = [undefined, null, [], 5, "text", true];
 
     for (const body of notObjects) {
-      assert.deepEqual(validateOfferInput(body), invalid("Invalid request body"));
-      assert.deepEqual(validateOfferPatch(body), invalid("Invalid request body"));
-      assert.deepEqual(validateSubscriptionInput(body), invalid("Invalid request body"));
-      assert.deepEqual(validatePaymentInput(body, today), invalid("Invalid request body"));
-      assert.deepEqual(validatePauseInput(body, today), invalid("Invalid request body"));
+      assert.deepEqual(validateOfferInput(body), invalid("Invalid request body", "subscriptions.invalidRequest"));
+      assert.deepEqual(validateOfferPatch(body), invalid("Invalid request body", "subscriptions.invalidRequest"));
+      assert.deepEqual(validateSubscriptionInput(body), invalid("Invalid request body", "subscriptions.invalidRequest"));
+      assert.deepEqual(validatePaymentInput(body, today), invalid("Invalid request body", "subscriptions.invalidRequest"));
+      assert.deepEqual(validatePauseInput(body, today), invalid("Invalid request body", "subscriptions.invalidRequest"));
     }
   });
 });
@@ -59,38 +59,38 @@ describe("validateOfferInput", () => {
   });
 
   it("rejects each field out of its rule", () => {
-    assert.deepEqual(validateOfferInput({ ...offer, name: "   " }), invalid("name is required"));
+    assert.deepEqual(validateOfferInput({ ...offer, name: "   " }), invalid("name is required", "subscriptions.nameRequired"));
     assert.deepEqual(
       validateOfferInput({ ...offer, name: "x".repeat(101) }),
-      invalid("name must be at most 100 characters"),
+      invalid("name must be at most 100 characters", "subscriptions.nameTooLong"),
     );
     assert.deepEqual(
       validateOfferInput({ ...offer, name: "Coaching\u0000mensile" }),
-      invalid("name must not contain a NUL character"),
+      invalid("name must not contain a NUL character", "subscriptions.invalidText"),
     );
     assert.deepEqual(
       validateOfferPatch({ name: "Coaching\u0000mensile" }),
-      invalid("name must not contain a NUL character"),
+      invalid("name must not contain a NUL character", "subscriptions.invalidText"),
     );
     assert.deepEqual(
       validateOfferInput({ ...offer, priceCents: 1_000_001 }),
-      invalid("priceCents must be an integer between 0 and 1000000"),
+      invalid("priceCents must be an integer between 0 and 1000000", "subscriptions.amountRange"),
     );
     assert.deepEqual(
       validateOfferInput({ ...offer, priceCents: "8000" }),
-      invalid("priceCents must be an integer between 0 and 1000000"),
+      invalid("priceCents must be an integer between 0 and 1000000", "subscriptions.amountRange"),
     );
     assert.deepEqual(
       validateOfferInput({ ...offer, periodUnit: "year" }),
-      invalid("periodUnit must be month or week"),
+      invalid("periodUnit must be month or week", "subscriptions.periodRange"),
     );
     assert.deepEqual(
       validateOfferInput({ ...offer, periodCount: 53 }),
-      invalid("periodCount must be an integer between 1 and 52"),
+      invalid("periodCount must be an integer between 1 and 52", "subscriptions.periodRange"),
     );
     assert.deepEqual(
       validateOfferInput({ ...offer, isRecurring: null }),
-      invalid("isRecurring must be a boolean"),
+      invalid("isRecurring must be a boolean", "subscriptions.invalidRequest"),
     );
   });
 });
@@ -111,32 +111,32 @@ describe("validateOfferPatch", () => {
   });
 
   it("needs at least one known field", () => {
-    assert.deepEqual(validateOfferPatch({ color: "red" }), invalid("At least one field is required"));
+    assert.deepEqual(validateOfferPatch({ color: "red" }), invalid("At least one field is required", "subscriptions.noFields"));
   });
 
   it("rejects a non-boolean archived", () => {
-    assert.deepEqual(validateOfferPatch({ archived: "yes" }), invalid("archived must be a boolean"));
+    assert.deepEqual(validateOfferPatch({ archived: "yes" }), invalid("archived must be a boolean", "subscriptions.invalidRequest"));
   });
 });
 
 describe("validateSubscriptionInput", () => {
   it("checks shape and ranges", () => {
-    assert.deepEqual(validateSubscriptionInput({ offerId: 0 }), invalid("Invalid offer id"));
+    assert.deepEqual(validateSubscriptionInput({ offerId: 0 }), invalid("Invalid offer id", "subscriptions.invalidOfferId"));
     assert.deepEqual(
       validateSubscriptionInput({ agreedPriceCents: -1 }),
-      invalid("agreedPriceCents must be an integer between 0 and 1000000"),
+      invalid("agreedPriceCents must be an integer between 0 and 1000000", "subscriptions.amountRange"),
     );
     assert.deepEqual(
       validateSubscriptionInput({ startedOn: "2026-02-30" }),
-      invalid("startedOn must be YYYY-MM-DD"),
+      invalid("startedOn must be YYYY-MM-DD", "subscriptions.invalidDate"),
     );
     assert.deepEqual(
       validateSubscriptionInput({ paidThrough: "2100-01-01" }),
-      invalid("paidThrough must be YYYY-MM-DD"),
+      invalid("paidThrough must be YYYY-MM-DD", "subscriptions.invalidDate"),
     );
     assert.deepEqual(
       validateSubscriptionInput({ endedOn: "1999-12-31" }),
-      invalid("endedOn must be YYYY-MM-DD or null"),
+      invalid("endedOn must be YYYY-MM-DD or null", "subscriptions.invalidDate"),
     );
   });
 
@@ -161,8 +161,8 @@ describe("validateSubscriptionInput", () => {
 
 describe("validateNewSubscription", () => {
   it("requires offerId and startedOn", () => {
-    assert.deepEqual(validateNewSubscription({}), invalid("offerId is required"));
-    assert.deepEqual(validateNewSubscription({ offerId: 3 }), invalid("startedOn must be YYYY-MM-DD"));
+    assert.deepEqual(validateNewSubscription({}), invalid("offerId is required", "subscriptions.offerIdRequired"));
+    assert.deepEqual(validateNewSubscription({ offerId: 3 }), invalid("startedOn must be YYYY-MM-DD", "subscriptions.invalidDate"));
   });
 
   it("starts paid through the start day and open", () => {
@@ -181,11 +181,11 @@ describe("validateNewSubscription", () => {
   it("rejects dates before the start", () => {
     assert.deepEqual(
       validateNewSubscription({ offerId: 3, startedOn: "2026-09-17", paidThrough: "2026-09-16" }),
-      invalid("paidThrough must be on or after startedOn"),
+      invalid("paidThrough must be on or after startedOn", "subscriptions.paidThroughBeforeStart"),
     );
     assert.deepEqual(
       validateNewSubscription({ offerId: 3, startedOn: "2026-09-17", endedOn: "2026-09-16" }),
-      invalid("endedOn must be on or after startedOn"),
+      invalid("endedOn must be on or after startedOn", "subscriptions.endedBeforeStart"),
     );
   });
 });
@@ -194,13 +194,13 @@ describe("validateSubscriptionUpdate", () => {
   const saved = { startedOn: "2026-09-17", paidThrough: "2026-10-17", endedOn: "2026-10-20" };
 
   it("needs at least one known field", () => {
-    assert.deepEqual(validateSubscriptionUpdate({}, saved), invalid("At least one field is required"));
+    assert.deepEqual(validateSubscriptionUpdate({}, saved), invalid("At least one field is required", "subscriptions.noFields"));
   });
 
   it("accepts paidThrough only when it is the saved value", () => {
     assert.deepEqual(
       validateSubscriptionUpdate({ paidThrough: "2026-11-17" }, saved),
-      invalid("paidThrough cannot be changed after creation"),
+      invalid("paidThrough cannot be changed after creation", "subscriptions.paidThroughFixed"),
     );
     assert.equal(validateSubscriptionUpdate({ paidThrough: "2026-10-17" }, saved).ok, true);
   });
@@ -208,11 +208,11 @@ describe("validateSubscriptionUpdate", () => {
   it("checks the dates with the body over the saved values", () => {
     assert.deepEqual(
       validateSubscriptionUpdate({ startedOn: "2026-10-18" }, saved),
-      invalid("paidThrough must be on or after startedOn"),
+      invalid("paidThrough must be on or after startedOn", "subscriptions.paidThroughBeforeStart"),
     );
     assert.deepEqual(
       validateSubscriptionUpdate({ endedOn: "2026-09-01" }, saved),
-      invalid("endedOn must be on or after startedOn"),
+      invalid("endedOn must be on or after startedOn", "subscriptions.endedBeforeStart"),
     );
   });
 
@@ -248,39 +248,39 @@ describe("validatePaymentInput", () => {
   it("rejects each field out of its rule", () => {
     assert.deepEqual(
       validatePaymentInput({ ...payment, amountCents: 1.5 }, today),
-      invalid("amountCents must be an integer between 0 and 1000000"),
+      invalid("amountCents must be an integer between 0 and 1000000", "subscriptions.amountRange"),
     );
     assert.deepEqual(
       validatePaymentInput({ ...payment, paidOn: "22/10/2026" }, today),
-      invalid("paidOn must be YYYY-MM-DD"),
+      invalid("paidOn must be YYYY-MM-DD", "subscriptions.invalidDate"),
     );
     assert.deepEqual(
       validatePaymentInput({ ...payment, paidOn: "2026-10-23" }, today),
-      invalid("paidOn must not be in the future"),
+      invalid("paidOn must not be in the future", "subscriptions.paidOnInFuture"),
     );
     assert.deepEqual(
       validatePaymentInput({ ...payment, method: "card" }, today),
-      invalid("method must be one of cash, bank_transfer, satispay, paypal, other"),
+      invalid("method must be one of cash, bank_transfer, satispay, paypal, other", "subscriptions.paymentMethod"),
     );
     assert.deepEqual(
       validatePaymentInput({ ...payment, periods: 13 }, today),
-      invalid("periods must be an integer between 1 and 12"),
+      invalid("periods must be an integer between 1 and 12", "subscriptions.paymentPeriodsRange"),
     );
     assert.deepEqual(
       validatePaymentInput({ ...payment, start: "today" }, today),
-      invalid("start must be paid_through or paid_on"),
+      invalid("start must be paid_through or paid_on", "subscriptions.paymentStart"),
     );
     assert.deepEqual(
       validatePaymentInput({ ...payment, note: 5 }, today),
-      invalid("note must be a string or null"),
+      invalid("note must be a string or null", "subscriptions.invalidRequest"),
     );
     assert.deepEqual(
       validatePaymentInput({ ...payment, note: "x".repeat(501) }, today),
-      invalid("note must be at most 500 characters"),
+      invalid("note must be at most 500 characters", "subscriptions.noteTooLong"),
     );
     assert.deepEqual(
       validatePaymentInput({ ...payment, note: "prima\u0000dopo" }, today),
-      invalid("note must not contain a NUL character"),
+      invalid("note must not contain a NUL character", "subscriptions.invalidText"),
     );
   });
 });
@@ -327,16 +327,16 @@ describe("validatePaymentPreviewQuery", () => {
     for (const periods of notDigits) {
       assert.deepEqual(
         validatePaymentPreviewQuery({ paidOn: today, periods }, today),
-        invalid("periods must be an integer between 1 and 12"),
+        invalid("periods must be an integer between 1 and 12", "subscriptions.paymentPeriodsRange"),
       );
     }
   });
 
   it("requires a paidOn that is not in the future", () => {
-    assert.deepEqual(validatePaymentPreviewQuery({}, today), invalid("paidOn must be YYYY-MM-DD"));
+    assert.deepEqual(validatePaymentPreviewQuery({}, today), invalid("paidOn must be YYYY-MM-DD", "subscriptions.invalidDate"));
     assert.deepEqual(
       validatePaymentPreviewQuery({ paidOn: "2026-10-23" }, today),
-      invalid("paidOn must not be in the future"),
+      invalid("paidOn must not be in the future", "subscriptions.paidOnInFuture"),
     );
   });
 });
@@ -352,19 +352,19 @@ describe("validatePauseInput", () => {
   it("rejects dates out of rule", () => {
     assert.deepEqual(
       validatePauseInput({ startsOn: "2026-11-1", endsOn: "2026-11-30" }, today),
-      invalid("startsOn must be YYYY-MM-DD"),
+      invalid("startsOn must be YYYY-MM-DD", "subscriptions.invalidDate"),
     );
     assert.deepEqual(
       validatePauseInput({ startsOn: "2026-11-01" }, today),
-      invalid("endsOn must be YYYY-MM-DD"),
+      invalid("endsOn must be YYYY-MM-DD", "subscriptions.invalidDate"),
     );
     assert.deepEqual(
       validatePauseInput({ startsOn: "2026-11-30", endsOn: "2026-11-01" }, today),
-      invalid("endsOn must be on or after startsOn"),
+      invalid("endsOn must be on or after startsOn", "subscriptions.pauseEndBeforeStart"),
     );
     assert.deepEqual(
       validatePauseInput({ startsOn: "2026-09-20", endsOn: "2026-09-30" }, today),
-      invalid("startsOn must be at most 31 days ago"),
+      invalid("startsOn must be at most 31 days ago", "subscriptions.pauseStartTooOld"),
     );
   });
 
@@ -372,7 +372,7 @@ describe("validatePauseInput", () => {
     assert.equal(validatePauseInput({ startsOn: "2026-11-01", endsOn: "2027-04-29" }, today).ok, true);
     assert.deepEqual(
       validatePauseInput({ startsOn: "2026-11-01", endsOn: "2027-04-30" }, today),
-      invalid("Pause must be at most 180 days"),
+      invalid("Pause must be at most 180 days", "subscriptions.pauseTooLong"),
     );
   });
 });

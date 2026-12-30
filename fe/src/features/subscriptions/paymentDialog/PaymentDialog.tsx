@@ -1,4 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent, type SyntheticEvent } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+import { pickSupportedLanguage, type Language } from "@shared/i18n";
 import {
   ApiError,
   getCoachClientPaymentPreview,
@@ -23,7 +26,6 @@ import {
   MAX_PAYMENT_PERIODS,
   MIN_PAYMENT_PERIODS,
   PAYMENT_METHODS,
-  PAYMENT_METHOD_LABELS,
   chosenPaymentOption,
   doesCoverageCrossPause,
   paidOnError,
@@ -32,8 +34,6 @@ import {
 import "./style.css";
 
 const MAX_NOTE_LENGTH = 500;
-const RECORD_ERROR = "Impossibile registrare il pagamento";
-const PREVIEW_ERROR = "Impossibile calcolare la nuova scadenza";
 
 type PaymentDraft = {
   periods: number;
@@ -65,17 +65,17 @@ type PaymentDialogProps = {
   onWriteError: (error: ApiError, fallback: string) => void;
 };
 
-const START_LABELS: Record<PaymentStart, string> = {
-  paid_through: "Dalla fine del periodo pagato",
-  paid_on: "Dal giorno del pagamento",
-};
-
-const coverageSentence = (option: PaymentOption): string => {
+const coverageSentence = (
+  option: PaymentOption,
+  t: TFunction<"subscriptions">,
+  language: Language,
+): string => {
   if (option.start === "paid_on") {
-    return "Il nuovo periodo riparte dal giorno del pagamento.";
+    return t("payment.coverage.paidOn");
   }
 
-  return `Il nuovo periodo parte ${withDatePreposition("dal", option.coversFrom)}, la fine di quello già pagato, anche se il pagamento arriva in ritardo.`;
+  const date = withDatePreposition("dal", option.coversFrom, { language });
+  return t("payment.coverage.paidThrough", { date });
 };
 
 /** Mounted only while open, so every opening starts from a fresh draft. */
@@ -90,6 +90,8 @@ export function PaymentDialog({
   onClose,
   onWriteError,
 }: PaymentDialogProps) {
+  const { t, i18n } = useTranslation("subscriptions");
+  const language = pickSupportedLanguage([i18n.language]);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const subtitleId = useId();
@@ -126,7 +128,7 @@ export function PaymentDialog({
     };
   }, []);
 
-  const paidOnProblem = paidOnError(draft.paidOn, today);
+  const paidOnProblem = paidOnError(draft.paidOn, today, t);
 
   // A new key aborts the request still in flight, so a late answer never wins.
   const preview = useQuery({
@@ -144,20 +146,20 @@ export function PaymentDialog({
     },
     throwOnError: false,
     onError: (error) => {
-      toast.error(ApiError.messageFrom(error, PREVIEW_ERROR));
+      toast.error(ApiError.messageFrom(error, t("payment.previewFailed")));
     },
   });
 
   const record = useMutation({
     mutationFn: (input: PaymentInput) => recordCoachClientPayment(athleteId, input),
     onSuccess: (recorded) => onRecorded(recorded.subscription),
-    onError: (error) => onWriteError(error, RECORD_ERROR),
+    onError: (error) => onWriteError(error, t("payment.recordFailed")),
   });
 
   const previewData = preview.data ?? null;
   const option = previewData === null ? null : chosenPaymentOption(previewData, draft.start);
   const suggestedAmountText =
-    previewData === null ? "" : formatCentsAsInput(previewData.suggestedAmountCents);
+    previewData === null ? "" : formatCentsAsInput(previewData.suggestedAmountCents, language);
   const amountText = draft.amountText ?? suggestedAmountText;
   const amount = parseEurosToCents(amountText);
   const isCoverageShown = option !== null && !preview.isPending;
@@ -165,10 +167,10 @@ export function PaymentDialog({
   const isPreviewMissing = paidOnProblem === null && !preview.isPending && option === null;
   const isPauseCrossed =
     isCoverageShown && activePause !== null && doesCoverageCrossPause(option, activePause);
-  const amountHelper = previewData?.isSuggestedAmountCapped
-    ? "Importo suggerito limitato a 10.000 €"
-    : undefined;
-  const submitLabel = amount.ok ? `Registra ${formatEuros(amount.cents)}` : "Registra";
+  const amountHelper = previewData?.isSuggestedAmountCapped ? t("payment.amountCapped") : undefined;
+  const submitLabel = amount.ok
+    ? t("payment.submitAmount", { amount: formatEuros(amount.cents, language) })
+    : t("payment.submit");
   const canSubmit = isCoverageShown && paidOnProblem === null;
 
   const changeDraft = (changes: Partial<PaymentDraft>) => {
@@ -193,8 +195,8 @@ export function PaymentDialog({
     event.preventDefault();
 
     const nextErrors: PaymentDraftErrors = {
-      amount: amount.ok ? undefined : amount.error,
-      method: draft.method === null ? "Scegli il metodo di pagamento." : undefined,
+      amount: amount.ok ? undefined : t(`amount.${amount.error}`),
+      method: draft.method === null ? t("payment.errors.methodRequired") : undefined,
     };
     setErrors(nextErrors);
 
@@ -226,7 +228,7 @@ export function PaymentDialog({
         <header className="header">
           <div>
             <h2 id={titleId} className="title">
-              Registra pagamento
+              {t("payment.title")}
             </h2>
             <p id={subtitleId} className="subtitle">
               {subtitle}
@@ -235,7 +237,7 @@ export function PaymentDialog({
           <button
             type="button"
             className="close"
-            aria-label="Chiudi"
+            aria-label={t("payment.close")}
             onClick={onClose}
             disabled={record.isPending}
           >
@@ -245,14 +247,14 @@ export function PaymentDialog({
 
         <div className="periods">
           <span id={periodsLabelId} className="field-label">
-            {paymentPeriodsLabel(subscription)}
+            {paymentPeriodsLabel(subscription, t)}
           </span>
           {/* SVGs, not "+" and "−" glyphs: the font draws the glyphs off their line box centre. */}
           <div className="stepper" role="group" aria-labelledby={periodsLabelId}>
             <button
               type="button"
               className="step"
-              aria-label="Un periodo in meno"
+              aria-label={t("payment.fewerPeriods")}
               disabled={draft.periods <= MIN_PAYMENT_PERIODS}
               onClick={() => changePeriods(draft.periods - 1)}
             >
@@ -272,7 +274,7 @@ export function PaymentDialog({
             <button
               type="button"
               className="step"
-              aria-label="Un periodo in più"
+              aria-label={t("payment.morePeriods")}
               disabled={draft.periods >= MAX_PAYMENT_PERIODS}
               onClick={() => changePeriods(draft.periods + 1)}
             >
@@ -292,7 +294,7 @@ export function PaymentDialog({
         <div className="row">
           <Input
             id={amountId}
-            label="Importo (€)"
+            label={t("payment.amount")}
             inputMode="decimal"
             value={amountText}
             onChange={(event) => changeDraft({ amountText: event.target.value })}
@@ -301,7 +303,7 @@ export function PaymentDialog({
           />
           <Input
             id={paidOnId}
-            label="Pagato il"
+            label={t("payment.paidOn")}
             type="date"
             max={today}
             value={draft.paidOn}
@@ -312,7 +314,7 @@ export function PaymentDialog({
 
         {isPreviewLoading ? (
           <div className="coverage" role="status">
-            <span className="sr-only">Calcolo della nuova scadenza…</span>
+            <span className="sr-only">{t("payment.previewLoading")}</span>
             <Skeleton variant="text" width="40%" />
             <Skeleton variant="text" width="70%" />
           </div>
@@ -320,14 +322,14 @@ export function PaymentDialog({
 
         {isPreviewMissing ? (
           <p className="coverage" role="status">
-            Nuova scadenza non disponibile: cambia la data o i periodi per riprovare.
+            {t("payment.previewMissing")}
           </p>
         ) : null}
 
         {isCoverageShown && previewData !== null ? (
           <>
             <fieldset className="starts">
-              <legend className="field-label">Da quando parte</legend>
+              <legend className="field-label">{t("payment.startsLegend")}</legend>
               {previewData.options.map((candidate) => (
                 <label
                   key={candidate.start}
@@ -343,12 +345,17 @@ export function PaymentDialog({
                   />
                   <span className="start-text">
                     <span className="start-label">
-                      {START_LABELS[candidate.start]} ({formatLongDate(candidate.coversFrom)})
+                      {t("payment.startLabel", {
+                        start: t(`payment.starts.${candidate.start}`),
+                        date: formatLongDate(candidate.coversFrom, language),
+                      })}
                     </span>
                     <span className="start-detail">
                       {candidate.isAllowed
-                        ? `fino ${withDatePreposition("al", candidate.coversTo)}`
-                        : "accorcerebbe il periodo già pagato"}
+                        ? t("payment.coversTo", {
+                            date: withDatePreposition("al", candidate.coversTo, { language }),
+                          })
+                        : t("payment.wouldShorten")}
                     </span>
                   </span>
                 </label>
@@ -356,29 +363,32 @@ export function PaymentDialog({
             </fieldset>
 
             <div className="coverage" role="status">
-              <span className="field-label">Pagato fino al</span>
+              <span className="field-label">{t("payment.paidThrough")}</span>
               <p className="change">
-                <s className="old">{formatLongDate(subscription.paidThrough)}</s>
+                <s className="old">{formatLongDate(subscription.paidThrough, language)}</s>
                 <span className="arrow" aria-hidden="true">
                   →
                 </span>
-                <span className="sr-only">diventa</span>
-                <strong className="new">{formatLongDate(option.coversTo)}</strong>
+                <span className="sr-only">{t("payment.becomes")}</span>
+                <strong className="new">{formatLongDate(option.coversTo, language)}</strong>
               </p>
-              <p className="sentence">{coverageSentence(option)}</p>
+              <p className="sentence">{coverageSentence(option, t, language)}</p>
             </div>
           </>
         ) : null}
 
         {isPauseCrossed && activePause !== null ? (
           <p className="pause-warning" role="alert">
-            {`Questa copertura attraversa la pausa ${withDatePreposition("dal", activePause.startsOn)} ${withDatePreposition("al", activePause.endsOn)}: i giorni pagati che cadono nella pausa non vengono recuperati. Per recuperarli: annulla la pausa, registra il pagamento, poi rimetti la pausa.`}
+            {t("payment.pauseWarning", {
+              from: withDatePreposition("dal", activePause.startsOn, { language }),
+              to: withDatePreposition("al", activePause.endsOn, { language }),
+            })}
           </p>
         ) : null}
 
         <div className="methods">
           <span id={methodLabelId} className="field-label">
-            Metodo
+            {t("payment.method")}
           </span>
           <div className="method-list" role="group" aria-labelledby={methodLabelId}>
             {PAYMENT_METHODS.map((method) => (
@@ -389,7 +399,7 @@ export function PaymentDialog({
                 aria-pressed={draft.method === method}
                 onClick={() => changeDraft({ method })}
               >
-                {PAYMENT_METHOD_LABELS[method]}
+                {t(`payment.methods.${method}`)}
               </button>
             ))}
           </div>
@@ -402,14 +412,14 @@ export function PaymentDialog({
 
         <div className="note">
           <label htmlFor={noteId} className="field-label">
-            Nota (facoltativa)
+            {t("payment.note")}
           </label>
           <textarea
             id={noteId}
             className="input-base"
             rows={2}
             maxLength={MAX_NOTE_LENGTH}
-            placeholder="Es. pagato in palestra"
+            placeholder={t("payment.notePlaceholder")}
             value={draft.note}
             onChange={(event) => changeDraft({ note: event.target.value })}
             aria-describedby={noteCountId}
@@ -421,7 +431,7 @@ export function PaymentDialog({
 
         <footer className="footer">
           <Button variant="ghost" size="lg" onClick={onClose} disabled={record.isPending}>
-            Annulla
+            {t("payment.cancel")}
           </Button>
           <Button
             type="submit"

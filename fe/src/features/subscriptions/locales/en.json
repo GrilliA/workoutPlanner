@@ -1,0 +1,289 @@
+{
+  "billing": {
+    "duration": {
+      "month_one": "{{count}} month",
+      "month_other": "{{count}} months",
+      "week_one": "{{count}} week",
+      "week_other": "{{count}} weeks"
+    },
+    "every": {
+      "month": "every month",
+      "week": "every week",
+      "months": "every {{count}} months",
+      "weeks": "every {{count}} weeks"
+    },
+    "schedule": {
+      "month": "Every month",
+      "week": "Every week",
+      "months": "Every {{count}} months",
+      "weeks": "Every {{count}} weeks"
+    },
+    "recurring": "Recurring",
+    "oneOff": "One-off"
+  },
+  "amount": {
+    "empty": "Enter an amount.",
+    "format": "Write the amount in euros, with at most 2 decimals (e.g. 80 or 80.50).",
+    "range": "The amount must be between €0 and €10,000."
+  },
+  "card": {
+    "title": "Subscription",
+    "edit": "Edit",
+    "paidThrough": "Paid through",
+    "offer": "Offer",
+    "agreedPrice": "Agreed price",
+    "agreedPriceValue": "{{price}} {{every}}",
+    "listPrice": "list price {{price}}",
+    "renewal": "Renewal",
+    "clientSince": "Client since",
+    "clientSinceWithTotal": "{{months}} · {{total}} in total"
+  },
+  "summary": {
+    "daysLeft": {
+      "future": "in {{count}} days",
+      "tomorrow": "tomorrow",
+      "today": "expires today",
+      "yesterday": "expired 1 day ago",
+      "past": "expired {{count}} days ago"
+    },
+    "status": {
+      "active": "Up to date",
+      "expiring": "Expiring",
+      "expired": "Expired",
+      "paused": "Paused",
+      "ended": "Closed",
+      "pausedUntil": "Paused until {{date}}",
+      "none": "No subscription"
+    },
+    "offerGone": "Offer no longer available",
+    "archivedOffer": "{{name}} (archived)",
+    "months": {
+      "none": "less than a month",
+      "count_one": "{{count}} month",
+      "count_other": "{{count}} months"
+    }
+  },
+  "empty": {
+    "title": "No subscription",
+    "message": "{{clientName}} has no subscription yet. Choose an offer to keep track of payments.",
+    "create": "Create subscription",
+    "createOfferFirst": "Create an offer in the price list first"
+  },
+  "offerTable": {
+    "offer": "Offer",
+    "price": "Price",
+    "duration": "Length",
+    "renewal": "Renewal",
+    "actions": "Actions",
+    "edit": "Edit",
+    "editNamed": "Edit {{name}}",
+    "archive": "Archive",
+    "restore": "Restore",
+    "toggleNamed": "{{action}} {{name}}",
+    "toggling": "{{action}}…"
+  },
+  "offerForm": {
+    "newTitle": "New offer",
+    "editTitle": "Edit offer",
+    "name": "Name",
+    "namePlaceholder": "E.g. Coaching + nutrition",
+    "price": "Price (€)",
+    "duration": "Length",
+    "unit": "Unit",
+    "months": "Months",
+    "weeks": "Weeks",
+    "renewal": "Renewal",
+    "add": "Add offer",
+    "save": "Save",
+    "cancel": "Cancel",
+    "added": "Offer added",
+    "updated": "Offer updated",
+    "addFailed": "Could not add the offer",
+    "saveFailed": "Could not save the offer",
+    "errors": {
+      "nameRequired": "Enter the offer name.",
+      "invalidText": "The text contains an invalid character.",
+      "nameTooLong": "The name can be at most 100 characters.",
+      "periodRange": "The length must be 1 to 52 months or weeks."
+    }
+  },
+  "subscriptionForm": {
+    "newTitle": "New subscription",
+    "editTitle": "Edit subscription",
+    "offer": "Offer",
+    "offerPlaceholder": "Choose an offer",
+    "offersUnavailable": "Price list not available",
+    "agreedPrice": "Agreed price (€)",
+    "startedOn": "Start",
+    "paidThrough": "Paid through",
+    "paidThroughFixedHelper": "It only moves with payments and pauses",
+    "paidThroughHelper": "Leave it equal to the start if they have not paid yet",
+    "revisionWarning": "After this change you will no longer be able to undo the latest payment or the pause.",
+    "create": "Create subscription",
+    "save": "Save",
+    "cancel": "Cancel",
+    "created": "Subscription created",
+    "updated": "Subscription updated",
+    "saveFailed": "Could not save the subscription",
+    "errors": {
+      "offerRequired": "Choose an offer.",
+      "invalidDate": "Invalid date (between 2000 and 2099).",
+      "paidThroughBeforeStart": "“Paid through” can't be before the start.",
+      "endedBeforeStart": "The end can't be before the start."
+    }
+  },
+  "pause": {
+    "newTitle": "Pause",
+    "hint": "For holidays or an injury. The program does not change.",
+    "datesLegend": "Pause dates",
+    "from": "From",
+    "to": "To",
+    "submit": "Pause",
+    "created": "Pause recorded",
+    "createFailed": "Could not record the pause",
+    "invalidDate": "Invalid date (between 2000 and 2099).",
+    "endedWarning": "A pause that has already ended can't be removed.",
+    "activeTitle": "Pause",
+    "scheduled": "Pause scheduled from {{from}} to {{to}}",
+    "pausedUntil": "Paused until {{to}}",
+    "cancel": "Cancel pause",
+    "end": "End pause",
+    "cancelled": "Pause cancelled",
+    "ended": "Pause ended",
+    "removeFailed": "Could not remove the pause",
+    "confirmTitle": "{{action}}?",
+    "confirmCancel": "The pause is cancelled and “paid through” goes back to what it was.",
+    "confirmEnd": "The pause ends yesterday ({{date}}). The unused days are given back.",
+    "back": "Back",
+    "notRemovable": "It can no longer be removed: something else was recorded after it. Undo the latest change first.",
+    "preview": {
+      "length_one": "A {{count}}-day pause.",
+      "length_other": "A {{count}}-day pause.",
+      "unchanged": "{{length}} “Paid through” stays at {{date}}: it had already expired when the pause started.",
+      "moves": "{{length}} “Paid through” moves from {{from}} to {{to}}."
+    },
+    "errors": {
+      "endBeforeStart": "The end of the pause can't be before its start.",
+      "startTooOld": "A pause can start at most 31 days ago.",
+      "tooLong": "A pause can last at most 180 days.",
+      "beforeSubscription": "A pause can't start before the subscription."
+    }
+  },
+  "end": {
+    "title": "Close subscription",
+    "endedOn": "Closing date",
+    "submit": "Close subscription",
+    "confirmTitle": "Close the subscription?",
+    "confirmMessage": "The subscription closes on {{date}}: from that day you can't record payments or pauses. You can resume it whenever you want.",
+    "back": "Back",
+    "sectionLabel": "Closing",
+    "endsOn": "Ends on {{date}}",
+    "endedOnText": "Closed on {{date}}",
+    "resume": "Resume",
+    "resumed": "Subscription resumed",
+    "closed": "Subscription closed",
+    "saveFailed": "Could not update the subscription",
+    "errors": {
+      "invalidDate": "Invalid date (between 2000 and 2099).",
+      "beforeStart": "The end can't be before the start."
+    }
+  },
+  "payment": {
+    "methods": {
+      "cash": "Cash",
+      "bank_transfer": "Bank transfer",
+      "satispay": "Satispay",
+      "paypal": "PayPal",
+      "other": "Other"
+    },
+    "periods": {
+      "months": "Months paid",
+      "weeks": "Weeks paid",
+      "longer": "Periods paid ({{duration}} each)"
+    },
+    "errors": {
+      "invalidDate": "Invalid date (between 2000 and 2099).",
+      "paidOnInFuture": "The payment date can't be in the future.",
+      "methodRequired": "Choose the payment method."
+    },
+    "title": "Record payment",
+    "close": "Close",
+    "fewerPeriods": "One period less",
+    "morePeriods": "One period more",
+    "amount": "Amount (€)",
+    "paidOn": "Paid on",
+    "amountCapped": "Suggested amount capped at €10,000",
+    "submit": "Record",
+    "submitAmount": "Record {{amount}}",
+    "cancel": "Cancel",
+    "previewLoading": "Working out the new expiry…",
+    "previewMissing": "New expiry not available: change the date or the periods to try again.",
+    "previewFailed": "Could not work out the new expiry",
+    "recordFailed": "Could not record the payment",
+    "startsLegend": "When it starts",
+    "starts": {
+      "paid_through": "From the end of the paid period",
+      "paid_on": "From the payment day"
+    },
+    "startLabel": "{{start}} ({{date}})",
+    "coversTo": "until {{date}}",
+    "wouldShorten": "would shorten the period already paid",
+    "paidThrough": "Paid through",
+    "becomes": "becomes",
+    "coverage": {
+      "paidOn": "The new period starts again from the payment day.",
+      "paidThrough": "The new period starts on {{date}}, the end of the one already paid, even if the payment arrives late."
+    },
+    "pauseWarning": "This coverage crosses the pause from {{from}} to {{to}}: paid days that fall inside the pause are not given back. To get them back: cancel the pause, record the payment, then pause again.",
+    "method": "Method",
+    "note": "Note (optional)",
+    "notePlaceholder": "E.g. paid at the gym"
+  },
+  "history": {
+    "title": "Payments",
+    "loading": "Loading payments…",
+    "unavailable": "Payments not available.",
+    "none": "No payment recorded",
+    "date": "Date",
+    "amount": "Amount",
+    "method": "Method",
+    "covers": "Covers",
+    "note": "Note",
+    "actions": "Actions",
+    "coverage": "{{from}} – {{to}}",
+    "undo": "Undo",
+    "undoNamed": "Undo the payment of {{date}}",
+    "showAll": "Show all {{count}} payments",
+    "undoTitle": "Undo payment",
+    "undoConfirm": "Undo payment",
+    "back": "Back",
+    "undoMessage": "Undo the payment of {{date}}? “Paid through” goes back to what it was before this payment.",
+    "undone": "Payment undone",
+    "undoFailed": "Could not undo the payment"
+  },
+  "tab": {
+    "clientFallback": "Client",
+    "loading": "Loading…",
+    "clientNotFound": "Client not found",
+    "recordPayment": "Record payment",
+    "endedNotice": "Subscription closed: resume it to record payments or pauses",
+    "paymentRecorded": "Payment recorded · paid through {{date}}",
+    "paymentSubtitle": "{{client}} · {{offer}} · {{price}}",
+    "paymentsFailed": "Could not load the payments",
+    "offersFailed": "Could not load the price list"
+  },
+  "offers": {
+    "eyebrow": "Settings",
+    "title": "Price list",
+    "sectionTitle": "Your offers",
+    "note": "A new price applies to new subscriptions. Existing clients keep the price they agreed.",
+    "loading": "Loading…",
+    "none": "No offers. Create the first one to be able to assign a subscription.",
+    "activeCaption": "Active offers",
+    "archivedTitle": "Archived",
+    "archivedCaption": "Archived offers",
+    "restored": "Offer restored",
+    "archived": "Offer archived",
+    "archiveFailed": "Could not update the offer"
+  }
+}

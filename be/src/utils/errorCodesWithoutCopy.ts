@@ -27,12 +27,13 @@ function hasCopy(copy: TranslationTree, code: string): boolean {
   return typeof node === "string";
 }
 
-/** The codes of `errors` that have no copy in `language`. */
-export function errorCodesWithoutCopy(
-  errors: Readonly<Record<string, ApiErrorBody>>,
-  language: string,
-): string[] {
+/** The codes of these error bodies, for `errorCodesWithoutCopy`. */
+export function codesOf(errors: Readonly<Record<string, ApiErrorBody>>): string[] {
+  return Object.values(errors).map((body) => body.code);
+}
+
+/** The `codes` that have no copy in `language`. */
+export function errorCodesWithoutCopy(codes: readonly string[], language: string): string[] {
   const copy = readErrorCopy(language);
-  const codes = Object.values(errors).map((body) => body.code);
   return codes.filter((code) => !hasCopy(copy, code));
 }

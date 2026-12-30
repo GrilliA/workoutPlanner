@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { pickSupportedLanguage } from "@shared/i18n";
 import { undoCoachClientPayment, useMutation, type ApiError, type Payment } from "@api";
 import { Button } from "@components/button";
 import { ConfirmDialog } from "@components/confirmDialog";
@@ -10,11 +12,9 @@ import {
   isNumberSpokenWithVowel,
   withDatePreposition,
 } from "@utils/romeCalendar";
-import { PAYMENT_METHOD_LABELS } from "../mappers/paymentForm";
 import "./style.css";
 
 const VISIBLE_PAYMENTS = 5;
-const UNDO_ERROR = "Impossibile annullare il pagamento";
 
 type PaymentHistoryProps = {
   athleteId: number;
@@ -40,16 +40,18 @@ export function PaymentHistory({
   onChanged,
   onWriteError,
 }: PaymentHistoryProps) {
+  const { t, i18n } = useTranslation("subscriptions");
+  const language = pickSupportedLanguage([i18n.language]);
   const [isShowingAll, setIsShowingAll] = useState(false);
   const [paymentToUndo, setPaymentToUndo] = useState<Payment | null>(null);
 
   const undo = useMutation({
     mutationFn: (paymentId: number) => undoCoachClientPayment(athleteId, paymentId),
     onSuccess: () => {
-      toast.success("Pagamento annullato");
+      toast.success(t("history.undone"));
       onChanged();
     },
-    onError: (error) => onWriteError(error, UNDO_ERROR),
+    onError: (error) => onWriteError(error, t("history.undoFailed")),
   });
 
   const confirmUndo = () => {
@@ -63,33 +65,36 @@ export function PaymentHistory({
   const undoMessage =
     paymentToUndo === null
       ? ""
-      : `Annullare il pagamento ${withDatePreposition("del", paymentToUndo.paidOn)}? «Pagato fino al» torna com'era prima di questo pagamento.`;
+      : t("history.undoMessage", {
+          date: withDatePreposition("del", paymentToUndo.paidOn, { language }),
+        });
 
   const allPayments = payments ?? [];
   const visiblePayments = isShowingAll ? allPayments : allPayments.slice(0, VISIBLE_PAYMENTS);
   const hiddenCount = allPayments.length - visiblePayments.length;
+  // Italian: "tutti gli 8 pagamenti", "tutti i 9 pagamenti"; English ignores it.
   const showAllArticle = isNumberSpokenWithVowel(allPayments.length) ? "gli" : "i";
 
   return (
     <section className="payment-history" aria-labelledby="payment-history-title">
       <h2 id="payment-history-title" className="title">
-        Pagamenti
+        {t("history.title")}
       </h2>
 
       {isLoading && payments === undefined ? (
         <div className="loading" role="status">
-          <span className="sr-only">Caricamento pagamenti…</span>
+          <span className="sr-only">{t("history.loading")}</span>
           <Skeleton height="2.5rem" />
           <Skeleton height="2.5rem" />
         </div>
       ) : null}
 
       {!isLoading && payments === undefined ? (
-        <p className="empty">Pagamenti non disponibili.</p>
+        <p className="empty">{t("history.unavailable")}</p>
       ) : null}
 
       {payments !== undefined && payments.length === 0 ? (
-        <p className="empty">Nessun pagamento registrato</p>
+        <p className="empty">{t("history.none")}</p>
       ) : null}
 
       {visiblePayments.length > 0 ? (
@@ -97,32 +102,35 @@ export function PaymentHistory({
           <table>
             <thead>
               <tr>
-                <th scope="col">Data</th>
-                <th scope="col">Importo</th>
-                <th scope="col">Metodo</th>
-                <th scope="col">Copre</th>
-                <th scope="col">Nota</th>
+                <th scope="col">{t("history.date")}</th>
+                <th scope="col">{t("history.amount")}</th>
+                <th scope="col">{t("history.method")}</th>
+                <th scope="col">{t("history.covers")}</th>
+                <th scope="col">{t("history.note")}</th>
                 <th scope="col">
-                  <span className="sr-only">Azioni</span>
+                  <span className="sr-only">{t("history.actions")}</span>
                 </th>
               </tr>
             </thead>
             <tbody>
               {visiblePayments.map((payment) => {
                 const canUndo = payment.canUndo && !isEnded;
-                const coverage = `${formatShortDate(payment.coversFrom, today)} – ${formatShortDate(payment.coversTo, today)}`;
+                const coverage = t("history.coverage", {
+                  from: formatShortDate(payment.coversFrom, today, language),
+                  to: formatShortDate(payment.coversTo, today, language),
+                });
 
                 return (
                   <tr key={payment.id}>
                     <th scope="row" className="paid-on">
-                      {formatShortDate(payment.paidOn, today)}
+                      {formatShortDate(payment.paidOn, today, language)}
                     </th>
-                    <td data-label="Importo" className="number">
-                      {formatEuros(payment.amountCents)}
+                    <td data-label={t("history.amount")} className="number">
+                      {formatEuros(payment.amountCents, language)}
                     </td>
-                    <td data-label="Metodo">{PAYMENT_METHOD_LABELS[payment.method]}</td>
-                    <td data-label="Copre">{coverage}</td>
-                    <td data-label="Nota" className="note">
+                    <td data-label={t("history.method")}>{t(`payment.methods.${payment.method}`)}</td>
+                    <td data-label={t("history.covers")}>{coverage}</td>
+                    <td data-label={t("history.note")} className="note">
                       {payment.note ?? "—"}
                     </td>
                     <td className="actions">
@@ -131,10 +139,12 @@ export function PaymentHistory({
                           type="button"
                           className="undo"
                           onClick={() => setPaymentToUndo(payment)}
-                          aria-label={`Annulla il pagamento ${withDatePreposition("del", payment.paidOn)}`}
+                          aria-label={t("history.undoNamed", {
+                            date: withDatePreposition("del", payment.paidOn, { language }),
+                          })}
                           disabled={undo.isPending || isRefreshing}
                         >
-                          Annulla
+                          {t("history.undo")}
                         </button>
                       ) : null}
                     </td>
@@ -148,16 +158,16 @@ export function PaymentHistory({
 
       {hiddenCount > 0 ? (
         <Button variant="ghost" size="sm" onClick={() => setIsShowingAll(true)}>
-          {`Mostra tutti ${showAllArticle} ${allPayments.length} pagamenti`}
+          {t("history.showAll", { article: showAllArticle, count: allPayments.length })}
         </Button>
       ) : null}
 
       <ConfirmDialog
         isOpen={paymentToUndo !== null}
-        title="Annulla pagamento"
+        title={t("history.undoTitle")}
         message={undoMessage}
-        confirmLabel="Annulla pagamento"
-        cancelLabel="Indietro"
+        confirmLabel={t("history.undoConfirm")}
+        cancelLabel={t("history.back")}
         onConfirm={confirmUndo}
         onCancel={() => setPaymentToUndo(null)}
       />

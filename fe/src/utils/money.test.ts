@@ -29,7 +29,7 @@ describe("parseEurosToCents", () => {
 
   it("refuses the Italian thousands separators instead of misreading them", () => {
     // "10.000" would be 10 € with a point as decimal mark and 10.000 € in Italian: refused.
-    const formatError = "Scrivi l'importo in euro, con al massimo 2 decimali (es. 80 o 80,50).";
+    const formatError = "format";
 
     assert.deepEqual(parseEurosToCents("10.000"), { ok: false, error: formatError });
     assert.deepEqual(parseEurosToCents("10.000,00"), { ok: false, error: formatError });
@@ -51,7 +51,7 @@ describe("parseEurosToCents", () => {
   it("refuses amounts above 10.000 €", () => {
     assert.deepEqual(parseEurosToCents("10000,01"), {
       ok: false,
-      error: "L'importo deve essere tra 0 e 10.000 €.",
+      error: "range",
     });
   });
 });
@@ -102,5 +102,12 @@ describe("formatCompactEuros", () => {
     assert.equal(formatCompactEuros(120000), `1,2k${nbsp}€`);
     assert.equal(formatCompactEuros(1250000), `12,5k${nbsp}€`);
     assert.equal(formatCompactEuros(1000000), `10k${nbsp}€`);
+  });
+});
+
+describe("formatEuros in English", () => {
+  it("puts the euro sign first and uses a decimal point", () => {
+    assert.equal(formatEuros(8050, "en"), "€80.50");
+    assert.equal(formatEuros(123400, "en"), "€1,234");
   });
 });

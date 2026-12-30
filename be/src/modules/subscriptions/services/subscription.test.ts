@@ -304,14 +304,14 @@ describe("paymentUndo", () => {
         subscription: { endedOn: today, revision: 4 },
         today,
       }),
-      { ok: false, error: "Subscription has ended" },
+      { ok: false, error: "Subscription has ended", code: "subscriptions.subscriptionEnded" },
     );
   });
 
   it("refuses a payment that is not the latest", () => {
     assert.deepEqual(
       paymentUndo({ payment, latestPaymentId: 32, subscription: openSubscription, today }),
-      { ok: false, error: "Only the latest payment can be undone" },
+      { ok: false, error: "Only the latest payment can be undone", code: "subscriptions.onlyLatestPayment" },
     );
   });
 
@@ -323,7 +323,7 @@ describe("paymentUndo", () => {
         subscription: { endedOn: null, revision: 5 },
         today,
       }),
-      { ok: false, error: "Only the latest change can be undone" },
+      { ok: false, error: "Only the latest change can be undone", code: "subscriptions.onlyLatestChange" },
     );
   });
 
@@ -335,7 +335,7 @@ describe("paymentUndo", () => {
         subscription: openSubscription,
         today,
       }),
-      { ok: false, error: "Only the latest change can be undone" },
+      { ok: false, error: "Only the latest change can be undone", code: "subscriptions.onlyLatestChange" },
     );
   });
 });
@@ -410,15 +410,15 @@ describe("pauseRemoval", () => {
         subscription: { endedOn: "2026-10-22", revision: 3 },
         today: "2026-10-22",
       }),
-      { ok: false, error: "Subscription has ended" },
+      { ok: false, error: "Subscription has ended", code: "subscriptions.subscriptionEnded" },
     );
     assert.deepEqual(
       pauseRemoval({ pause, subscription: openSubscription, today: "2026-12-01" }),
-      { ok: false, error: "Pause has already ended" },
+      { ok: false, error: "Pause has already ended", code: "subscriptions.pauseEnded" },
     );
     assert.deepEqual(
       pauseRemoval({ pause, subscription: { endedOn: null, revision: 4 }, today: "2026-11-10" }),
-      { ok: false, error: "Only the latest change can be undone" },
+      { ok: false, error: "Only the latest change can be undone", code: "subscriptions.onlyLatestChange" },
     );
     assert.deepEqual(
       pauseRemoval({
@@ -426,7 +426,7 @@ describe("pauseRemoval", () => {
         subscription: openSubscription,
         today: "2026-11-10",
       }),
-      { ok: false, error: "Only the latest change can be undone" },
+      { ok: false, error: "Only the latest change can be undone", code: "subscriptions.onlyLatestChange" },
     );
   });
 });

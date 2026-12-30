@@ -1,15 +1,8 @@
+import type { TFunction } from "i18next";
 import type { Payment, PaymentMethod, PaymentOption, PaymentPreview, PaymentStart } from "@api";
 import { formatDuration, type BillingPeriod } from "@utils/billingPeriod";
 import { isValidDateKey } from "@utils/romeCalendar";
 import type { PauseDates } from "./pause";
-
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  cash: "Contanti",
-  bank_transfer: "Bonifico",
-  satispay: "Satispay",
-  paypal: "PayPal",
-  other: "Altro",
-};
 
 export const PAYMENT_METHODS: PaymentMethod[] = [
   "cash",
@@ -23,21 +16,25 @@ export const MIN_PAYMENT_PERIODS = 1;
 export const MAX_PAYMENT_PERIODS = 12;
 
 /** "Mesi pagati" for a monthly subscription, "Periodi pagati (3 mesi l'uno)" for longer periods. */
-export function paymentPeriodsLabel(period: BillingPeriod): string {
+export function paymentPeriodsLabel(period: BillingPeriod, t: TFunction<"subscriptions">): string {
   if (period.periodCount !== 1) {
-    return `Periodi pagati (${formatDuration(period)} l'uno)`;
+    return t("payment.periods.longer", { duration: formatDuration(period, t) });
   }
 
-  return period.periodUnit === "month" ? "Mesi pagati" : "Settimane pagate";
+  return period.periodUnit === "month" ? t("payment.periods.months") : t("payment.periods.weeks");
 }
 
-export function paidOnError(paidOn: string, today: string): string | null {
+export function paidOnError(
+  paidOn: string,
+  today: string,
+  t: TFunction<"subscriptions">,
+): string | null {
   if (!isValidDateKey(paidOn)) {
-    return "Data non valida (tra il 2000 e il 2099).";
+    return t("payment.errors.invalidDate");
   }
 
   if (paidOn > today) {
-    return "La data del pagamento non può essere nel futuro.";
+    return t("payment.errors.paidOnInFuture");
   }
 
   return null;

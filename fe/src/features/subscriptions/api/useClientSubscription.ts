@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ApiError,
   getCoachClientPayments,
@@ -9,9 +10,6 @@ import {
 } from "@api";
 import { toast } from "@components/toast";
 
-const PAYMENTS_ERROR = "Impossibile caricare i pagamenti";
-const OFFERS_ERROR = "Impossibile caricare il listino";
-
 /**
  * The three reads of the subscription tab, started together. The subscription is the page
  * read (a failure shows the page error, a 404 means the client is not found); payments and
@@ -21,6 +19,7 @@ const OFFERS_ERROR = "Impossibile caricare il listino";
  * `canRemove` on screen may be stale, so the undo buttons wait for it.
  */
 export function useClientSubscription(athleteId: number) {
+  const { t } = useTranslation("subscriptions");
   const [reloadCount, setReloadCount] = useState(0);
   const [failedPaymentsReload, setFailedPaymentsReload] = useState<number | null>(null);
 
@@ -57,7 +56,7 @@ export function useClientSubscription(athleteId: number) {
         return;
       }
 
-      toast.error(ApiError.messageFrom(error, PAYMENTS_ERROR));
+      toast.error(ApiError.messageFrom(error, t("tab.paymentsFailed")));
     },
   });
 
@@ -67,7 +66,7 @@ export function useClientSubscription(athleteId: number) {
     throwOnError: false,
     keepPreviousData: true,
     onError: (error) => {
-      toast.error(ApiError.messageFrom(error, OFFERS_ERROR));
+      toast.error(ApiError.messageFrom(error, t("tab.offersFailed")));
     },
   });
 
