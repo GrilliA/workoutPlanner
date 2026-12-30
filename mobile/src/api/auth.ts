@@ -9,10 +9,12 @@ import {
   registerRequestSchema,
   updateProfileRequestSchema,
   changePasswordRequestSchema,
+  forgotPasswordRequestSchema,
   type LoginInput,
   type RegisterInput,
   type UpdateProfileInput,
   type ChangePasswordInput,
+  type ForgotPasswordInput,
 } from "./schemas/auth";
 
 export function login(input: LoginInput) {
@@ -61,6 +63,15 @@ export async function changePassword(
   if (result && "refreshToken" in result && result.refreshToken) {
     await authStore.setRefreshToken(result.refreshToken);
   }
+}
+
+export async function requestPasswordReset(input: ForgotPasswordInput): Promise<void> {
+  await apiRequest("/auth/forgot-password", {
+    method: "POST",
+    body: input,
+    requestSchema: forgotPasswordRequestSchema,
+    schema: z.undefined(),
+  });
 }
 
 export async function logout(): Promise<void> {

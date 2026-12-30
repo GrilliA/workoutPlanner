@@ -10,7 +10,8 @@
     "submitting": "Accesso…",
     "failed": "Login non riuscito ({{detail}}). API: {{apiBase}}",
     "unknownError": "errore sconosciuto",
-    "toRegister": "Crea un account"
+    "toRegister": "Crea un account",
+    "forgotPassword": "Password dimenticata?"
   },
   "register": {
     "title": "Crea il tuo account",
@@ -21,6 +22,16 @@
     "submitting": "Creazione…",
     "failed": "Registrazione non riuscita",
     "toLogin": "Hai già un account? Accedi"
+  },
+  "forgotPassword": {
+    "title": "Password dimenticata",
+    "intro": "Scrivi la tua email: ti mandiamo un link per scegliere una nuova password.",
+    "submit": "Invia il link",
+    "submitting": "Invio…",
+    "failed": "Impossibile inviare il link",
+    "sentTitle": "Controlla la posta",
+    "sent": "Se l'indirizzo è registrato, riceverai un'email con il link. Il link vale per poco tempo.",
+    "toLogin": "Torna all'accesso"
   },
   "coachBlock": {
     "eyebrow": "Area coach",
