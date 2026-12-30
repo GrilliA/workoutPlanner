@@ -84,3 +84,4 @@ FE component folders are **camelCase** (`errorBoundary/ErrorBoundary.tsx`). Deta
 | Mobile | [`mobile/README.md`](mobile/README.md) |
 | Android | [`docs/guidelines/android.md`](docs/guidelines/android.md) — onboarding: [`apps/android/README.md`](apps/android/README.md) |
 | Decisions and roadmap | [`WORKBOOK.md`](WORKBOOK.md) |
+| Agent team (orchestrators, roles, gates) | [`.codex/skills/orchestration-core/README.md`](.codex/skills/orchestration-core/README.md): use `frontend-orchestrator` for `fe/` and `mobile/`, `backend-orchestrator` for `be/` |

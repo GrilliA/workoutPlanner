@@ -146,3 +146,8 @@ mobile/dist/
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Agent team: per-task specs and checkpoints stay local
+local-notes/
+.claude/worktrees/
+.claude/settings.local.json
