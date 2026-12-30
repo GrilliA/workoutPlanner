@@ -12,5 +12,3 @@ export const COACHING_ERRORS = {
   linkFailed: { error: "Failed to link coach", code: "coaching.linkFailed" },
   noLinkedCoach: { error: "No linked coach", code: "coaching.noLinkedCoach" },
 } as const satisfies Record<string, ApiErrorBody>;
-
-export type CoachingError = (typeof COACHING_ERRORS)[keyof typeof COACHING_ERRORS];

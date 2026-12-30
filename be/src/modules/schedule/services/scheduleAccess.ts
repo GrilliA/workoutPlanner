@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
-import { db } from "../../../db";
+import { db, type Tx } from "../../../db";
 import { workoutDayWeekdays, workoutDays, workoutScheduleOverrides } from "../../../db/schema";
 import { listWorkoutDaysForWorkout } from "../../programs";
 import { addRomeDays, getRomeWeekday, toRomeDateKey, type Weekday } from "../../../utils/romeCalendar";
@@ -169,4 +169,9 @@ export async function deleteScheduleOverride(
     .returning({ id: workoutScheduleOverrides.id });
 
   return deleted.length > 0;
+}
+
+/** Account deletion step. */
+export async function deleteScheduleOverridesOfUser(tx: Tx, userId: number): Promise<void> {
+  await tx.delete(workoutScheduleOverrides).where(eq(workoutScheduleOverrides.userId, userId));
 }

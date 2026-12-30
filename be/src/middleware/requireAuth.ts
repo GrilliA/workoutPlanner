@@ -32,7 +32,8 @@ export async function requireAuth(
       .from(users)
       .where(eq(users.id, payload.sub));
 
-    if (!user) {
+    // A deleted account that keeps an anonymous row has another email: its old tokens stop here.
+    if (!user || user.email !== payload.email) {
       res.status(401).json(COMMON_ERRORS.unauthorized);
       return;
     }

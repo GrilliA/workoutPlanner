@@ -3,6 +3,8 @@ import { and, count, eq } from "drizzle-orm";
 import { db } from "../../../db";
 import { exercises, workouts } from "../../../db/schema";
 import { requireAuth } from "../../../middleware/requireAuth";
+import { COMMON_ERRORS } from "../../../utils/commonErrors";
+import { lockActiveUser } from "../../auth";
 import { isAthleteEditableProgram } from "../services/programOwnership";
 import { findWorkoutForUser } from "../services/workoutAccess";
 import { validateCreateWorkoutInput, validateUpdateWorkoutInput } from "../services/workoutValidation";
@@ -193,18 +195,31 @@ workoutsRouter.post("/", async (req, res) => {
 
   const { name, defaultRestSec, workoutType, frequency, isActive } = parsed.value;
 
-  const [created] = await db
-    .insert(workouts)
-    .values({
-      name,
-      defaultRestSec,
-      workoutType,
-      frequency,
-      isActive: isActive ?? true,
-      userId: user.id,
-      createdByUserId: user.id,
-    })
-    .returning();
+  const created = await db.transaction(async (tx) => {
+    if (!(await lockActiveUser(tx, user.id))) {
+      return null;
+    }
+
+    const [workout] = await tx
+      .insert(workouts)
+      .values({
+        name,
+        defaultRestSec,
+        workoutType,
+        frequency,
+        isActive: isActive ?? true,
+        userId: user.id,
+        createdByUserId: user.id,
+      })
+      .returning();
+
+    return workout;
+  });
+
+  if (!created) {
+    res.status(401).json(COMMON_ERRORS.unauthorized);
+    return;
+  }
 
   await ensureDefaultWorkoutDay(created.id);
 

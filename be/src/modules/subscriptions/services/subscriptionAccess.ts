@@ -842,6 +842,23 @@ export const endOpenSubscription = async (tx: Tx, coachId: number, athleteId: nu
     .where(eq(clientSubscriptions.id, subscription.id));
 };
 
+/** Account deletion: a coach, current or past, still needs this athlete's subscription and payments. */
+export const athleteHasSubscriptions = async (tx: Tx, athleteId: number): Promise<boolean> => {
+  const subscriptions = await tx
+    .select({ id: clientSubscriptions.id })
+    .from(clientSubscriptions)
+    .where(eq(clientSubscriptions.athleteId, athleteId))
+    .limit(1);
+
+  return subscriptions.length > 0;
+};
+
+/** Account deletion step: the user's own register as a coach. Payments and pauses go with it. */
+export const deleteRegisterOfCoach = async (tx: Tx, coachId: number): Promise<void> => {
+  await tx.delete(clientSubscriptions).where(eq(clientSubscriptions.coachId, coachId));
+  await tx.delete(coachOffers).where(eq(coachOffers.coachId, coachId));
+};
+
 /**
  * Only the subscription of the pair (current coach, athlete): `client_subscriptions` is unique
  * per pair, so an ex coach may still hold a row for this athlete. The coach route reads the
