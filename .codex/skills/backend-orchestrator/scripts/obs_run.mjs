@@ -1,0 +1,1 @@
+../../orchestration-core/scripts/obs_run.mjs
