@@ -2,20 +2,60 @@ import { Router, type RequestHandler } from "express";
 import { requireAuth } from "../middleware/requireAuth";
 import { getAuthUser } from "../types/auth";
 import { athleteRouter } from "./athlete";
-import { authRouter } from "../modules/auth";
+import { authRouter, setAccountDeletionSteps, type AccountDeletionSteps } from "../modules/auth";
 import { catalogRouter } from "../modules/catalog";
 import { coachRouter } from "./coach";
-import { exerciseByIdRouter, findWorkoutForUser, workoutsRouter } from "../modules/programs";
-import { sessionsRouter, sessionSetsRouter, workoutSessionsRouter } from "../modules/sessions";
+import {
+  deleteWorkoutsOfUser,
+  exerciseByIdRouter,
+  findWorkoutForUser,
+  workoutsRouter,
+} from "../modules/programs";
+import {
+  deleteSessionsOfUser,
+  sessionsRouter,
+  sessionSetsRouter,
+  workoutSessionsRouter,
+} from "../modules/sessions";
 import { statsRouter } from "../modules/analytics";
-import { assignmentsRouter, revokeCoachAssignments } from "../modules/assignments";
-import { setUnlinkSteps } from "../modules/coaching";
-import { workoutScheduleRouter } from "../modules/schedule";
-import { endOpenSubscription } from "../modules/subscriptions";
+import {
+  assignmentsRouter,
+  deleteAssignmentsOfUser,
+  revokeCoachAssignments,
+} from "../modules/assignments";
+import {
+  deleteInviteCodeOfCoach,
+  hasCoachAthleteLink,
+  setUnlinkSteps,
+  unlinkEveryoneOfUser,
+} from "../modules/coaching";
+import { deleteScheduleOverridesOfUser, workoutScheduleRouter } from "../modules/schedule";
+import {
+  athleteHasSubscriptions,
+  deleteRegisterOfCoach,
+  endOpenSubscription,
+} from "../modules/subscriptions";
 
 // Unlinking a coach and an athlete also ends the open subscription (kept for the business
 // numbers) and revokes the coach's assignments, in this order, in the unlink transaction.
 setUnlinkSteps([endOpenSubscription, revokeCoachAssignments]);
+
+// Deleting an account unlinks everyone first. Whoever has a subscription as an athlete keeps an
+// anonymous row for the coach's numbers: then each module deletes what it owns, whatever the role.
+export const accountDeletionSteps: AccountDeletionSteps = {
+  unlinkEveryone: unlinkEveryoneOfUser,
+  hasLink: hasCoachAthleteLink,
+  mustKeepRow: athleteHasSubscriptions,
+  eraseUserData: [
+    deleteSessionsOfUser,
+    deleteScheduleOverridesOfUser,
+    deleteAssignmentsOfUser,
+    deleteWorkoutsOfUser,
+    deleteRegisterOfCoach,
+    deleteInviteCodeOfCoach,
+  ],
+};
+setAccountDeletionSteps(accountDeletionSteps);
 
 export const apiRouter = Router();
 

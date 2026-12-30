@@ -1,6 +1,7 @@
 import type { PeriodUnit } from "../../../db/schema/coachoffers";
 import { dayBefore } from "../../../utils/romeCalendar";
 import { addRomeDays } from "../../../utils/romeCalendar";
+import { SUBSCRIPTIONS_ERRORS } from "../errors";
 
 const EXPIRING_WINDOW_DAYS = 7;
 const DAYS_PER_WEEK = 7;
@@ -214,7 +215,7 @@ type RestoredSubscription = {
   revision: number;
 };
 
-type Invalid = { ok: false; error: string };
+type Invalid = { ok: false; error: string; code: string };
 type Valid<T> = { ok: true; value: T };
 
 /**
@@ -228,7 +229,7 @@ const restoreBeforeChange = (
   const isLatestChange = change.revision === subscriptionRevision;
 
   if (!isLatestChange || change.previousPaidThrough === null || change.previousBillingDay === null) {
-    return { ok: false, error: "Only the latest change can be undone" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.onlyLatestChange };
   }
 
   return {
@@ -249,11 +250,11 @@ export const paymentUndo = (input: {
   today: string;
 }): Valid<RestoredSubscription> | Invalid => {
   if (hasSubscriptionEnded(input.subscription.endedOn, input.today)) {
-    return { ok: false, error: "Subscription has ended" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.subscriptionEnded };
   }
 
   if (input.payment.id !== input.latestPaymentId) {
-    return { ok: false, error: "Only the latest payment can be undone" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.onlyLatestPayment };
   }
 
   return restoreBeforeChange(input.payment, input.subscription.revision);
@@ -274,11 +275,11 @@ export const pauseRemoval = (input: {
   today: string;
 }): Valid<PauseRemoval> | Invalid => {
   if (hasSubscriptionEnded(input.subscription.endedOn, input.today)) {
-    return { ok: false, error: "Subscription has ended" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.subscriptionEnded };
   }
 
   if (input.pause.endsOn < input.today) {
-    return { ok: false, error: "Pause has already ended" };
+    return { ok: false, ...SUBSCRIPTIONS_ERRORS.pauseEnded };
   }
 
   const restored = restoreBeforeChange(input.pause, input.subscription.revision);

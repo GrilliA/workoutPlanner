@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { acceptWaitlist, type NewWaitlistSignup, type WaitlistDeps } from "./accept";
-import type { OutboundMail } from "./mailer";
-import type { SmtpConfig } from "./smtp";
+import type { OutboundMail } from "../../../utils/mail/mailer";
+import type { SmtpConfig } from "../../../utils/mail/smtp";
 
 const now = new Date("2026-10-17T12:00:00.000Z");
 

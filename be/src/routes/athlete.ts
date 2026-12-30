@@ -5,6 +5,7 @@ import { todayInRome } from "../utils/romeCalendar";
 import { athleteHomeRouter } from "../modules/home";
 import { loadAthleteCoaching } from "../modules/subscriptions";
 import {
+  COACHING_ERRORS,
   getAthleteCoach,
   linkAthleteToCoachByCode,
   unlinkAthleteFromCoach,
@@ -30,14 +31,14 @@ athleteRouter.post("/coach/link", async (req, res) => {
   const code = typeof body?.code === "string" ? body.code : "";
 
   if (!code.trim()) {
-    res.status(400).json({ error: "Invite code is required" });
+    res.status(400).json(COACHING_ERRORS.inviteCodeRequired);
     return;
   }
 
   const result = await linkAthleteToCoachByCode(athlete.id, code);
 
   if (!result.ok) {
-    res.status(result.status).json({ error: result.error });
+    res.status(result.status).json(result.error);
     return;
   }
 
@@ -49,7 +50,7 @@ athleteRouter.delete("/coach", async (req, res) => {
   const unlinked = await unlinkAthleteFromCoach(athlete.id);
 
   if (!unlinked) {
-    res.status(404).json({ error: "No linked coach" });
+    res.status(404).json(COACHING_ERRORS.noLinkedCoach);
     return;
   }
 

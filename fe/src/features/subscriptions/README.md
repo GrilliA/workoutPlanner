@@ -7,3 +7,4 @@ The coach's register on the web: a client's subscription (card, form, payments, 
 - **Depends on:** —
 - **Backend:** `be/src/modules/subscriptions`
 - **Contract:** `fe/src/api/schemas/subscription.ts`; `docs/contracts/pt-registro.md`
+- **Copy:** `locales/{it,en}.json`, namespace `subscriptions` (exported as `subscriptionsLocales`, also from `mappers/` for Node tests of other modules). It also owns the billing period copy of `utils/billingPeriod` and the status label `subscriptionStatusLabel` the clients list uses

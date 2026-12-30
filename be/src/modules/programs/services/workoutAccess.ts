@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { db } from "../../../db";
+import { db, type Tx } from "../../../db";
 import { exercises, workouts } from "../../../db/schema";
 
 export async function findWorkoutForUser(
@@ -44,4 +44,13 @@ export async function findExerciseForUser(
     .where(and(eq(exercises.id, exerciseId), eq(workouts.userId, userId)));
 
   return row ?? null;
+}
+
+/**
+ * Account deletion step. Days, exercises and prescribed sets go with their program. Programs a
+ * coach wrote for others stay, without an author, as when the coach's row is deleted.
+ */
+export async function deleteWorkoutsOfUser(tx: Tx, userId: number): Promise<void> {
+  await tx.update(workouts).set({ createdByUserId: null }).where(eq(workouts.createdByUserId, userId));
+  await tx.delete(workouts).where(eq(workouts.userId, userId));
 }

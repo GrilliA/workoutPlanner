@@ -1,0 +1,6 @@
+{
+  "retry": "Riprova",
+  "networkUnavailable": "Connessione non disponibile.",
+  "sessionExpired": "Sessione scaduta. Accedi di nuovo.",
+  "serverError": "Errore del server. Riprova."
+}

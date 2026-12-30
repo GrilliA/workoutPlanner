@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from "react";
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+import { pickSupportedLanguage } from "@shared/i18n";
 import {
   saveCoachClientSubscription,
   useMutation,
@@ -13,8 +16,6 @@ import { toast } from "@components/toast";
 import { isValidDateKey, withDatePreposition } from "@utils/romeCalendar";
 import "./style.css";
 
-const SAVE_ERROR = "Impossibile aggiornare l'abbonamento";
-
 type SubscriptionEndProps = {
   athleteId: number;
   subscription: Subscription;
@@ -23,13 +24,17 @@ type SubscriptionEndProps = {
   onWriteError: (error: ApiError, fallback: string) => void;
 };
 
-const endedOnError = (endedOn: string, startedOn: string): string | null => {
+const endedOnError = (
+  endedOn: string,
+  startedOn: string,
+  t: TFunction<"subscriptions">,
+): string | null => {
   if (!isValidDateKey(endedOn)) {
-    return "Data non valida (tra il 2000 e il 2099).";
+    return t("end.errors.invalidDate");
   }
 
   if (endedOn < startedOn) {
-    return "La chiusura non può essere prima dell'inizio.";
+    return t("end.errors.beforeStart");
   }
 
   return null;
@@ -43,6 +48,8 @@ export function SubscriptionEnd({
   onSaved,
   onWriteError,
 }: SubscriptionEndProps) {
+  const { t, i18n } = useTranslation("subscriptions");
+  const language = pickSupportedLanguage([i18n.language]);
   const [endedOn, setEndedOn] = useState(today);
   const [error, setError] = useState<string | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -51,22 +58,22 @@ export function SubscriptionEnd({
     mutationFn: (nextEndedOn: string | null) =>
       saveCoachClientSubscription(athleteId, { endedOn: nextEndedOn }),
     onSuccess: (detail, nextEndedOn) => {
-      toast.success(nextEndedOn === null ? "Abbonamento ripreso" : "Abbonamento chiuso");
+      toast.success(nextEndedOn === null ? t("end.resumed") : t("end.closed"));
       onSaved(detail);
     },
-    onError: (saveError) => onWriteError(saveError, SAVE_ERROR),
+    onError: (saveError) => onWriteError(saveError, t("end.saveFailed")),
   });
 
   if (subscription.endedOn !== null) {
     const isEndingLater = subscription.endedOn > today;
-    const endedOnText = withDatePreposition("il", subscription.endedOn);
-    const statusText = isEndingLater ? `Termina ${endedOnText}` : `Chiuso ${endedOnText}`;
+    const date = withDatePreposition("il", subscription.endedOn, { language });
+    const statusText = isEndingLater ? t("end.endsOn", { date }) : t("end.endedOnText", { date });
 
     return (
-      <section className="subscription-end" aria-label="Chiusura">
+      <section className="subscription-end" aria-label={t("end.sectionLabel")}>
         <p className="status">{statusText}</p>
         <Button variant="secondary" size="sm" loading={save.isPending} onClick={() => save.mutate(null)}>
-          Riprendi
+          {t("end.resume")}
         </Button>
       </section>
     );
@@ -74,7 +81,7 @@ export function SubscriptionEnd({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    const problem = endedOnError(endedOn, subscription.startedOn);
+    const problem = endedOnError(endedOn, subscription.startedOn, t);
     setError(problem);
 
     if (problem === null) {
@@ -87,17 +94,19 @@ export function SubscriptionEnd({
     save.mutate(endedOn);
   };
 
-  const confirmMessage = `L'abbonamento si chiude ${withDatePreposition("il", endedOn)}: da quel giorno non potrai registrare pagamenti né pause. Puoi riprenderlo quando vuoi.`;
+  const confirmMessage = t("end.confirmMessage", {
+    date: withDatePreposition("il", endedOn, { language }),
+  });
 
   return (
     <section className="subscription-end" aria-labelledby="subscription-end-title">
       <h2 id="subscription-end-title" className="title">
-        Chiudi abbonamento
+        {t("end.title")}
       </h2>
       <form className="fields" noValidate onSubmit={handleSubmit}>
         <Input
           id="subscription-ended-on"
-          label="Data di chiusura"
+          label={t("end.endedOn")}
           type="date"
           min={subscription.startedOn}
           value={endedOn}
@@ -105,16 +114,16 @@ export function SubscriptionEnd({
           error={error ?? undefined}
         />
         <Button type="submit" variant="secondary" loading={save.isPending}>
-          Chiudi abbonamento
+          {t("end.submit")}
         </Button>
       </form>
 
       <ConfirmDialog
         isOpen={isConfirmOpen}
-        title="Chiudere l'abbonamento?"
+        title={t("end.confirmTitle")}
         message={confirmMessage}
-        confirmLabel="Chiudi abbonamento"
-        cancelLabel="Indietro"
+        confirmLabel={t("end.submit")}
+        cancelLabel={t("end.back")}
         onConfirm={confirmClose}
         onCancel={() => setIsConfirmOpen(false)}
       />

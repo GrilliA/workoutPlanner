@@ -73,9 +73,13 @@ const assertStatus = (response: ApiResponse, status: number): void => {
   assert.equal(response.status, status, failMessage(response));
 };
 
+// The English text is the stable check here; modules translated with i18n also send a `code`,
+// whose copy is checked by the unit tests of each module (services/errors.test.ts).
 const assertError = (response: ApiResponse, status: number, error: string): void => {
   assertStatus(response, status);
-  assert.deepEqual(response.body, { error });
+  const { code, ...rest } = asObject(response.body);
+  assert.deepEqual(rest, { error });
+  assert.ok(code === undefined || typeof code === "string", "code is a string when present");
 };
 
 const uniqueSuffix = (): string => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

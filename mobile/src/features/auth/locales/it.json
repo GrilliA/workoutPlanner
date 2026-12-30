@@ -1,0 +1,80 @@
+{
+  "fields": {
+    "email": "Email",
+    "password": "Password"
+  },
+  "login": {
+    "title": "Bentornato",
+    "intro": "Accedi per allenarti e registrare le serie.",
+    "submit": "Accedi",
+    "submitting": "Accesso…",
+    "failed": "Login non riuscito ({{detail}}). API: {{apiBase}}",
+    "unknownError": "errore sconosciuto",
+    "toRegister": "Crea un account",
+    "forgotPassword": "Password dimenticata?"
+  },
+  "register": {
+    "title": "Crea il tuo account",
+    "intro": "Crea le tue schede da solo. Un coach lo puoi collegare dopo, con il suo codice invito.",
+    "namePlaceholder": "Nome (opzionale)",
+    "passwordPlaceholder": "Password (min. 8)",
+    "submit": "Registrati",
+    "submitting": "Creazione…",
+    "failed": "Registrazione non riuscita",
+    "toLogin": "Hai già un account? Accedi"
+  },
+  "forgotPassword": {
+    "title": "Password dimenticata",
+    "intro": "Scrivi la tua email: ti mandiamo un link per scegliere una nuova password.",
+    "submit": "Invia il link",
+    "submitting": "Invio…",
+    "failed": "Impossibile inviare il link",
+    "sentTitle": "Controlla la posta",
+    "sent": "Se l'indirizzo è registrato, riceverai un'email con il link. Il link vale per poco tempo.",
+    "toLogin": "Torna all'accesso"
+  },
+  "coachBlock": {
+    "eyebrow": "Area coach",
+    "title": "Il pannello web è riservato ai coach",
+    "support": "Accedi dal browser per gestire clienti, schede e assegnazioni. L'app mobile è dedicata agli atleti.",
+    "signOut": "Esci"
+  },
+  "settings": {
+    "athleteFallbackName": "Atleta",
+    "coach": "Coach",
+    "coachNotLinked": "Non collegato",
+    "profile": "Profilo",
+    "password": "Password",
+    "signOut": "Esci",
+    "deleteAccount": "Elimina account"
+  },
+  "profile": {
+    "name": "Nome",
+    "email": "Email: {{email}}",
+    "save": "Salva",
+    "saved": "Profilo aggiornato",
+    "failed": "Salvataggio non riuscito"
+  },
+  "password": {
+    "current": "Password attuale",
+    "new": "Nuova password",
+    "minLength": "Almeno {{count}} caratteri.",
+    "save": "Aggiorna password",
+    "saved": "Password aggiornata",
+    "failed": "Aggiornamento non riuscito"
+  },
+  "deleteAccount": {
+    "youLose": "Perdi per sempre schede, allenamenti e progressi, anche quelli non ancora sincronizzati.",
+    "coachKeeps": "Il tuo coach conserva abbonamento e pagamenti, comprese le note che ha scritto. Il tuo nome e la tua email vengono rimossi.",
+    "password": "Password attuale",
+    "submit": "Elimina account",
+    "submitting": "Eliminazione…",
+    "confirmTitle": "Eliminare l'account?",
+    "confirmMessage": "Schede, allenamenti e progressi vengono cancellati per sempre. Non si può annullare.",
+    "confirm": "Elimina per sempre",
+    "cancel": "Annulla",
+    "deleted": "Account eliminato",
+    "deletedMessage": "Non puoi più accedere con questo account.",
+    "failed": "Eliminazione non riuscita"
+  }
+}

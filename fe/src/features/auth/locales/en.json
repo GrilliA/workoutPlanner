@@ -1,0 +1,96 @@
+{
+  "coachArea": "Coach area",
+  "fields": {
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "email": "Email",
+    "password": "Password"
+  },
+  "login": {
+    "tagline": "See the journey. Guide your athletes.",
+    "support": "Sign in to manage clients, programs and renewals.",
+    "submit": "Sign in",
+    "failed": "Could not sign in",
+    "noAccount": "Don't have a coach account?",
+    "toRegister": "Sign up",
+    "forgotPassword": "Forgot password?"
+  },
+  "register": {
+    "tagline": "Create your coach account",
+    "support": "Manage clients, templates and renewals from one panel.",
+    "passwordPlaceholder": "At least 8 characters",
+    "submit": "Create coach account",
+    "failed": "Could not sign up",
+    "hasAccount": "Already have an account?",
+    "toLogin": "Sign in"
+  },
+  "forgotPassword": {
+    "title": "Forgot password",
+    "support": "Enter your email and we'll send you a link to choose a new password.",
+    "submit": "Send the link",
+    "failed": "Could not send the link",
+    "sentTitle": "Check your inbox",
+    "sent": "If the address is registered, you'll get an email with the link. The link expires soon.",
+    "toLogin": "Back to sign in"
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "support": "Use at least 8 characters.",
+    "failed": "Could not update the password",
+    "invalidLinkTitle": "Invalid link",
+    "invalidLink": "The link is incomplete, expired or already used. Request a new one.",
+    "requestNewLink": "Request a new link",
+    "doneTitle": "Password updated",
+    "done": "Sign in from the panel or the app.",
+    "toLogin": "Sign in to the panel"
+  },
+  "session": {
+    "checking": "Checking your session…",
+    "checkFailed": "Could not check your session"
+  },
+  "athleteBlock": {
+    "eyebrow": "Athlete app",
+    "title": "The web area is for coaches only",
+    "support": "Sign in from the mobile app to train and log your sets.",
+    "signOut": "Sign out"
+  },
+  "account": {
+    "eyebrow": "Settings",
+    "title": "Account",
+    "profile": "Profile",
+    "saveProfile": "Save profile",
+    "profileSaved": "Profile updated",
+    "profileFailed": "Could not update the profile",
+    "password": "Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "savePassword": "Update password",
+    "passwordSaved": "Password updated",
+    "passwordFailed": "Could not update the password",
+    "passwordsDiffer": "The passwords don't match",
+    "passwordTooShort": "The new password must be at least 8 characters",
+    "signOut": "Sign out"
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "coachLoses": "You permanently lose your clients, templates, subscriptions and payments.",
+    "athletesKeep": "Your athletes keep their workouts, but the program you assigned is closed.",
+    "password": "Password to confirm deletion",
+    "submit": "Delete account",
+    "confirmTitle": "Delete this account?",
+    "confirmMessage": "The account {{email}} will be permanently deleted. This can't be undone.",
+    "confirm": "Delete permanently",
+    "cancel": "Cancel",
+    "deleted": "Account deleted",
+    "failed": "Could not delete the account",
+    "otherAccount": "This browser is now signed in as {{signedInEmail}}. Nothing was deleted. To delete {{email}}, sign out and sign in again with that account."
+  },
+  "deleteAccountPage": {
+    "title": "Delete your account",
+    "support": "Sign in with the account you want to delete. You don't need the app.",
+    "athleteLoses": "If you are an athlete, you permanently lose your programs, workouts and progress. Your coach keeps your subscription and payments, including any notes they wrote. Your name and email are removed.",
+    "coachLoses": "If you are a coach, you permanently lose your clients, templates, subscriptions and payments. Your athletes keep their workouts, but the program you assigned is closed.",
+    "doneSupport": "You can no longer sign in with this account. You can close this page."
+  }
+}

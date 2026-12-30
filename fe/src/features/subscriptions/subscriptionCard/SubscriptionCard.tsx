@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { pickSupportedLanguage } from "@shared/i18n";
 import type { Offer, Payment, SubscriptionDetail } from "@api";
 import { formatEveryPeriod, formatRenewalSchedule } from "@utils/billingPeriod";
 import { formatEuros } from "@utils/money";
@@ -23,52 +25,60 @@ type SubscriptionCardProps = {
 };
 
 export function SubscriptionCard({ detail, offers, payments, today, onEdit }: SubscriptionCardProps) {
+  const { t, i18n } = useTranslation("subscriptions");
+  const language = pickSupportedLanguage([i18n.language]);
   const { subscription, state } = detail;
   const listOffer = offers?.find((offer) => offer.id === subscription.offerId);
-  const agreedPrice = `${formatEuros(subscription.agreedPriceCents)} ${formatEveryPeriod(subscription)}`;
-  const clientMonths = formatMonthCount(monthsSince(subscription.startedOn, today));
+  const agreedPrice = t("card.agreedPriceValue", {
+    price: formatEuros(subscription.agreedPriceCents, language),
+    every: formatEveryPeriod(subscription, t),
+  });
+  const clientMonths = formatMonthCount(monthsSince(subscription.startedOn, today), t);
+  const totalPaid = payments === undefined ? null : formatEuros(totalPaidCents(payments), language);
   const clientSince =
-    payments === undefined
+    totalPaid === null
       ? clientMonths
-      : `${clientMonths} · ${formatEuros(totalPaidCents(payments))} in tutto`;
+      : t("card.clientSinceWithTotal", { months: clientMonths, total: totalPaid });
 
   return (
     <section className="subscription-card" aria-labelledby="subscription-card-title">
       <div className="head">
         <h2 id="subscription-card-title" className="title">
-          Abbonamento
+          {t("card.title")}
         </h2>
         <button type="button" className="edit" onClick={onEdit}>
-          Modifica
+          {t("card.edit")}
         </button>
       </div>
 
       <div className="paid-through">
-        <span className="label">Pagato fino al</span>
-        <span className="date">{formatLongDate(subscription.paidThrough)}</span>
-        <span className="days-left">{formatDaysLeft(state.daysLeft)}</span>
-        <span className={`status status--${state.status}`}>{formatSubscriptionStatus(state)}</span>
+        <span className="label">{t("card.paidThrough")}</span>
+        <span className="date">{formatLongDate(subscription.paidThrough, language)}</span>
+        <span className="days-left">{formatDaysLeft(state.daysLeft, t)}</span>
+        <span className={`status status--${state.status}`}>{formatSubscriptionStatus(state, t, language)}</span>
       </div>
 
       <dl className="terms">
         <div className="term">
-          <dt>Offerta</dt>
-          <dd>{formatOfferName(subscription.offerId, offers)}</dd>
+          <dt>{t("card.offer")}</dt>
+          <dd>{formatOfferName(subscription.offerId, offers, t)}</dd>
         </div>
         <div className="term">
-          <dt>Prezzo concordato</dt>
+          <dt>{t("card.agreedPrice")}</dt>
           <dd className="number">{agreedPrice}</dd>
           {listOffer !== undefined ? (
-            <dd className="secondary">listino {formatEuros(listOffer.priceCents)}</dd>
+            <dd className="secondary">
+              {t("card.listPrice", { price: formatEuros(listOffer.priceCents, language) })}
+            </dd>
           ) : null}
         </div>
         <div className="term">
-          <dt>Rinnovo</dt>
-          <dd>{formatRenewalSchedule(subscription)}</dd>
+          <dt>{t("card.renewal")}</dt>
+          <dd>{formatRenewalSchedule(subscription, t)}</dd>
         </div>
         <div className="term">
-          <dt>Cliente dal</dt>
-          <dd>{formatLongDate(subscription.startedOn)}</dd>
+          <dt>{t("card.clientSince")}</dt>
+          <dd>{formatLongDate(subscription.startedOn, language)}</dd>
           <dd className="secondary">{clientSince}</dd>
         </div>
       </dl>

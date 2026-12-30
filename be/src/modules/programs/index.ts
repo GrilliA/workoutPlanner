@@ -21,6 +21,9 @@ export {
 } from "./services/workoutDayAccess";
 export { validateStartSessionInput } from "./services/workoutDayValidation";
 
+// Account deletion step
+export { deleteWorkoutsOfUser } from "./services/workoutAccess";
+
 // Set cap (also the highest setNumber a session can log)
 export { MAX_SETS_PER_EXERCISE } from "./services/exerciseSetValidation";
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import {
   clearApiCache,
@@ -25,6 +26,7 @@ import { SettingsSubscreen } from "../../auth";
 
 /** Account › Coach: collega con il codice invito o rimuovi il coach. */
 export function CoachScreen() {
+  const { t } = useTranslation("coaching");
   const [coach, setCoach] = useState<AthleteCoach | null>(null);
   const [coaching, setCoaching] = useState<AthleteCoaching | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,7 +47,7 @@ export function CoachScreen() {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(ApiError.messageFrom(err, "Errore di caricamento"));
+          setError(ApiError.messageFrom(err, t("coach.loadFailed")));
         }
       })
       .finally(() => {
@@ -78,10 +80,10 @@ export function CoachScreen() {
       clearApiCache();
       setCoach(response.coach);
       setInviteCode("");
-      setMessage("Coach collegato");
+      setMessage(t("coach.linked"));
       await reloadCoach();
     } catch (err) {
-      setError(ApiError.messageFrom(err, "Codice non valido"));
+      setError(ApiError.messageFrom(err, t("coach.linkFailed")));
     } finally {
       setIsBusy(false);
     }
@@ -97,9 +99,9 @@ export function CoachScreen() {
       setCoach(null);
       setCoaching(null);
       setIsConfirmingUnlink(false);
-      setMessage("Coach rimosso");
+      setMessage(t("coach.unlinked"));
     } catch (err) {
-      setError(ApiError.messageFrom(err, "Rimozione non riuscita"));
+      setError(ApiError.messageFrom(err, t("coach.unlinkFailed")));
     } finally {
       setIsBusy(false);
     }
@@ -110,7 +112,7 @@ export function CoachScreen() {
   }
 
   return (
-    <SettingsSubscreen title="Coach">
+    <SettingsSubscreen title={t("coach.title")}>
       {error ? <ErrorBanner message={error} /> : null}
       {message ? (
         <AppText tone="accent" variant="label">
@@ -120,7 +122,7 @@ export function CoachScreen() {
 
       {coach ? (
         <View style={styles.card}>
-          <Meta>Il tuo coach</Meta>
+          <Meta>{t("coach.yourCoach")}</Meta>
           <AppText tone="heading" style={styles.coachName}>
             {coach.name?.trim() || coach.email}
           </AppText>
@@ -131,16 +133,16 @@ export function CoachScreen() {
         </View>
       ) : (
         <>
-          <Body>Inserisci il codice invito del tuo coach per ricevere le sue schede.</Body>
+          <Body>{t("coach.linkIntro")}</Body>
           <Field
-            placeholder="Codice invito"
+            placeholder={t("coach.codePlaceholder")}
             value={inviteCode}
             onChangeText={setInviteCode}
             autoCapitalize="characters"
             autoCorrect={false}
           />
           <PrimaryButton
-            label="Collega coach"
+            label={t("coach.link")}
             onPress={() => {
               void onLink();
             }}
@@ -150,22 +152,20 @@ export function CoachScreen() {
       )}
 
       {coach && !isConfirmingUnlink ? (
-        <DangerButton label="Rimuovi coach" onPress={() => setIsConfirmingUnlink(true)} />
+        <DangerButton label={t("coach.unlink")} onPress={() => setIsConfirmingUnlink(true)} />
       ) : null}
 
       {coach && isConfirmingUnlink ? (
         <View style={styles.confirm}>
-          <Body>
-            Le schede assegnate dal coach verranno revocate. Potrai collegarne un altro dopo.
-          </Body>
+          <Body>{t("coach.unlinkWarning")}</Body>
           <DangerButton
-            label="Sì, rimuovi coach"
+            label={t("coach.confirmUnlink")}
             onPress={() => {
               void onUnlink();
             }}
             disabled={isBusy}
           />
-          <PrimaryButton label="Annulla" onPress={() => setIsConfirmingUnlink(false)} />
+          <PrimaryButton label={t("coach.cancel")} onPress={() => setIsConfirmingUnlink(false)} />
         </View>
       ) : null}
     </SettingsSubscreen>

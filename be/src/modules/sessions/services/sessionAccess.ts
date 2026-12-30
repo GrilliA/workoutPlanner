@@ -1,5 +1,5 @@
 import { and, eq, isNull, or } from "drizzle-orm";
-import { db } from "../../../db";
+import { db, type Tx } from "../../../db";
 import { exercises, loggedSets, workoutSessions } from "../../../db/schema";
 
 export async function findSessionForUser(
@@ -58,4 +58,9 @@ export async function findLoggedSetForSession(
     .where(and(eq(loggedSets.id, setId), eq(loggedSets.sessionId, sessionId)));
 
   return set ?? null;
+}
+
+/** Account deletion step. The logged sets go with their session. */
+export async function deleteSessionsOfUser(tx: Tx, userId: number): Promise<void> {
+  await tx.delete(workoutSessions).where(eq(workoutSessions.userId, userId));
 }

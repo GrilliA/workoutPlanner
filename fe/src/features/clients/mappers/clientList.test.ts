@@ -9,6 +9,10 @@ import {
   formatTrainingFrequency,
   searchForClientFilter,
 } from "./clientList.ts";
+import { subscriptionsLocales } from "@features/subscriptions/mappers";
+import { createTestT } from "../../../i18n/createTestT.ts";
+
+const subscriptionsT = createTestT("subscriptions", subscriptionsLocales);
 
 type Subscription = NonNullable<CoachClientListItem["subscription"]>;
 
@@ -98,16 +102,16 @@ describe("filterClients", () => {
 
 describe("formatClientStatus", () => {
   it("names a client without a subscription", () => {
-    assert.equal(formatClientStatus(null), "Senza abbonamento");
+    assert.equal(formatClientStatus(null, subscriptionsT), "Senza abbonamento");
   });
 
   it("uses the labels of the subscription card", () => {
-    assert.equal(formatClientStatus(subscription("active")), "In regola");
-    assert.equal(formatClientStatus(subscription("expiring")), "In scadenza");
-    assert.equal(formatClientStatus(subscription("expired")), "Scaduto");
-    assert.equal(formatClientStatus(subscription("ended")), "Chiuso");
+    assert.equal(formatClientStatus(subscription("active"), subscriptionsT), "In regola");
+    assert.equal(formatClientStatus(subscription("expiring"), subscriptionsT), "In scadenza");
+    assert.equal(formatClientStatus(subscription("expired"), subscriptionsT), "Scaduto");
+    assert.equal(formatClientStatus(subscription("ended"), subscriptionsT), "Chiuso");
     assert.equal(
-      formatClientStatus({ ...subscription("paused"), pausedUntil: "2026-11-30" }),
+      formatClientStatus({ ...subscription("paused"), pausedUntil: "2026-11-30" }, subscriptionsT),
       "In pausa",
     );
   });

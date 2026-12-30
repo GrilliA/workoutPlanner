@@ -13,7 +13,7 @@ Every feature is a **module** with one English name (14 modules), used in every 
 | `subscriptions` | Subscriptions, payments, pauses, offers, coaching status for the athlete | ✓ | | ✓ | coaching | moved |
 | `business` | Coach money KPIs | ✓ | | ✓ | subscriptions | moved |
 | `analytics` | Coach KPIs and alerts, athlete progress | ✓ | ✓ | ✓ | sessions, coaching | moved |
-| `programs` | Program builder: templates, client programs, athlete programs | ✓ | ✓ | ✓ | catalog | moved |
+| `programs` | Program builder: templates, client programs, athlete programs | ✓ | ✓ | ✓ | catalog, auth (backend) | moved |
 | `assignments` | Program assigned to a client, athlete's active program, programs of a client | ✓ | ✓ | ✓ | programs, coaching | moved |
 | `catalog` | Exercise catalog search, media, i18n | ✓ | ✓ | ✓ | — | moved |
 | `schedule` | Today's program day, week, overrides | | | ✓ | programs | moved (backend + shared contract; no screens: the Home week strip comes from `home`) |
@@ -29,7 +29,7 @@ Order: one module per branch, **vertical** (web + backend + mobile together). Vi
 2. **Enter through the index.** Outside a module, import only its index, or its `mappers/` folder for pure helpers (no components, no API calls: safe in Node tests). The index: `@features/<module>` on the web, `../<module>` (or `src/features/<module>` from `app/`) on mobile, `../modules/<module>` on the backend. `node scripts/check-module-boundaries.mjs` checks all three apps in CI (job "Module boundaries"); on the web ESLint (`no-restricted-imports`) also flags it in the editor. A folder is checked once it has a `README.md`.
 3. **Shared code.** Pure code both apps need (contracts, parsers, mappers) lives in `packages/shared`, imported as `@shared/…`. No React, React Native or imports from the apps there (checked by the same script).
 4. **Dependencies go one way.** A module lists what it depends on in its README. No cycles: if two modules need the same thing, it moves to shared code.
-5. **Pages compose, modules don't nest.** The client detail page puts `clients`, `subscriptions` and `analytics` side by side; a module never imports another module's screens. On the backend the composition routers are `routes/coach.ts` and `routes/athlete.ts`: they mount module routers and keep the endpoints that combine several modules (client detail, reset password). A workflow that must write several modules' tables in one transaction runs steps the owners register in `routes/index.ts` (see the unlink steps in `modules/coaching`).
+5. **Pages compose, modules don't nest.** The client detail page puts `clients`, `subscriptions` and `analytics` side by side; a module never imports another module's screens. On the backend the composition routers are `routes/coach.ts` and `routes/athlete.ts`: they mount module routers and keep the endpoints that combine several modules (client detail, reset password). A workflow that must write several modules' tables in one transaction runs steps the owners register in `routes/index.ts` (see the unlink steps in `modules/coaching` and the account deletion steps in `modules/auth`: a new table with user data needs a deletion step).
 6. **Every table has one owner** (see below). Only the owner writes it. Another module may read it in a join of its own query; list it under "Touches also" in the README.
 7. **The contract is the boundary.** Clients never see database rows, only the module's Zod contract.
 
@@ -77,6 +77,7 @@ fe/src/features/<module>/          be/src/modules/<module>/
 ├── README.md                      ├── README.md
 ├── api/          data hooks       ├── routes.ts     thin handlers
 ├── mappers/      pure + tests     ├── services/     logic, row → contract
+├── locales/      it.json, en.json ├── errors.ts     error codes (i18n)
 ├── types.ts                       └── access.ts     who can see what
 └── <component>/
 ```

@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, ne, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
 import { db, type Tx } from "../../../db";
 import {
   exercises,
@@ -16,6 +16,7 @@ import {
   type AssignmentDatesInput,
 } from "./assignmentStatus";
 import { todayInRome } from "../../../utils/romeCalendar";
+import { lockCoachAthleteLink } from "../../coaching";
 import {
   saveWorkoutProgram,
   type WorkoutProgramInput,
@@ -255,7 +256,10 @@ export type AssignProgramResult =
       assignment: typeof programAssignments.$inferSelect;
       workout: typeof workouts.$inferSelect;
     }
-  | { ok: false; status: 400 | 404; error: string };
+  | { ok: false; status: 400 | 401 | 404; error: string };
+
+// The route checks the link too, before this transaction: it can end in between.
+const CLIENT_NOT_FOUND = { ok: false as const, status: 404 as const, error: "Client not found" };
 
 export const assignFromTemplate = async (
   coachId: number,
@@ -264,6 +268,10 @@ export const assignFromTemplate = async (
   dates: AssignmentDatesInput,
 ): Promise<AssignProgramResult> => {
   const result = await db.transaction(async (tx) => {
+    if (!(await lockCoachAthleteLink(tx, coachId, athleteId))) {
+      return CLIENT_NOT_FOUND;
+    }
+
     const [template] = await tx
       .select()
       .from(workouts)
@@ -319,6 +327,10 @@ export const assignBlankProgram = async (
   name = "Nuova scheda",
 ): Promise<AssignProgramResult> => {
   const result = await db.transaction(async (tx) => {
+    if (!(await lockCoachAthleteLink(tx, coachId, athleteId))) {
+      return CLIENT_NOT_FOUND;
+    }
+
     const status = computeAssignmentStatus(dates.startsAt, dates.expiresAt);
 
     const [workout] = await tx
@@ -365,6 +377,10 @@ export const assignFromProgramInput = async (
   program: WorkoutProgramInput,
 ): Promise<AssignProgramResult> => {
   const result = await db.transaction(async (tx) => {
+    if (!(await lockCoachAthleteLink(tx, coachId, athleteId))) {
+      return CLIENT_NOT_FOUND;
+    }
+
     const status = computeAssignmentStatus(dates.startsAt, dates.expiresAt);
 
     const saved = await saveWorkoutProgram(
@@ -620,4 +636,11 @@ export const revokeCoachAssignments = async (tx: Tx, coachId: number, athleteId:
           .where(eq(workouts.id, row.workoutId));
       }
     }
+};
+
+/** Account deletion step: every assignment the user received or, as a coach, gave. */
+export const deleteAssignmentsOfUser = async (tx: Tx, userId: number): Promise<void> => {
+  await tx
+    .delete(programAssignments)
+    .where(or(eq(programAssignments.athleteId, userId), eq(programAssignments.coachId, userId)));
 };

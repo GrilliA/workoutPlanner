@@ -1,0 +1,96 @@
+{
+  "coachArea": "Area coach",
+  "fields": {
+    "name": "Nome",
+    "namePlaceholder": "Il tuo nome",
+    "email": "Email",
+    "password": "Password"
+  },
+  "login": {
+    "tagline": "Visualizza il percorso. Guida i tuoi atleti.",
+    "support": "Accedi al pannello per clienti, schede e scadenze.",
+    "submit": "Accedi",
+    "failed": "Impossibile accedere",
+    "noAccount": "Non hai un account coach?",
+    "toRegister": "Registrati",
+    "forgotPassword": "Password dimenticata?"
+  },
+  "register": {
+    "tagline": "Crea il tuo account coach",
+    "support": "Gestisci clienti, template e scadenze da un unico pannello.",
+    "passwordPlaceholder": "Minimo 8 caratteri",
+    "submit": "Crea account coach",
+    "failed": "Impossibile registrarsi",
+    "hasAccount": "Hai già un account?",
+    "toLogin": "Accedi"
+  },
+  "forgotPassword": {
+    "title": "Password dimenticata",
+    "support": "Scrivi la tua email: ti mandiamo un link per scegliere una nuova password.",
+    "submit": "Invia il link",
+    "failed": "Impossibile inviare il link",
+    "sentTitle": "Controlla la posta",
+    "sent": "Se l'indirizzo è registrato, riceverai un'email con il link. Il link vale per poco tempo.",
+    "toLogin": "Torna all'accesso"
+  },
+  "resetPassword": {
+    "title": "Scegli una nuova password",
+    "support": "Usa almeno 8 caratteri.",
+    "failed": "Impossibile aggiornare la password",
+    "invalidLinkTitle": "Link non valido",
+    "invalidLink": "Il link è incompleto, scaduto o già usato. Richiedine uno nuovo.",
+    "requestNewLink": "Richiedi un nuovo link",
+    "doneTitle": "Password aggiornata",
+    "done": "Accedi dal pannello o dall'app.",
+    "toLogin": "Accedi al pannello"
+  },
+  "session": {
+    "checking": "Verifica della sessione…",
+    "checkFailed": "Impossibile verificare la sessione"
+  },
+  "athleteBlock": {
+    "eyebrow": "App atleta",
+    "title": "L'area web è riservata ai coach",
+    "support": "Accedi dall'app mobile per allenarti e registrare le serie.",
+    "signOut": "Esci"
+  },
+  "account": {
+    "eyebrow": "Impostazioni",
+    "title": "Account",
+    "profile": "Profilo",
+    "saveProfile": "Salva profilo",
+    "profileSaved": "Profilo aggiornato",
+    "profileFailed": "Impossibile aggiornare il profilo",
+    "password": "Password",
+    "currentPassword": "Password attuale",
+    "newPassword": "Nuova password",
+    "confirmPassword": "Conferma nuova password",
+    "savePassword": "Aggiorna password",
+    "passwordSaved": "Password aggiornata",
+    "passwordFailed": "Impossibile aggiornare la password",
+    "passwordsDiffer": "Le password non coincidono",
+    "passwordTooShort": "La nuova password deve avere almeno 8 caratteri",
+    "signOut": "Esci dall'account"
+  },
+  "deleteAccount": {
+    "title": "Elimina account",
+    "coachLoses": "Perdi per sempre clienti, template, abbonamenti e pagamenti.",
+    "athletesKeep": "I tuoi atleti tengono i loro allenamenti, ma la scheda che hai assegnato si chiude.",
+    "password": "Password per confermare l'eliminazione",
+    "submit": "Elimina account",
+    "confirmTitle": "Eliminare l'account?",
+    "confirmMessage": "L'account {{email}} viene eliminato per sempre. Non si può annullare.",
+    "confirm": "Elimina per sempre",
+    "cancel": "Annulla",
+    "deleted": "Account eliminato",
+    "failed": "Impossibile eliminare l'account",
+    "otherAccount": "In questo browser ora è aperto l'account {{signedInEmail}}. Non è stato eliminato niente. Per eliminare {{email}}, esci e accedi di nuovo con quell'account."
+  },
+  "deleteAccountPage": {
+    "title": "Elimina il tuo account",
+    "support": "Accedi con l'account da eliminare. Non serve l'app.",
+    "athleteLoses": "Se sei un atleta, perdi per sempre schede, allenamenti e progressi. Il tuo coach conserva abbonamento e pagamenti, comprese le note che ha scritto. Il tuo nome e la tua email vengono rimossi.",
+    "coachLoses": "Se sei un coach, perdi per sempre clienti, template, abbonamenti e pagamenti. I tuoi atleti tengono i loro allenamenti, ma la scheda che hai assegnato si chiude.",
+    "doneSupport": "Non puoi più accedere con questo account. Puoi chiudere la pagina."
+  }
+}

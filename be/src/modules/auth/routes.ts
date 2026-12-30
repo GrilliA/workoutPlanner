@@ -1,22 +1,32 @@
 import { Router, type Request, type Response } from "express";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "../../db";
-import { refreshTokens, users } from "../../db/schema";
+import { users } from "../../db/schema";
 import { authRateLimit } from "../../middleware/authRateLimit";
 import { sessionRequestOriginAllowed } from "../../middleware/cors";
 import { requireAuth } from "../../middleware/requireAuth";
 import { signAccessToken, toAuthUser } from "../../utils/accessToken";
+import { COMMON_ERRORS } from "../../utils/commonErrors";
+import { isDeletedAccountEmail } from "../../utils/deletedAccount";
+import { AUTH_ERRORS } from "./errors";
+import { deleteAccount } from "./services/accountDeletion";
+import { lockAccount, replacePassword } from "./services/accountPassword";
 import { hashPassword, verifyPassword } from "./services/password";
 import {
   validateLoginInput,
   validateRegisterInput,
   validateUpdateProfileInput,
   validateChangePasswordInput,
+  validateDeleteAccountInput,
+  validateForgotPasswordInput,
+  validateResetPasswordInput,
 } from "./services/authValidation";
+import { resetPassword, sendPasswordResetLink } from "./services/passwordRecovery";
 import {
   REFRESH_COOKIE_NAME,
   clearRefreshCookie,
   createRefreshSession,
+  createSessionForPassword,
   findValidRefreshSession,
   revokeRefreshSession,
   rotateRefreshSession,
@@ -26,9 +36,6 @@ import {
 import type { AuthenticatedRequest } from "../../types/auth";
 
 export const authRouter = Router();
-
-const INVALID_CREDENTIALS = "Invalid email or password";
-const UNAUTHORIZED = "Unauthorized";
 
 /** Mobile clients send `X-Client: mobile` — they cannot rely on httpOnly cookies. */
 const isMobileClient = (req: Request): boolean =>
@@ -40,7 +47,7 @@ const forbidUntrustedOrigin = (req: Request, res: Response): boolean => {
     return false;
   }
 
-  res.status(403).json({ error: "Forbidden" });
+  res.status(403).json(COMMON_ERRORS.forbidden);
   return true;
 };
 
@@ -63,7 +70,7 @@ authRouter.post("/register", authRateLimit, async (req, res) => {
   const parsed = validateRegisterInput(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json(parsed.error);
     return;
   }
 
@@ -84,12 +91,13 @@ authRouter.post("/register", authRateLimit, async (req, res) => {
     });
 
   if (!created) {
-    res.status(409).json({ error: "Email already registered" });
+    res.status(409).json(AUTH_ERRORS.emailTaken);
     return;
   }
 
   const user = toAuthUser(created);
-  const tokens = await startAuthSession(user, res, {
+  const refreshToken = await createRefreshSession(user.id);
+  const tokens = startAuthSession(user, refreshToken, res, {
     includeRefreshInBody: isMobileClient(req),
   });
 
@@ -104,7 +112,7 @@ authRouter.post("/login", authRateLimit, async (req, res) => {
   const parsed = validateLoginInput(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json(parsed.error);
     return;
   }
 
@@ -122,19 +130,26 @@ authRouter.post("/login", authRateLimit, async (req, res) => {
     .where(eq(users.email, email));
 
   if (!userRow) {
-    res.status(401).json({ error: INVALID_CREDENTIALS });
+    res.status(401).json(AUTH_ERRORS.invalidCredentials);
     return;
   }
 
   const passwordMatches = await verifyPassword(password, userRow.passwordHash);
 
   if (!passwordMatches) {
-    res.status(401).json({ error: INVALID_CREDENTIALS });
+    res.status(401).json(AUTH_ERRORS.invalidCredentials);
+    return;
+  }
+
+  const refreshToken = await createSessionForPassword(userRow.id, userRow.passwordHash);
+
+  if (!refreshToken) {
+    res.status(401).json(AUTH_ERRORS.invalidCredentials);
     return;
   }
 
   const user = toAuthUser(userRow);
-  const tokens = await startAuthSession(user, res, {
+  const tokens = startAuthSession(user, refreshToken, res, {
     includeRefreshInBody: isMobileClient(req),
   });
 
@@ -149,7 +164,7 @@ authRouter.post("/refresh", async (req, res) => {
   const refreshToken = readRefreshToken(req);
 
   if (!refreshToken) {
-    res.status(401).json({ error: UNAUTHORIZED });
+    res.status(401).json(COMMON_ERRORS.unauthorized);
     return;
   }
 
@@ -157,7 +172,7 @@ authRouter.post("/refresh", async (req, res) => {
 
   if (!session) {
     clearRefreshCookie(res);
-    res.status(401).json({ error: UNAUTHORIZED });
+    res.status(401).json(COMMON_ERRORS.unauthorized);
     return;
   }
 
@@ -171,10 +186,11 @@ authRouter.post("/refresh", async (req, res) => {
     .from(users)
     .where(eq(users.id, session.userId));
 
-  if (!userRow) {
+  // A login still running when the account was deleted can leave a token on the anonymous row.
+  if (!userRow || isDeletedAccountEmail(userRow.email)) {
     await revokeRefreshSession(refreshToken);
     clearRefreshCookie(res);
-    res.status(401).json({ error: UNAUTHORIZED });
+    res.status(401).json(COMMON_ERRORS.unauthorized);
     return;
   }
 
@@ -183,7 +199,7 @@ authRouter.post("/refresh", async (req, res) => {
   const newRefreshToken = await rotateRefreshSession(refreshToken, user.id);
 
   if (!newRefreshToken) {
-    res.status(401).json({ error: UNAUTHORIZED });
+    res.status(401).json(COMMON_ERRORS.unauthorized);
     return;
   }
 
@@ -222,7 +238,7 @@ authRouter.patch("/me", requireAuth, async (req, res) => {
   const parsed = validateUpdateProfileInput(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json(parsed.error);
     return;
   }
 
@@ -232,13 +248,19 @@ authRouter.patch("/me", requireAuth, async (req, res) => {
       name: parsed.value.name ?? null,
       updatedAt: new Date(),
     })
-    .where(eq(users.id, user.id))
+    // The email too: a request still running after the deletion must not name the anonymous row.
+    .where(and(eq(users.id, user.id), eq(users.email, user.email)))
     .returning({
       id: users.id,
       email: users.email,
       name: users.name,
       role: users.role,
     });
+
+  if (!updated) {
+    res.status(401).json(COMMON_ERRORS.unauthorized);
+    return;
+  }
 
   res.json({ user: toAuthUser(updated) });
 });
@@ -248,7 +270,7 @@ authRouter.patch("/password", requireAuth, async (req, res) => {
   const parsed = validateChangePasswordInput(req.body);
 
   if (!parsed.ok) {
-    res.status(400).json({ error: parsed.error });
+    res.status(400).json(parsed.error);
     return;
   }
 
@@ -258,7 +280,7 @@ authRouter.patch("/password", requireAuth, async (req, res) => {
     .where(eq(users.id, user.id));
 
   if (!userRow) {
-    res.status(404).json({ error: "User not found" });
+    res.status(404).json(AUTH_ERRORS.userNotFound);
     return;
   }
 
@@ -268,31 +290,96 @@ authRouter.patch("/password", requireAuth, async (req, res) => {
   );
 
   if (!passwordMatches) {
-    res.status(401).json({ error: "Current password is incorrect" });
+    res.status(401).json(AUTH_ERRORS.currentPasswordWrong);
     return;
   }
 
   const passwordHash = await hashPassword(parsed.value.newPassword);
 
-  await db.transaction(async (tx) => {
-    const now = new Date();
+  const refreshToken = await db.transaction(async (tx) => {
+    const currentPasswordHash = await lockAccount(tx, user.id);
 
-    await tx
-      .update(users)
-      .set({ passwordHash, updatedAt: now })
-      .where(eq(users.id, user.id));
+    // Another change or a reset finished after the check above: that password is no longer the current one.
+    if (currentPasswordHash !== userRow.passwordHash) {
+      return null;
+    }
 
-    await tx
-      .update(refreshTokens)
-      .set({ revokedAt: now })
-      .where(and(eq(refreshTokens.userId, user.id), isNull(refreshTokens.revokedAt)));
+    await replacePassword(tx, user.id, passwordHash);
+    return createRefreshSession(user.id, tx);
   });
 
-  const refreshToken = await createRefreshSession(user.id);
+  if (!refreshToken) {
+    res.status(401).json(AUTH_ERRORS.currentPasswordWrong);
+    return;
+  }
+
   setRefreshCookie(res, refreshToken);
 
   if (isMobileClient(req)) {
     res.status(200).json({ refreshToken });
+    return;
+  }
+
+  res.status(204).send();
+});
+
+authRouter.delete("/account", requireAuth, authRateLimit, async (req, res) => {
+  if (forbidUntrustedOrigin(req, res)) {
+    return;
+  }
+
+  const { user } = req as AuthenticatedRequest;
+  const parsed = validateDeleteAccountInput(req.body);
+
+  if (!parsed.ok) {
+    res.status(400).json(parsed.error);
+    return;
+  }
+
+  const result = await deleteAccount(user, parsed.value.password);
+
+  if (!result.ok) {
+    res.status(401).json(result.error);
+    return;
+  }
+
+  clearRefreshCookie(res);
+  res.status(204).send();
+});
+
+authRouter.post("/forgot-password", authRateLimit, (req, res) => {
+  if (forbidUntrustedOrigin(req, res)) {
+    return;
+  }
+
+  const parsed = validateForgotPasswordInput(req.body);
+
+  if (!parsed.ok) {
+    res.status(400).json(parsed.error);
+    return;
+  }
+
+  // Answer before the lookup: the response time must not tell whether the account exists.
+  res.status(204).send();
+  void sendPasswordResetLink(parsed.value);
+});
+
+authRouter.post("/reset-password", authRateLimit, async (req, res) => {
+  if (forbidUntrustedOrigin(req, res)) {
+    return;
+  }
+
+  const parsed = validateResetPasswordInput(req.body);
+
+  if (!parsed.ok) {
+    res.status(400).json(parsed.error);
+    return;
+  }
+
+  const wasReset = await resetPassword(parsed.value);
+
+  if (!wasReset) {
+    res.status(400).json(AUTH_ERRORS.resetTokenInvalid);
     return;
   }
 

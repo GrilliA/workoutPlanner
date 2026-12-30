@@ -1,3 +1,5 @@
+import { LOCALE_TAGS, SOURCE_LANGUAGE, type Language } from "@shared/i18n";
+
 // Money travels as integer cents (0..1_000_000, the API limit); the coach types and reads euros.
 const MAX_CENTS = 1_000_000;
 const CENTS_PER_EURO = 100;
@@ -8,24 +10,22 @@ const EURO_AMOUNT_PATTERN = /^(\d+)(?:[.,](\d{1,2}))?$/;
 
 const NON_BREAKING_SPACE = "\u00a0";
 
-const AMOUNT_RANGE_ERROR = "L'importo deve essere tra 0 e 10.000 €.";
+/** Why a typed amount was refused; the form turns it into copy (`amount.<reason>`). */
+export type AmountError = "empty" | "format" | "range";
 
-type ParsedAmount = { ok: true; cents: number } | { ok: false; error: string };
+type ParsedAmount = { ok: true; cents: number } | { ok: false; error: AmountError };
 
 export function parseEurosToCents(text: string): ParsedAmount {
   const trimmed = text.trim();
 
   if (trimmed === "") {
-    return { ok: false, error: "Inserisci un importo." };
+    return { ok: false, error: "empty" };
   }
 
   const match = EURO_AMOUNT_PATTERN.exec(trimmed);
 
   if (match === null) {
-    return {
-      ok: false,
-      error: "Scrivi l'importo in euro, con al massimo 2 decimali (es. 80 o 80,50).",
-    };
+    return { ok: false, error: "format" };
   }
 
   const euros = Number(match[1]);
@@ -33,15 +33,19 @@ export function parseEurosToCents(text: string): ParsedAmount {
   const cents = euros * CENTS_PER_EURO + fraction;
 
   if (cents > MAX_CENTS) {
-    return { ok: false, error: AMOUNT_RANGE_ERROR };
+    return { ok: false, error: "range" };
   }
 
   return { ok: true, cents };
 }
 
-const formatEuroNumber = (cents: number, useGrouping: boolean): string => {
+const formatEuroNumber = (
+  cents: number,
+  useGrouping: boolean,
+  language: Language = SOURCE_LANGUAGE,
+): string => {
   const hasCents = cents % CENTS_PER_EURO !== 0;
-  const formatter = new Intl.NumberFormat("it-IT", {
+  const formatter = new Intl.NumberFormat(LOCALE_TAGS[language], {
     minimumFractionDigits: hasCents ? 2 : 0,
     maximumFractionDigits: 2,
     useGrouping,
@@ -50,14 +54,26 @@ const formatEuroNumber = (cents: number, useGrouping: boolean): string => {
   return formatter.format(cents / CENTS_PER_EURO);
 };
 
-/** 8000 → "80 €", 8050 → "80,50 €". The space does not break, so the sign stays with the number. */
-export function formatEuros(cents: number): string {
-  return `${formatEuroNumber(cents, true)}${NON_BREAKING_SPACE}€`;
+/**
+ * 8000 → "80 €", 8050 → "80,50 €"; English puts the sign first: "€80.50". The space does not
+ * break, so the sign stays with the number.
+ */
+export function formatEuros(cents: number, language: Language = SOURCE_LANGUAGE): string {
+  const number = formatEuroNumber(cents, true, language);
+
+  if (language === "en") {
+    return `€${number}`;
+  }
+
+  return `${number}${NON_BREAKING_SPACE}€`;
 }
 
-/** The value to prefill an amount field with: 8050 → "80,50", no grouping, no sign. */
-export function formatCentsAsInput(cents: number): string {
-  return formatEuroNumber(cents, false);
+/**
+ * The value to prefill an amount field with: 8050 → "80,50" ("80.50" in English), no grouping,
+ * no sign. `parseEurosToCents` reads both separators back.
+ */
+export function formatCentsAsInput(cents: number, language: Language = SOURCE_LANGUAGE): string {
+  return formatEuroNumber(cents, false, language);
 }
 
 const EUROS_PER_THOUSAND = 1000;

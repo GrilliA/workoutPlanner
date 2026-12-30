@@ -1,7 +1,5 @@
 import { Router } from "express";
-import { and, eq, isNull } from "drizzle-orm";
 import { db } from "../db";
-import { refreshTokens, users } from "../db/schema";
 import { requireAuth } from "../middleware/requireAuth";
 import { requireRole } from "../middleware/requireRole";
 import { coachBusinessRouter } from "../modules/business";
@@ -13,12 +11,12 @@ import {
   listAthleteAssignmentsForCoach,
   listCoachRecentActivity,
 } from "../modules/assignments";
-import { coachingRouter, getCoachAthlete } from "../modules/coaching";
+import { coachingRouter, getCoachAthlete, lockCoachAthleteLink } from "../modules/coaching";
 import { clientsRouter, validateResetPasswordInput } from "../modules/clients";
 import { coachTemplatesRouter } from "../modules/programs";
 import { coachAnalyticsRouter } from "../modules/analytics";
 import { loadSessionHistoryPage } from "../modules/sessions";
-import { hashPassword } from "../modules/auth";
+import { hashPassword, replacePassword } from "../modules/auth";
 import { getAuthUser } from "../types/auth";
 
 export const coachRouter = Router();
@@ -96,28 +94,20 @@ coachRouter.post("/clients/:athleteId/reset-password", async (req, res) => {
 
   const passwordHash = await hashPassword(parsed.value.password);
 
-  await db.transaction(async (tx) => {
-    const now = new Date();
+  const isReset = await db.transaction(async (tx) => {
+    // Unlinked, or the athlete's account deleted, while the password was being hashed.
+    if (!(await lockCoachAthleteLink(tx, coach.id, athleteId))) {
+      return false;
+    }
 
-    await tx
-      .update(users)
-      .set({ passwordHash, updatedAt: now })
-      .where(eq(users.id, athleteId));
-
-    await tx
-      .update(refreshTokens)
-      .set({ revokedAt: now })
-      .where(
-        and(eq(refreshTokens.userId, athleteId), isNull(refreshTokens.revokedAt)),
-      );
+    await replacePassword(tx, athleteId, passwordHash);
+    return true;
   });
+
+  if (!isReset) {
+    res.status(404).json({ error: "Client not found" });
+    return;
+  }
 
   res.json({ ok: true });
 });
-
-
-
-
-
-
-

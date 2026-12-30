@@ -1,0 +1,18 @@
+{
+  "coach": {
+    "title": "Coach",
+    "loadFailed": "Could not load",
+    "yourCoach": "Your coach",
+    "linkIntro": "Enter your coach's invite code to receive their programs.",
+    "codePlaceholder": "Invite code",
+    "link": "Link coach",
+    "linked": "Coach linked",
+    "linkFailed": "Invalid code",
+    "unlink": "Remove coach",
+    "unlinkWarning": "The programs assigned by your coach will be revoked. You can link another coach later.",
+    "confirmUnlink": "Yes, remove coach",
+    "cancel": "Cancel",
+    "unlinked": "Coach removed",
+    "unlinkFailed": "Could not remove the coach"
+  }
+}

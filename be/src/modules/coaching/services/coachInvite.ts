@@ -1,8 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
-import { db } from "../../../db";
+import { db, type Tx } from "../../../db";
 import { coachAthletes, coachInviteCodes, users } from "../../../db/schema";
 import { unlinkCoachAthlete } from "./coachAthleteAccess";
+import { COMMON_ERRORS, type ApiErrorBody } from "../../../utils/commonErrors";
+import { lockActiveUser } from "../../auth";
+import { COACHING_ERRORS } from "../errors";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 8;
@@ -122,38 +125,40 @@ export const linkAthleteToCoachByCode = async (
   rawCode: string,
 ): Promise<
   | { ok: true; coach: NonNullable<Awaited<ReturnType<typeof getAthleteCoach>>> }
-  | { ok: false; status: number; error: string }
+  | { ok: false; status: number; error: ApiErrorBody }
 > => {
   const existing = await getAthleteCoach(athleteId);
   if (existing) {
-    return {
-      ok: false,
-      status: 409,
-      error: "Already linked to a coach. Unlink first to join another.",
-    };
+    return { ok: false, status: 409, error: COACHING_ERRORS.alreadyLinked };
   }
 
   const invite = await findCoachByInviteCode(rawCode);
   if (!invite) {
-    return { ok: false, status: 404, error: "Invalid invite code" };
+    return { ok: false, status: 404, error: COACHING_ERRORS.invalidInviteCode };
   }
 
+  let isLinked: boolean;
+
   try {
-    await db.insert(coachAthletes).values({
-      coachId: invite.coachId,
-      athleteId,
+    isLinked = await db.transaction(async (tx) => {
+      if (!(await lockActiveUser(tx, athleteId))) {
+        return false;
+      }
+
+      await tx.insert(coachAthletes).values({ coachId: invite.coachId, athleteId });
+      return true;
     });
   } catch {
-    return {
-      ok: false,
-      status: 409,
-      error: "Already linked to a coach. Unlink first to join another.",
-    };
+    return { ok: false, status: 409, error: COACHING_ERRORS.alreadyLinked };
+  }
+
+  if (!isLinked) {
+    return { ok: false, status: 401, error: COMMON_ERRORS.unauthorized };
   }
 
   const coach = await getAthleteCoach(athleteId);
   if (!coach) {
-    return { ok: false, status: 500, error: "Failed to link coach" };
+    return { ok: false, status: 500, error: COACHING_ERRORS.linkFailed };
   }
 
   return { ok: true, coach };
@@ -165,4 +170,9 @@ export const unlinkAthleteFromCoach = async (athleteId: number) => {
     return null;
   }
   return unlinkCoachAthlete(coach.coachId, athleteId);
+};
+
+/** Account deletion step. */
+export const deleteInviteCodeOfCoach = async (tx: Tx, coachId: number): Promise<void> => {
+  await tx.delete(coachInviteCodes).where(eq(coachInviteCodes.coachId, coachId));
 };

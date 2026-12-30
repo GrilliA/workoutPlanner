@@ -5,6 +5,7 @@ import {
   type OfflineSessionLog,
 } from "./offlineSessionLog";
 import {
+  deleteOfflineSessionFiles,
   deleteOfflineSessionLog,
   readOfflineSessionLog,
   saveOfflineSessionLog,
@@ -156,6 +157,16 @@ export function dismissOfflineConflict(): void {
   stopRetryTimer();
   deleteOfflineSessionLog(currentState.userId);
   publish(null);
+}
+
+/** The account was deleted: nothing of its sessions stays on the phone, sent or not. */
+export function forgetOfflineSessions(userId: number): void {
+  if (currentState?.userId === userId) {
+    stopRetryTimer();
+    publish(null);
+  }
+
+  deleteOfflineSessionFiles(userId);
 }
 
 async function sendCloseToServer(

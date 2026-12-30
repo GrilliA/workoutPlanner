@@ -4,6 +4,7 @@ import { db } from "../db";
 import { users } from "../db/schema";
 import { verifyAccessToken } from "../utils/accessToken";
 import type { AuthenticatedRequest } from "../types/auth";
+import { COMMON_ERRORS } from "../utils/commonErrors";
 
 export async function requireAuth(
   req: Request,
@@ -13,7 +14,7 @@ export async function requireAuth(
   const header = req.headers.authorization;
 
   if (!header?.startsWith("Bearer ")) {
-    res.status(401).json({ error: "Unauthorized" });
+    res.status(401).json(COMMON_ERRORS.unauthorized);
     return;
   }
 
@@ -31,8 +32,9 @@ export async function requireAuth(
       .from(users)
       .where(eq(users.id, payload.sub));
 
-    if (!user) {
-      res.status(401).json({ error: "Unauthorized" });
+    // A deleted account that keeps an anonymous row has another email: its old tokens stop here.
+    if (!user || user.email !== payload.email) {
+      res.status(401).json(COMMON_ERRORS.unauthorized);
       return;
     }
 
@@ -44,6 +46,6 @@ export async function requireAuth(
     };
     next();
   } catch {
-    res.status(401).json({ error: "Unauthorized" });
+    res.status(401).json(COMMON_ERRORS.unauthorized);
   }
 }

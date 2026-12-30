@@ -9,4 +9,4 @@ export {
   listAthleteAssignmentsForCoach,
   listCoachRecentActivity,
 } from "./services/coachDashboard";
-export { revokeCoachAssignments } from "./services/programAssignment";
+export { deleteAssignmentsOfUser, revokeCoachAssignments } from "./services/programAssignment";

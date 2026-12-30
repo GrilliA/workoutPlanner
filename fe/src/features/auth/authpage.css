@@ -43,6 +43,11 @@
     color: var(--text-h);
   }
 
+  /* Focused only by script, to announce an outcome: it is not a control. */
+  & .auth-tagline:focus {
+    outline: none;
+  }
+
   & .auth-support {
     margin: 0;
     max-width: 22rem;
@@ -88,6 +93,13 @@
     margin: 0;
     font-size: 14px;
     color: var(--error);
+  }
+
+  & .form-note {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--text);
   }
 
   & .footer-link {

@@ -1,0 +1,37 @@
+.delete-account-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  & .title {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--text-h);
+  }
+
+  & .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+  }
+
+  & .note,
+  & .form-error {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  & .note {
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  & .form-error {
+    color: var(--error);
+  }
+}
