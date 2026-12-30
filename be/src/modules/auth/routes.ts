@@ -1,24 +1,29 @@
 import { Router, type Request, type Response } from "express";
-import { and, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "../../db";
-import { refreshTokens, users } from "../../db/schema";
+import { users } from "../../db/schema";
 import { authRateLimit } from "../../middleware/authRateLimit";
 import { sessionRequestOriginAllowed } from "../../middleware/cors";
 import { requireAuth } from "../../middleware/requireAuth";
 import { signAccessToken, toAuthUser } from "../../utils/accessToken";
 import { COMMON_ERRORS } from "../../utils/commonErrors";
 import { AUTH_ERRORS } from "./errors";
+import { lockAccount, replacePassword } from "./services/accountPassword";
 import { hashPassword, verifyPassword } from "./services/password";
 import {
   validateLoginInput,
   validateRegisterInput,
   validateUpdateProfileInput,
   validateChangePasswordInput,
+  validateForgotPasswordInput,
+  validateResetPasswordInput,
 } from "./services/authValidation";
+import { resetPassword, sendPasswordResetLink } from "./services/passwordRecovery";
 import {
   REFRESH_COOKIE_NAME,
   clearRefreshCookie,
   createRefreshSession,
+  createSessionForPassword,
   findValidRefreshSession,
   revokeRefreshSession,
   rotateRefreshSession,
@@ -88,7 +93,8 @@ authRouter.post("/register", authRateLimit, async (req, res) => {
   }
 
   const user = toAuthUser(created);
-  const tokens = await startAuthSession(user, res, {
+  const refreshToken = await createRefreshSession(user.id);
+  const tokens = startAuthSession(user, refreshToken, res, {
     includeRefreshInBody: isMobileClient(req),
   });
 
@@ -132,8 +138,15 @@ authRouter.post("/login", authRateLimit, async (req, res) => {
     return;
   }
 
+  const refreshToken = await createSessionForPassword(userRow.id, userRow.passwordHash);
+
+  if (!refreshToken) {
+    res.status(401).json(AUTH_ERRORS.invalidCredentials);
+    return;
+  }
+
   const user = toAuthUser(userRow);
-  const tokens = await startAuthSession(user, res, {
+  const tokens = startAuthSession(user, refreshToken, res, {
     includeRefreshInBody: isMobileClient(req),
   });
 
@@ -273,25 +286,66 @@ authRouter.patch("/password", requireAuth, async (req, res) => {
 
   const passwordHash = await hashPassword(parsed.value.newPassword);
 
-  await db.transaction(async (tx) => {
-    const now = new Date();
+  const refreshToken = await db.transaction(async (tx) => {
+    const currentPasswordHash = await lockAccount(tx, user.id);
 
-    await tx
-      .update(users)
-      .set({ passwordHash, updatedAt: now })
-      .where(eq(users.id, user.id));
+    // Another change or a reset finished after the check above: that password is no longer the current one.
+    if (currentPasswordHash !== userRow.passwordHash) {
+      return null;
+    }
 
-    await tx
-      .update(refreshTokens)
-      .set({ revokedAt: now })
-      .where(and(eq(refreshTokens.userId, user.id), isNull(refreshTokens.revokedAt)));
+    await replacePassword(tx, user.id, passwordHash);
+    return createRefreshSession(user.id, tx);
   });
 
-  const refreshToken = await createRefreshSession(user.id);
+  if (!refreshToken) {
+    res.status(401).json(AUTH_ERRORS.currentPasswordWrong);
+    return;
+  }
+
   setRefreshCookie(res, refreshToken);
 
   if (isMobileClient(req)) {
     res.status(200).json({ refreshToken });
+    return;
+  }
+
+  res.status(204).send();
+});
+
+authRouter.post("/forgot-password", authRateLimit, (req, res) => {
+  if (forbidUntrustedOrigin(req, res)) {
+    return;
+  }
+
+  const parsed = validateForgotPasswordInput(req.body);
+
+  if (!parsed.ok) {
+    res.status(400).json(parsed.error);
+    return;
+  }
+
+  // Answer before the lookup: the response time must not tell whether the account exists.
+  res.status(204).send();
+  void sendPasswordResetLink(parsed.value);
+});
+
+authRouter.post("/reset-password", authRateLimit, async (req, res) => {
+  if (forbidUntrustedOrigin(req, res)) {
+    return;
+  }
+
+  const parsed = validateResetPasswordInput(req.body);
+
+  if (!parsed.ok) {
+    res.status(400).json(parsed.error);
+    return;
+  }
+
+  const wasReset = await resetPassword(parsed.value);
+
+  if (!wasReset) {
+    res.status(400).json(AUTH_ERRORS.resetTokenInvalid);
     return;
   }
 

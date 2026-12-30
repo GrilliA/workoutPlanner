@@ -1,6 +1,6 @@
 import { buildNoticeMail } from "./emails";
-import type { OutboundMail } from "./mailer";
-import type { SmtpConfig } from "./smtp";
+import type { OutboundMail } from "../../../utils/mail/mailer";
+import type { SmtpConfig } from "../../../utils/mail/smtp";
 import { decideWaitlistBody, type NewWaitlistSignup } from "./validate";
 
 export type { NewWaitlistSignup };
