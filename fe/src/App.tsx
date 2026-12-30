@@ -5,6 +5,8 @@ import { ErrorBoundary } from "@components/errorBoundary";
 import RootPage from "@pages/root";
 import LoginPage from "@pages/login";
 import RegisterPage from "@pages/register";
+import ForgotPasswordPage from "@pages/forgotPassword";
+import ResetPasswordPage from "@pages/resetPassword";
 import SettingsPage from "@pages/settings";
 import OffersSettingsPage from "@pages/settings/offers";
 import CoachTodayPage from "@pages/coach/today";
@@ -31,6 +33,8 @@ function AppRoutes() {
     <Switch>
       <Route path="/login" component={LoginPage} />
       <Route path="/register" component={RegisterPage} />
+      <Route path="/forgot-password" component={ForgotPasswordPage} />
+      <Route path="/reset-password" component={ResetPasswordPage} />
       <Route path="/" component={RootPage} />
       <Route>
         <RequireAuth>

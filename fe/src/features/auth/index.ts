@@ -6,6 +6,8 @@ export { authStore } from "./authStore";
 export { RootPage } from "./rootPage";
 export { LoginPage } from "./loginPage";
 export { RegisterPage } from "./registerPage";
+export { ForgotPasswordPage } from "./forgotPasswordPage";
+export { ResetPasswordPage } from "./resetPasswordPage";
 export { AccountSettings } from "./accountSettings";
 export { authLocales } from "./locales";
 export type { AuthState, AuthStatus, AuthUser } from "./types";
