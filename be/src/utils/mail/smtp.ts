@@ -11,7 +11,7 @@ const trimmed = (value: string | undefined): string => (value ?? "").trim();
 
 /**
  * SMTP is optional. A missing host or from-address means "not configured":
- * the signup is still stored and the caller logs a warning.
+ * the request still succeeds and the caller logs a warning.
  */
 export const readSmtpConfig = (env: NodeJS.ProcessEnv): SmtpConfig | null => {
   const host = trimmed(env.SMTP_HOST);

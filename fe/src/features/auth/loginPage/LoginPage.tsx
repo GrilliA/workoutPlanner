@@ -78,6 +78,9 @@ export const LoginPage = () => {
             autoComplete="current-password"
             required
           />
+          <Link href="/forgot-password" className="forgot">
+            {t("login.forgotPassword")}
+          </Link>
         </div>
 
         {error ? <p className="form-error">{error}</p> : null}
