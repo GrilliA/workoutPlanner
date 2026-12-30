@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   ApiError,
   getCoachInviteCode,
@@ -17,6 +18,7 @@ import "./style.css";
 const COPIED_MS = 2000;
 
 export function InviteClientPage() {
+  const { t } = useTranslation("coaching");
   const { data: code, isPending, setData: setCode } = useQuery({
     queryFn: async ({ signal }) => (await getCoachInviteCode({ signal })).code,
   });
@@ -25,10 +27,10 @@ export function InviteClientPage() {
     mutationFn: () => rotateCoachInviteCode(),
     onSuccess: (invite) => {
       setCode(invite.code);
-      toast.success("Nuovo codice generato");
+      toast.success(t("invite.rotated"));
     },
     onError: (err) => {
-      toast.error(ApiError.messageFrom(err, "Rigenerazione fallita"));
+      toast.error(ApiError.messageFrom(err, t("invite.rotateFailed")));
     },
   });
 
@@ -41,15 +43,15 @@ export function InviteClientPage() {
       await navigator.clipboard.writeText(code);
       showCopied();
     } catch {
-      toast.error("Impossibile copiare il codice");
+      toast.error(t("invite.copyFailed"));
     }
   };
 
   return (
     <div className="coach-page page-container">
       <PageHeader
-        title="Invita cliente"
-        subtitle="Condividi il codice: l'atleta lo inserisce nell'app dopo la registrazione"
+        title={t("invite.title")}
+        subtitle={t("invite.subtitle")}
       />
 
       {isPending ? (
@@ -57,17 +59,14 @@ export function InviteClientPage() {
       ) : null}
 
       {!isPending && !code ? (
-        <p className="coach-empty">Codice non disponibile</p>
+        <p className="coach-empty">{t("invite.unavailable")}</p>
       ) : null}
 
       {!isPending && code ? (
         <section className="coach-section">
-          <p className="coach-empty invite-code__intro">
-            L&apos;atleta crea da solo l&apos;account su mobile, poi collega il tuo codice
-            nella sezione Coach. Un atleta può avere un solo coach alla volta.
-          </p>
+          <p className="coach-empty invite-code__intro">{t("invite.intro")}</p>
           <CoachCard className="invite-code">
-            <p className="coach-empty invite-code__label">Codice invito</p>
+            <p className="coach-empty invite-code__label">{t("invite.label")}</p>
             <p className="invite-code__value">{code}</p>
             <div className="coach-card-actions invite-code__actions">
               <Button
@@ -75,7 +74,7 @@ export function InviteClientPage() {
                 variant="primary"
                 onClick={() => void handleCopy()}
               >
-                {copied ? "Copiato" : "Copia codice"}
+                {copied ? t("invite.copied") : t("invite.copy")}
               </Button>
               <Button
                 type="button"
@@ -83,7 +82,7 @@ export function InviteClientPage() {
                 loading={rotate.isPending}
                 onClick={() => rotate.mutate()}
               >
-                Rigenera
+                {t("invite.rotate")}
               </Button>
             </div>
           </CoachCard>

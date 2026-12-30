@@ -1,0 +1,15 @@
+{
+  "invite": {
+    "title": "Invita cliente",
+    "subtitle": "Condividi il codice: l'atleta lo inserisce nell'app dopo la registrazione",
+    "unavailable": "Codice non disponibile",
+    "intro": "L'atleta crea da solo l'account su mobile, poi collega il tuo codice nella sezione Coach. Un atleta può avere un solo coach alla volta.",
+    "label": "Codice invito",
+    "copy": "Copia codice",
+    "copied": "Copiato",
+    "copyFailed": "Impossibile copiare il codice",
+    "rotate": "Rigenera",
+    "rotated": "Nuovo codice generato",
+    "rotateFailed": "Rigenerazione fallita"
+  }
+}
