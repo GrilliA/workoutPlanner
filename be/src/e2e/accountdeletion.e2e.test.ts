@@ -7,7 +7,7 @@ import { after, before, describe, it, mock } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { eq, sql } from "drizzle-orm";
 import { addRomeDays, todayInRome } from "../utils/romeCalendar";
-import { signAccessToken } from "../utils/accessToken";
+import { hashOpaqueToken, signAccessToken } from "../utils/accessToken";
 
 type JsonObject = Record<string, unknown>;
 type ApiResponse = { status: number; body: unknown; headers: Headers };
@@ -717,6 +717,51 @@ describe("account deletion smoke (K2)", { concurrency: false }, () => {
       assert.equal(written.status, 401, `${path}: ${written.status}`);
       await assertAnonymous(trained);
     }
+  });
+
+  const passwordHashOf = async (userId: number): Promise<string | undefined> => {
+    const [row] = await database.db
+      .select({ passwordHash: schema.users.passwordHash })
+      .from(schema.users)
+      .where(eq(schema.users.id, userId));
+    return row?.passwordHash;
+  };
+
+  it("N1: a password reset by the coach during the deletion answers 404 and sets no password", async () => {
+    const coach = await register("coach-n1", false);
+    const trained = await newTrainedAthlete("athlete-n1", coach);
+    await recordSubscriptionPayment(coach, trained.athlete);
+
+    const reset = await deleteDuring(trained.athlete, () =>
+      api("POST", `/api/coach/clients/${trained.athlete.id}/reset-password`, {
+        account: coach,
+        body: { password: "another-password" },
+      }),
+    );
+
+    assertStatus(reset, 404);
+    assert.equal(await passwordHashOf(trained.athlete.id), "deleted");
+    await assertAnonymous(trained);
+  });
+
+  it("N2: a reset link used during the deletion answers 400 and sets no password", async () => {
+    const coach = await register("coach-n2", false);
+    const trained = await newTrainedAthlete("athlete-n2", coach);
+    await recordSubscriptionPayment(coach, trained.athlete);
+    const token = `reset-${uniqueSuffix()}`;
+    await database.db.insert(schema.passwordResetTokens).values({
+      userId: trained.athlete.id,
+      tokenHash: hashOpaqueToken(token),
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+
+    const reset = await deleteDuring(trained.athlete, () =>
+      api("POST", "/api/auth/reset-password", { body: { token, newPassword: "another-password" } }),
+    );
+
+    assertCode(reset, 400, "auth.resetTokenInvalid");
+    assert.equal(await passwordHashOf(trained.athlete.id), "deleted");
+    await assertAnonymous(trained);
   });
 
   it("any error in the transaction leaves the account as it was", async () => {
