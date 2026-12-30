@@ -21,6 +21,10 @@ export const AUTH_ERRORS = {
     code: "auth.currentPasswordWrong",
   },
   newPasswordSame: { error: "New password must be different", code: "auth.newPasswordSame" },
+  resetTokenInvalid: {
+    error: "Reset link is invalid or expired",
+    code: "auth.resetTokenInvalid",
+  },
   userNotFound: { error: "User not found", code: "auth.userNotFound" },
 } as const satisfies Record<string, ApiErrorBody>;
 

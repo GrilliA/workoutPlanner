@@ -10,11 +10,13 @@ import {
   updateProfileRequestSchema,
   changePasswordRequestSchema,
   deleteAccountRequestSchema,
+  forgotPasswordRequestSchema,
   type LoginInput,
   type RegisterInput,
   type UpdateProfileInput,
   type ChangePasswordInput,
   type DeleteAccountInput,
+  type ForgotPasswordInput,
 } from "./schemas/auth";
 
 export function login(input: LoginInput) {
@@ -75,6 +77,15 @@ async function sendAccountDeletion(input: DeleteAccountInput): Promise<void> {
     method: "DELETE",
     body: input,
     requestSchema: deleteAccountRequestSchema,
+    schema: z.undefined(),
+  });
+}
+
+export async function requestPasswordReset(input: ForgotPasswordInput): Promise<void> {
+  await apiRequest("/auth/forgot-password", {
+    method: "POST",
+    body: input,
+    requestSchema: forgotPasswordRequestSchema,
     schema: z.undefined(),
   });
 }

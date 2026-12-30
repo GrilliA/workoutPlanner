@@ -136,3 +136,42 @@ export const validateChangePasswordInput = (
 
   return { ok: true, value: { currentPassword, newPassword } };
 };
+
+export type ResetPasswordInput = {
+  token: string;
+  newPassword: string;
+};
+
+const readField = (body: unknown, field: string): unknown =>
+  body && typeof body === "object" ? (body as Record<string, unknown>)[field] : undefined;
+
+/** The value is the normalized email. */
+export const validateForgotPasswordInput = (
+  body: unknown,
+): { ok: true; value: string } | { ok: false; error: AuthError } => {
+  const input = readField(body, "email");
+  const email = typeof input === "string" ? normalizeEmail(input) : "";
+
+  if (!EMAIL_PATTERN.test(email)) {
+    return { ok: false, error: AUTH_ERRORS.invalidEmail };
+  }
+
+  return { ok: true, value: email };
+};
+
+export const validateResetPasswordInput = (
+  body: unknown,
+): { ok: true; value: ResetPasswordInput } | { ok: false; error: AuthError } => {
+  const token = readField(body, "token");
+  const newPassword = readField(body, "newPassword");
+
+  if (typeof newPassword !== "string" || newPassword.length < MIN_PASSWORD_LENGTH) {
+    return { ok: false, error: AUTH_ERRORS.passwordTooShort };
+  }
+
+  if (typeof token !== "string" || token === "") {
+    return { ok: false, error: AUTH_ERRORS.resetTokenInvalid };
+  }
+
+  return { ok: true, value: { token, newPassword } };
+};

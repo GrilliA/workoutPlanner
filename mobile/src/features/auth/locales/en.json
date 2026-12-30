@@ -10,7 +10,8 @@
     "submitting": "Signing in…",
     "failed": "Sign-in failed ({{detail}}). API: {{apiBase}}",
     "unknownError": "unknown error",
-    "toRegister": "Create an account"
+    "toRegister": "Create an account",
+    "forgotPassword": "Forgot password?"
   },
   "register": {
     "title": "Create your account",
@@ -21,6 +22,16 @@
     "submitting": "Creating…",
     "failed": "Sign-up failed",
     "toLogin": "Already have an account? Sign in"
+  },
+  "forgotPassword": {
+    "title": "Forgot password",
+    "intro": "Enter your email and we'll send you a link to choose a new password.",
+    "submit": "Send the link",
+    "submitting": "Sending…",
+    "failed": "Could not send the link",
+    "sentTitle": "Check your inbox",
+    "sent": "If the address is registered, you'll get an email with the link. The link expires soon.",
+    "toLogin": "Back to sign in"
   },
   "coachBlock": {
     "eyebrow": "Coach area",

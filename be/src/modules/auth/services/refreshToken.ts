@@ -1,9 +1,10 @@
 import { and, eq, gt, isNull } from "drizzle-orm";
 import type { Response } from "express";
-import { db } from "../../../db";
+import { db, type Tx } from "../../../db";
 import { refreshTokens } from "../../../db/schema";
 import { authConfig } from "../../../config/auth";
 import { generateOpaqueToken, hashOpaqueToken, signAccessToken } from "../../../utils/accessToken";
+import { lockAccount } from "./accountPassword";
 import { refreshCookieSettings } from "./refreshCookie";
 import type { AuthUser } from "../../../types/auth";
 
@@ -26,11 +27,14 @@ export const clearRefreshCookie = (res: Response): void => {
   res.clearCookie(REFRESH_COOKIE_NAME, refreshCookieSettings());
 };
 
-export const createRefreshSession = async (userId: number): Promise<string> => {
+export const createRefreshSession = async (
+  userId: number,
+  database: Tx | typeof db = db,
+): Promise<string> => {
   const token = generateOpaqueToken();
   const tokenHash = hashOpaqueToken(token);
 
-  await db.insert(refreshTokens).values({
+  await database.insert(refreshTokens).values({
     userId,
     tokenHash,
     expiresAt: refreshExpiresAt(),
@@ -38,6 +42,24 @@ export const createRefreshSession = async (userId: number): Promise<string> => {
 
   return token;
 };
+
+/**
+ * Opens a session only if the password checked by the caller is still the current one.
+ * Checking a password takes long enough for a reset to finish meanwhile.
+ */
+export const createSessionForPassword = (
+  userId: number,
+  checkedPasswordHash: string,
+): Promise<string | null> =>
+  db.transaction(async (tx) => {
+    const currentPasswordHash = await lockAccount(tx, userId);
+
+    if (currentPasswordHash !== checkedPasswordHash) {
+      return null;
+    }
+
+    return createRefreshSession(userId, tx);
+  });
 
 export const findValidRefreshSession = async (
   token: string,
@@ -73,11 +95,12 @@ export const rotateRefreshSession = async (
   userId: number,
 ): Promise<string | null> => {
   const oldTokenHash = hashOpaqueToken(oldToken);
-  const newToken = generateOpaqueToken();
-  const newTokenHash = hashOpaqueToken(newToken);
-  const now = new Date();
 
   return db.transaction(async (tx) => {
+    // A password reset that overlaps must see the new session, or have already revoked the old one.
+    await lockAccount(tx, userId);
+
+    const now = new Date();
     const [revoked] = await tx
       .update(refreshTokens)
       .set({ revokedAt: now })
@@ -95,13 +118,7 @@ export const rotateRefreshSession = async (
       return null;
     }
 
-    await tx.insert(refreshTokens).values({
-      userId,
-      tokenHash: newTokenHash,
-      expiresAt: refreshExpiresAt(),
-    });
-
-    return newToken;
+    return createRefreshSession(userId, tx);
   });
 };
 
@@ -111,13 +128,13 @@ export type AuthSessionTokens = {
   refreshToken?: string;
 };
 
-export const startAuthSession = async (
+export const startAuthSession = (
   user: AuthUser,
+  refreshToken: string,
   res: Response,
   options?: { includeRefreshInBody?: boolean },
-): Promise<AuthSessionTokens> => {
+): AuthSessionTokens => {
   const accessToken = signAccessToken(user);
-  const refreshToken = await createRefreshSession(user.id);
   // Web keeps using the httpOnly cookie; mobile also receives the opaque token in JSON.
   setRefreshCookie(res, refreshToken);
 

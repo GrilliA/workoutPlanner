@@ -43,6 +43,11 @@
     color: var(--text-h);
   }
 
+  /* Focused only by script, to announce an outcome: it is not a control. */
+  & .auth-tagline:focus {
+    outline: none;
+  }
+
   & .auth-support {
     margin: 0;
     max-width: 22rem;

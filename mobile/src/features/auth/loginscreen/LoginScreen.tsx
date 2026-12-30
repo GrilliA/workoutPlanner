@@ -82,6 +82,9 @@ export function LoginScreen() {
             }}
             disabled={busy || !email || !password}
           />
+          <Link href="/(auth)/forgot-password" asChild>
+            <AppText style={styles.link}>{t("login.forgotPassword")}</AppText>
+          </Link>
           <Link href="/(auth)/register" asChild>
             <AppText style={styles.link}>{t("login.toRegister")}</AppText>
           </Link>

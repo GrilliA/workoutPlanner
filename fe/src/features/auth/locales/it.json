@@ -12,7 +12,8 @@
     "submit": "Accedi",
     "failed": "Impossibile accedere",
     "noAccount": "Non hai un account coach?",
-    "toRegister": "Registrati"
+    "toRegister": "Registrati",
+    "forgotPassword": "Password dimenticata?"
   },
   "register": {
     "tagline": "Crea il tuo account coach",
@@ -22,6 +23,26 @@
     "failed": "Impossibile registrarsi",
     "hasAccount": "Hai già un account?",
     "toLogin": "Accedi"
+  },
+  "forgotPassword": {
+    "title": "Password dimenticata",
+    "support": "Scrivi la tua email: ti mandiamo un link per scegliere una nuova password.",
+    "submit": "Invia il link",
+    "failed": "Impossibile inviare il link",
+    "sentTitle": "Controlla la posta",
+    "sent": "Se l'indirizzo è registrato, riceverai un'email con il link. Il link vale per poco tempo.",
+    "toLogin": "Torna all'accesso"
+  },
+  "resetPassword": {
+    "title": "Scegli una nuova password",
+    "support": "Usa almeno 8 caratteri.",
+    "failed": "Impossibile aggiornare la password",
+    "invalidLinkTitle": "Link non valido",
+    "invalidLink": "Il link è incompleto, scaduto o già usato. Richiedine uno nuovo.",
+    "requestNewLink": "Richiedi un nuovo link",
+    "doneTitle": "Password aggiornata",
+    "done": "Accedi dal pannello o dall'app.",
+    "toLogin": "Accedi al pannello"
   },
   "session": {
     "checking": "Verifica della sessione…",

@@ -7,6 +7,7 @@ Iscrizioni alla lista d'attesa della landing: validazione, salvataggio, avviso v
 - **Depends on:** —
 - **Backend routes:** `POST /api/waitlist` (`routes.ts`, montato in `src/app.ts` prima del parser JSON condiviso; `app.ts` fa trust del proxy Railway, così il limite è per visitatore)
 - **Tables:** `waitlistsignups` (`src/db/schema/waitlistsignups.ts`, tabella `waitlist_signups`)
+- **Touches also:** `src/utils/mail/` (configurazione SMTP, invio e grafica delle email, condivisi con `auth`)
 - **Contract:** questo README (sotto) e `landing/`
 
 Tutto il comportamento della lista d'attesa sta in questa cartella (`routes.ts`, `services/`). Per cambiarlo non serve aprire il resto del backend.

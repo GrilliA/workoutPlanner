@@ -12,7 +12,8 @@
     "submit": "Sign in",
     "failed": "Could not sign in",
     "noAccount": "Don't have a coach account?",
-    "toRegister": "Sign up"
+    "toRegister": "Sign up",
+    "forgotPassword": "Forgot password?"
   },
   "register": {
     "tagline": "Create your coach account",
@@ -22,6 +23,26 @@
     "failed": "Could not sign up",
     "hasAccount": "Already have an account?",
     "toLogin": "Sign in"
+  },
+  "forgotPassword": {
+    "title": "Forgot password",
+    "support": "Enter your email and we'll send you a link to choose a new password.",
+    "submit": "Send the link",
+    "failed": "Could not send the link",
+    "sentTitle": "Check your inbox",
+    "sent": "If the address is registered, you'll get an email with the link. The link expires soon.",
+    "toLogin": "Back to sign in"
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "support": "Use at least 8 characters.",
+    "failed": "Could not update the password",
+    "invalidLinkTitle": "Invalid link",
+    "invalidLink": "The link is incomplete, expired or already used. Request a new one.",
+    "requestNewLink": "Request a new link",
+    "doneTitle": "Password updated",
+    "done": "Sign in from the panel or the app.",
+    "toLogin": "Sign in to the panel"
   },
   "session": {
     "checking": "Checking your session…",

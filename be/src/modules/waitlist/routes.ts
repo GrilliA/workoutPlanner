@@ -1,10 +1,10 @@
 import express, { Router, type Request, type Response } from "express";
+import { sendMail } from "../../utils/mail/mailer";
+import { readSmtpConfig } from "../../utils/mail/smtp";
 import { acceptWaitlist } from "./services/accept";
 import { handleWaitlistBodyError, MAX_WAITLIST_BODY_BYTES, rejectLargeWaitlistBody } from "./services/bodyLimit";
 import { applyWaitlistCors } from "./services/cors";
-import { sendWaitlistMail } from "./services/mailer";
 import { waitlistRateLimit } from "./services/rateLimit";
-import { readSmtpConfig } from "./services/smtp";
 import { insertWaitlistSignup } from "./services/store";
 
 const postWaitlist = async (req: Request, res: Response): Promise<void> => {
@@ -12,7 +12,7 @@ const postWaitlist = async (req: Request, res: Response): Promise<void> => {
     now: new Date(),
     insertSignup: insertWaitlistSignup,
     readMailConfig: () => readSmtpConfig(process.env),
-    sendMail: sendWaitlistMail,
+    sendMail,
     log: (line) => {
       console.warn(line);
     },

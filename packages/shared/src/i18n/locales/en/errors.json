@@ -16,6 +16,7 @@
     "currentPasswordRequired": "Enter your current password.",
     "currentPasswordWrong": "Your current password is wrong.",
     "newPasswordSame": "The new password must be different from the current one.",
+    "resetTokenInvalid": "The link is invalid or has expired. Request a new one.",
     "userNotFound": "Account not found."
   },
   "coaching": {
