@@ -1,9 +1,9 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
-import { SOURCE_LANGUAGE, pickSupportedLanguage } from "@shared/i18n";
+import { SOURCE_LANGUAGE, chooseAppLanguage } from "@shared/i18n";
 import { resources } from "./resources";
 
-const language = pickSupportedLanguage(navigator.languages);
+const language = chooseAppLanguage(navigator.languages);
 
 void i18next.use(initReactI18next).init({
   resources,
