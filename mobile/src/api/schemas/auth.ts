@@ -43,8 +43,13 @@ export const changePasswordRequestSchema = z.object({
   newPassword: z.string().min(8),
 });
 
+export const deleteAccountRequestSchema = z.object({
+  password: z.string().min(1),
+});
+
 export type AuthUser = z.infer<typeof authUserSchema>;
 export type LoginInput = z.input<typeof loginRequestSchema>;
 export type RegisterInput = z.input<typeof registerRequestSchema>;
 export type UpdateProfileInput = z.input<typeof updateProfileRequestSchema>;
 export type ChangePasswordInput = z.input<typeof changePasswordRequestSchema>;
+export type DeleteAccountInput = z.input<typeof deleteAccountRequestSchema>;

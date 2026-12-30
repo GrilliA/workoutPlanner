@@ -59,6 +59,23 @@ export function saveOfflineSessionLog(
   temporaryFile.moveSync(logFile(userId), { overwrite: true });
 }
 
+/** Everything saved for this user: the log, its temporary file and the session bundle. */
+export function deleteOfflineSessionFiles(userId: number): void {
+  if (!useDisk()) {
+    return;
+  }
+
+  try {
+    const directory = userDir(userId);
+
+    if (directory.exists) {
+      directory.delete();
+    }
+  } catch {
+    // The account is already gone: a failed cleanup must not look like a failed deletion.
+  }
+}
+
 export function deleteOfflineSessionLog(userId: number): void {
   if (!useDisk()) {
     return;

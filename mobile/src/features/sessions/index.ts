@@ -28,6 +28,7 @@ export { computeDurationMin, computeVolumeKg } from "./celebrationStats";
 export { isSameSet, recordClose, recordSet, removeSet, type OfflineSessionLog } from "./offlineSessionLog";
 export {
   changeOfflineSession,
+  forgetOfflineSessions,
   getOfflineSession,
   OfflineSessionError,
   openOfflineSession,

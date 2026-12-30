@@ -22,7 +22,7 @@ export {
   deriveImageUrlEnd,
   catalogImageUrlsFromId,
 } from "./hydrateCatalog";
-export { login, register, getMe, updateProfile, changePassword, logout } from "./auth";
+export { login, register, getMe, updateProfile, changePassword, deleteAccount, logout } from "./auth";
 export {
   startSession,
   getSessionsByWorkout,
