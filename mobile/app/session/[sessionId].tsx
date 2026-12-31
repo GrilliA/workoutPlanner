@@ -9,10 +9,9 @@ import {
   View,
 } from "react-native";
 import {
-  getExercisesByWorkout,
   getSession,
+  getSessionExercises,
   getWorkout,
-  getWorkoutDayExercises,
   hydrateExercisesFromCatalog,
   type Exercise,
   type LoggedSet,
@@ -232,13 +231,7 @@ export default function SessionScreen() {
         const nextSession = await getSession(sessionId);
         const [workout, nextExercises, previousMap] = await Promise.all([
           getWorkout(nextSession.workoutId),
-          (nextSession.workoutDayId
-            ? getWorkoutDayExercises(
-                nextSession.workoutId,
-                nextSession.workoutDayId,
-              )
-            : getExercisesByWorkout(nextSession.workoutId)
-          ).then(hydrateExercisesFromCatalog),
+          getSessionExercises(nextSession.id).then(hydrateExercisesFromCatalog),
           loadPreviousSetsByExercise(nextSession),
         ]);
 

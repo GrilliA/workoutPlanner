@@ -1,5 +1,6 @@
 import type { Exercise } from "../../api";
 import type { SetPrescription, SetSummary } from "../../api/schemas";
+import { parseDecimalInput } from "../../utils/decimalInput";
 
 export const WEIGHT_STEP_KG = 1.25;
 const DEFAULT_TARGET_SETS = 3;
@@ -12,19 +13,8 @@ export function formatWeightKg(kg: number): string {
   return String(Math.round(kg * 100) / 100);
 }
 
-/**
- * The kg the athlete typed: null when empty, NaN when it is not a weight.
- * An Italian keyboard writes "82,5".
- */
-export function parseWeightInput(value: string): number | null {
-  const trimmed = value.trim();
-  if (trimmed === "") {
-    return null;
-  }
-
-  const parsed = Number(trimmed.replace(",", "."));
-  return parsed >= 0 ? parsed : Number.NaN;
-}
+/** The kg the athlete typed: null when empty, NaN when it is not a weight. */
+export const parseWeightInput = parseDecimalInput;
 
 export function stepWeightKg(current: string, direction: 1 | -1): string {
   const parsed = parseWeightInput(current) ?? 0;

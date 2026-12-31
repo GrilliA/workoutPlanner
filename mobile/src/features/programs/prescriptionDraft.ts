@@ -1,9 +1,7 @@
 import { MAX_SETS_PER_EXERCISE, type LoadUnit } from "../../api/schemas/exercise";
 
-export const REST_SEC_OPTIONS = [60, 90, 120, 150] as const;
-
-// The phone builder edits reps and rest only; range, load and RIR come from the web
-// builder or the TXT import and are carried through so saving here does not erase them.
+// The phone builder does not edit the RIR: it comes from the TXT import and is carried
+// through, so saving here does not erase it.
 export type DraftPrescription = {
   key: string;
   reps: string;
@@ -115,7 +113,7 @@ export function validatePrescriptionDrafts(
       return "Le ripetizioni di ogni serie devono essere un numero positivo";
     }
 
-    if (!(REST_SEC_OPTIONS as readonly number[]).includes(item.restSec)) {
+    if (!Number.isInteger(item.restSec) || item.restSec < 0) {
       return "Recupero non valido";
     }
   }

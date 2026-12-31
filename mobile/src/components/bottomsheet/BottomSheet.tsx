@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Animated,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   StyleSheet,
@@ -64,7 +65,7 @@ export function BottomSheet({
       animationType="none"
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
         <Animated.View style={[styles.dim, { opacity: progress }]}>
           <Pressable
             style={StyleSheet.absoluteFill}
@@ -85,7 +86,7 @@ export function BottomSheet({
           {title ? <Heading style={styles.title}>{title}</Heading> : null}
           {children}
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -104,6 +105,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.scrim,
   },
   sheet: {
+    maxHeight: "92%",
     backgroundColor: colors.surface,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,
