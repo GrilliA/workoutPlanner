@@ -432,6 +432,9 @@ export default function SessionScreen() {
       return;
     }
 
+    // The rest counted down for this exercise: it is over with its last set.
+    timer.cancel();
+
     const loggedWithNewSet = [...loggedForExercise, { ...position, ...values }];
     const nextIndex = findNextIncompleteIndex(
       exercises,
@@ -526,6 +529,9 @@ export default function SessionScreen() {
 
   /** TERMINA works without network: the close waits on the phone and is sent later. */
   const finish = () => {
+    // An error of the save shows on the screen, under the sheet.
+    setIsFinishSheetOpen(false);
+
     if (readOnly) {
       return;
     }
@@ -563,8 +569,8 @@ export default function SessionScreen() {
   };
 
   /** Log the next set; with this exercise done, the next one; with all done, the end. */
-  const mainAction = (exercise: Exercise) => {
-    if (incompleteExercises.length === 0) {
+  const mainAction = (exercise: Exercise | null) => {
+    if (exercise === null || incompleteExercises.length === 0) {
       return { label: "Termina allenamento", onPress: finish };
     }
 
@@ -581,10 +587,13 @@ export default function SessionScreen() {
     const reps = repsByExercise[exercise.id]?.trim() || getTargetRepsForSet(exercise, setNumber);
     const rir = rirByExercise[exercise.id]?.trim() ?? "";
     const rirSuffix = rir === "" ? "" : ` · RIR ${rir}`;
+    const spokenWeight = weight === "—" ? "senza peso" : `${weight} chili`;
+    const spokenRir = rir === "" ? "" : `, RIR ${rir}`;
 
     return {
       label: `Serie ${setNumber} fatta`,
       detail: `${weight} kg × ${reps}${rirSuffix}`,
+      spokenDetail: `${spokenWeight} per ${reps} reps${spokenRir}`,
       onPress: () => onLogSet(exercise),
     };
   };
@@ -725,9 +734,7 @@ export default function SessionScreen() {
           )}
         </ScrollView>
 
-        {!readOnly && focusedExercise ? (
-          <SessionActionBar {...mainAction(focusedExercise)} />
-        ) : null}
+        {!readOnly ? <SessionActionBar {...mainAction(focusedExercise)} /> : null}
 
         <FinishWorkoutSheet
           visible={isFinishSheetOpen}

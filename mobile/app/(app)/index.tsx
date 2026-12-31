@@ -1,6 +1,22 @@
+import { useSyncExternalStore } from "react";
 import { HomeScreen } from "../../src/features/home";
-import { OfflineSessionBanner } from "../../src/features/sessions";
+import {
+  getOfflineSession,
+  OfflineSessionBanner,
+  subscribeOfflineSession,
+} from "../../src/features/sessions";
 
 export default function HomeRoute() {
-  return <HomeScreen offlineSessionBanner={<OfflineSessionBanner />} />;
+  const offlineSession = useSyncExternalStore(
+    subscribeOfflineSession,
+    getOfflineSession,
+  );
+  const isSessionSyncing = offlineSession?.log.pendingClose != null;
+
+  return (
+    <HomeScreen
+      offlineSessionBanner={<OfflineSessionBanner />}
+      isSessionSyncing={isSessionSyncing}
+    />
+  );
 }

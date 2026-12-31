@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText, TAB_BAR_MIN_BOTTOM_OFFSET } from "../../components";
@@ -8,30 +9,49 @@ type SessionActionBarProps = {
   label: string;
   /** What the tap saves, under the label: "82.5 kg × 8". */
   detail?: string;
+  /** Read by screen readers in place of `detail`. */
+  spokenDetail?: string;
   onPress: () => void;
 };
 
+/** The label changes in place after a tap: a double tap must not trigger the next action. */
+const DOUBLE_TAP_WINDOW_MS = 600;
+
 /** The one main action of the session, always in reach below the exercise. */
-export function SessionActionBar({ label, detail, onPress }: SessionActionBarProps) {
+export function SessionActionBar({
+  label,
+  detail,
+  spokenDetail,
+  onPress,
+}: SessionActionBarProps) {
   const insets = useSafeAreaInsets();
   const keyboardVisible = useKeyboardVisible();
 
-  // With the keyboard open there is no room for both the field and the bar.
-  if (keyboardVisible) {
-    return null;
-  }
+  const lastPressAt = useRef(0);
+  const accessibleDetail = spokenDetail ?? detail;
+  const restingPadding = Math.max(insets.bottom, TAB_BAR_MIN_BOTTOM_OFFSET);
+
+  const onSinglePress = () => {
+    const pressedAt = Date.now();
+    const isDoubleTap = pressedAt - lastPressAt.current < DOUBLE_TAP_WINDOW_MS;
+    if (isDoubleTap) {
+      return;
+    }
+    lastPressAt.current = pressedAt;
+    onPress();
+  };
 
   return (
     <View
       style={[
         styles.bar,
-        { paddingBottom: Math.max(insets.bottom, TAB_BAR_MIN_BOTTOM_OFFSET) },
+        { paddingBottom: keyboardVisible ? spacing.sm : restingPadding },
       ]}
     >
       <Pressable
-        onPress={onPress}
+        onPress={onSinglePress}
         accessibilityRole="button"
-        accessibilityLabel={detail ? `${label}: ${detail}` : label}
+        accessibilityLabel={accessibleDetail ? `${label}: ${accessibleDetail}` : label}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
         <AppText style={styles.label}>{label}</AppText>
