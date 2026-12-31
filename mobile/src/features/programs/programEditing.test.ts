@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { SCHEDA_TXT_EXAMPLE, parseSchedaTxt } from "@shared/schedaTxt";
 import { COMMON_EXERCISES } from "../catalog/mappers";
-import { prescriptionsFromUniform } from "./prescriptionDraft";
+import { prescriptionsFromUniform, toSetPrescriptions } from "./prescriptionDraft";
 import {
   describePrescriptions,
   hasEqualSets,
@@ -145,10 +145,31 @@ describe("prescriptions", () => {
   });
 
   it("adds copies of the last set and never goes under one", () => {
-    const longer = withSetCount(sets.map((item) => withLoad(item, 60)), 4);
+    const loaded = sets.map((item) => withLoad(item, 60));
+    const longer = withSetCount(loaded, [], 4).prescriptions;
     assert.equal(longer.length, 4);
     assert.equal(longer[3]?.loadValue, 60);
-    assert.equal(withSetCount(sets, 0).length, 1);
+    assert.equal(withSetCount(sets, [], 0).prescriptions.length, 1);
+  });
+
+  it("gives the sets back when typing 12 passes through 1", () => {
+    const pyramid = sets.map((item, index) => withReps(item, 10 - index * 2));
+    const afterOne = withSetCount(pyramid, [], 1);
+    const afterTwelve = withSetCount(afterOne.prescriptions, afterOne.removed, 12);
+    const reps = afterTwelve.prescriptions.map((item) => item.reps);
+    assert.deepEqual(reps.slice(0, 4), ["10", "8", "6", "6"]);
+    assert.equal(reps.length, 12);
+  });
+
+  it("keeps a percentage while the field is emptied, and sends no unit without a value", () => {
+    const [firstSet] = sets;
+    assert.ok(firstSet);
+    const percent = { ...firstSet, loadValue: 80, loadUnit: "percent_1rm" as const };
+    const emptied = withLoad(percent, null);
+    assert.equal(toSetPrescriptions([emptied])[0]?.loadUnit, null);
+    const typedAgain = withLoad(emptied, 75);
+    assert.equal(typedAgain.loadValue, 75);
+    assert.equal(typedAgain.loadUnit, "percent_1rm");
   });
 
   it("keeps the width of a range", () => {

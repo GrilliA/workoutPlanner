@@ -20,25 +20,36 @@ const clamp = (value: number, minimum: number, maximum: number): number =>
 
 /** Everything the athlete reads of a set: equal keys mean equal sets. */
 const prescriptionKey = (item: DraftPrescription): string =>
-  [item.reps, item.repsMax, item.loadValue, item.loadUnit, item.restSec, item.rir].join("|");
+  [item.reps, item.repsMax, formatLoad(item), item.restSec, item.rir].join("|");
 
 export function hasEqualSets(prescriptions: readonly DraftPrescription[]): boolean {
   const distinctSets = new Set(prescriptions.map(prescriptionKey));
   return distinctSets.size <= 1;
 }
 
-/** New sets copy the last one; the sets taken off are the last ones. */
+export type SetCountChange = {
+  prescriptions: DraftPrescription[];
+  /** Sets taken off, to give back if the number grows again. */
+  removed: DraftPrescription[];
+};
+
+/**
+ * Takes sets off the end, or gives back the removed ones and then copies the
+ * last. Typing "12" passes through "1": the sets in between must come back.
+ */
 export function withSetCount(
   prescriptions: readonly DraftPrescription[],
+  removed: readonly DraftPrescription[],
   setCount: number,
-): DraftPrescription[] {
-  const targetCount = clamp(setCount, 1, MAX_SETS_PER_EXERCISE);
-  const kept = prescriptions.slice(0, targetCount);
-  const template = prescriptions.at(-1) ?? newPrescription();
+): SetCountChange {
+  const targetCount = clamp(Math.trunc(setCount), 1, MAX_SETS_PER_EXERCISE);
+  const known = [...prescriptions, ...removed];
+  const kept = known.slice(0, targetCount);
+  const template = kept.at(-1) ?? newPrescription();
   const added = Array.from({ length: targetCount - kept.length }, () =>
     copyPrescription(template),
   );
-  return [...kept, ...added];
+  return { prescriptions: [...kept, ...added], removed: known.slice(targetCount) };
 }
 
 /** A range keeps its width: 8–12 with 9 reps is 9–13. */
@@ -52,10 +63,13 @@ export function withReps(item: DraftPrescription, reps: number): DraftPrescripti
   };
 }
 
-/** No load, or zero, means the athlete picks it in the gym. */
+/**
+ * No load, or zero, means the athlete picks it in the gym. The unit stays: a
+ * field emptied to type 75 in place of 80% is still a percentage.
+ */
 export function withLoad(item: DraftPrescription, load: number | null): DraftPrescription {
   if (load === null || load <= 0) {
-    return { ...item, loadValue: null, loadUnit: null };
+    return { ...item, loadValue: null };
   }
 
   const loadUnit = item.loadUnit ?? "kg";

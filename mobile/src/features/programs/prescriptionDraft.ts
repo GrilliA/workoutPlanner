@@ -89,7 +89,8 @@ export function toSetPrescriptions(drafts: DraftPrescription[]) {
       reps,
       repsMax: keepsRange ? item.repsMax : null,
       loadValue: item.loadValue,
-      loadUnit: item.loadUnit,
+      // The server refuses a unit without a value.
+      loadUnit: item.loadValue === null ? null : item.loadUnit,
       rir: item.rir,
       restSec: item.restSec,
     };

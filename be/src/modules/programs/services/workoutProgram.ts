@@ -196,14 +196,15 @@ export const saveWorkoutProgram = async (
     }
 
     const existingDays = workoutId
-      ? await tx.select()
+      ? await tx
+          .select()
           .from(workoutDays)
           .where(and(eq(workoutDays.workoutId, workoutId), isNull(workoutDays.archivedAt)))
       : [];
+    // The archived ones too: a client whose first save got through but lost the answer
+    // sends the old ids again, and that save must not be refused.
     const existingExercises = workoutId
-      ? await tx.select()
-          .from(exercises)
-          .where(and(eq(exercises.workoutId, workoutId), isNull(exercises.archivedAt)))
+      ? await tx.select().from(exercises).where(eq(exercises.workoutId, workoutId))
       : [];
 
     if (!workoutId && input.days.some((day) => day.id || day.exercises.some((item) => item.id))) {
@@ -336,7 +337,7 @@ export const saveWorkoutProgram = async (
         const [savedExercise] = exercise.id && isKept(exercise)
           ? await tx
               .update(exercises)
-              .set(exerciseValues)
+              .set({ ...exerciseValues, archivedAt: null })
               .where(eq(exercises.id, exercise.id))
               .returning()
           : await tx

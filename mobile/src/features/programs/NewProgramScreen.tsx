@@ -52,10 +52,8 @@ export function NewProgramScreen({ userId }: NewProgramScreenProps) {
       <WorkoutBuilder
         initialDraft={startedDraft}
         onKeepDraft={(draft) => saveNewProgramDraft(userId, draft)}
-        onSaved={(draft) => {
-          deleteNewProgramDraft(userId);
-          setSavedDraft(draft);
-        }}
+        onStored={() => deleteNewProgramDraft(userId)}
+        onSaved={setSavedDraft}
       />
     );
   }

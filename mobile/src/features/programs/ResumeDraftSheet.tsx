@@ -19,7 +19,7 @@ export function ResumeDraftSheet({ draft, onResume, onDiscard }: ResumeDraftShee
   const resume = () => onResume(draft);
 
   return (
-    <BottomSheet visible onClose={resume} title="Hai una scheda a metà">
+    <BottomSheet visible onClose={resume} title="Hai una scheda a metà" closeLabel="Riprendi">
       <Body style={styles.message}>
         {name}: {describeProgram(draft)}
       </Body>

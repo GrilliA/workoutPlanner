@@ -18,6 +18,7 @@ import {
   findActiveSessionForUser,
   findExerciseInWorkout,
   findSessionForUser,
+  insertSessionOfActiveDay,
   listExercisesOfSession,
 } from "../services/sessionAccess";
 import {
@@ -148,10 +149,12 @@ workoutSessionsRouter.post("/", async (req, res) => {
   }
 
   try {
-    const [created] = await db
-      .insert(workoutSessions)
-      .values({ workoutId, workoutDayId, userId: user.id })
-      .returning();
+    const created = await insertSessionOfActiveDay({ workoutId, workoutDayId, userId: user.id });
+
+    if (!created) {
+      res.status(400).json({ error: "workoutDayId does not belong to this workout" });
+      return;
+    }
 
     res.status(201).json({ ...created, sets: [] });
   } catch (error) {

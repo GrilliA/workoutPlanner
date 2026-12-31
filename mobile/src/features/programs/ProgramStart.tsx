@@ -59,7 +59,7 @@ export function ProgramStart({ onStart, onBack }: ProgramStartProps) {
                 key={model.id}
                 onPress={() => setChosenModel(model)}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: isChosen }}
+                accessibilityState={{ checked: isChosen }}
                 style={[styles.model, isChosen && styles.modelChosen]}
               >
                 <View style={styles.modelText}>

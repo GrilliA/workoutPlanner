@@ -10,6 +10,8 @@ import {
   validateSetPrescriptions,
   type SetPrescription,
 } from "./exerciseSetValidation";
+import { isSameExercise } from "./exerciseIdentity";
+import { archiveExercises } from "./programArchive";
 import { deriveImageUrlEnd } from "../../catalog";
 import { MAX_SETS_PER_EXERCISE } from "./exerciseSetValidation";
 
@@ -121,8 +123,12 @@ export async function createExerciseWithSets(
   });
 }
 
+/**
+ * Turned into another exercise, the old row is archived with its logged sets
+ * and the answer carries a new id.
+ */
 export async function updateExerciseWithSets(
-  exerciseId: number,
+  before: ExerciseRow,
   input: {
     name: string;
     setPrescriptions: SetPrescription[];
@@ -132,18 +138,32 @@ export async function updateExerciseWithSets(
 ): Promise<ExerciseRow & { setPrescriptions: SetPrescription[] }> {
   const summary = summarizeSetPrescriptions(input.setPrescriptions);
 
+  const values = {
+    name: input.name,
+    sets: summary.sets,
+    reps: summary.reps,
+    notes: input.notes,
+    catalogId: input.catalogId === undefined ? before.catalogId : input.catalogId,
+  };
+
   return db.transaction(async (tx) => {
-    const [updated] = await tx
-      .update(exercises)
-      .set({
-        name: input.name,
-        sets: summary.sets,
-        reps: summary.reps,
-        notes: input.notes,
-        ...(input.catalogId !== undefined ? { catalogId: input.catalogId } : {}),
-      })
-      .where(eq(exercises.id, exerciseId))
-      .returning();
+    const isKept = isSameExercise(before, values);
+    if (!isKept) {
+      await archiveExercises(tx, [before.id]);
+    }
+
+    const [updated] = isKept
+      ? await tx.update(exercises).set(values).where(eq(exercises.id, before.id)).returning()
+      : await tx
+          .insert(exercises)
+          .values({
+            ...values,
+            workoutId: before.workoutId,
+            workoutDayId: before.workoutDayId,
+            sortOrder: before.sortOrder,
+          })
+          .returning();
+    const exerciseId = updated.id;
 
     await tx.delete(exerciseSets).where(eq(exerciseSets.exerciseId, exerciseId));
     await tx.insert(exerciseSets).values(

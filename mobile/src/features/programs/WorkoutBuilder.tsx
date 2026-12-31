@@ -49,7 +49,7 @@ import {
 type OpenPanel =
   | { kind: "exercise"; exerciseKey: string }
   | { kind: "day" }
-  | { kind: "picker"; replacedKey: string | null };
+  | { kind: "picker" };
 
 type Undo = { message: string; draft: WorkoutDraft };
 
@@ -63,6 +63,9 @@ type WorkoutBuilderProps = {
   initialDayId?: number;
   /** Keeps an unsaved new program on the phone; false when it could not. */
   onKeepDraft?: (draft: WorkoutDraft) => boolean;
+  /** Right after the server stored it, even if the screen is going away. */
+  onStored?: () => void;
+  /** The way out of the screen, once saved. */
   onSaved: (draft: WorkoutDraft) => void;
 };
 
@@ -74,6 +77,7 @@ export function WorkoutBuilder({
   readOnlyNote,
   initialDayId,
   onKeepDraft,
+  onStored,
   onSaved,
 }: WorkoutBuilderProps) {
   const [draft, setDraft] = useState(initialDraft);
@@ -94,7 +98,7 @@ export function WorkoutBuilder({
   const hasUnsavedChanges = isNewProgram || draft !== initialDraft;
   const losesChanges = !readOnly && !isSaved && hasUnsavedChanges && !isDraftKept;
 
-  const leaveConfirmation = useLeaveConfirmation(losesChanges);
+  const leaveConfirmation = useLeaveConfirmation(losesChanges, isSaving && !isSaved);
 
   // After the render that turns the leave confirmation off, so it does not stop the way out.
   useEffect(() => {
@@ -124,6 +128,7 @@ export function WorkoutBuilder({
     setUndo(null);
     try {
       await saveWorkoutProgram(toWorkoutProgramInput(draft), workoutId);
+      onStored?.();
       setIsSaved(true);
     } catch (err) {
       setError(ApiError.messageFrom(err, "Salvataggio fallito"));
@@ -177,13 +182,25 @@ export function WorkoutBuilder({
     setOpenPanel(null);
   };
 
-  const confirmPicker = (replacedKey: string | null, exercises: WorkoutDraftExercise[]) => {
-    const [replacement] = exercises;
-    if (replacedKey !== null && replacement) {
-      changeActiveDay((day) => withReplacedExercise(day, replacedKey, replacement));
-    } else {
-      changeActiveDay((day) => ({ ...day, exercises: [...day.exercises, ...exercises] }));
+  const replaceExercise = (
+    exercise: WorkoutDraftExercise,
+    replacement: WorkoutDraftExercise,
+  ) => {
+    setOpenPanel(null);
+    const isTheSame =
+      replacement.catalogId !== null && replacement.catalogId === exercise.catalogId;
+    if (isTheSame) {
+      return;
     }
+    const message = `${exerciseHeading(exercise)} cambiato`;
+    changeActiveDay((day) => withReplacedExercise(day, exercise.key, replacement), {
+      message,
+      draft,
+    });
+  };
+
+  const addExercises = (exercises: WorkoutDraftExercise[]) => {
+    changeActiveDay((day) => ({ ...day, exercises: [...day.exercises, ...exercises] }));
     setOpenPanel(null);
   };
 
@@ -196,136 +213,144 @@ export function WorkoutBuilder({
 
   return (
     <Screen padded={false}>
-      <View style={styles.header}>
-        <BackButton onPress={() => router.back()} />
-        <View style={styles.headerText}>
-          <TextInput
-            value={draft.name}
-            onChangeText={(name) => changeDraft({ ...draft, name })}
-            editable={!readOnly && !isSaving}
-            placeholder="Nome della scheda"
-            placeholderTextColor={colors.text}
-            accessibilityLabel="Nome della scheda"
-            style={[
-              styles.name,
-              !readOnly && styles.nameEditable,
-              fontForWeight(styles.name),
-            ]}
-          />
-          {!readOnly && hasUnsavedChanges ? <Meta>{draftStatus}</Meta> : null}
+      {/* What is being saved must not change under the request. */}
+      <View style={styles.body} pointerEvents={isSaving ? "none" : "auto"}>
+        <View style={styles.header}>
+          <BackButton onPress={() => router.back()} />
+          <View style={styles.headerText}>
+            <TextInput
+              value={draft.name}
+              onChangeText={(name) => changeDraft({ ...draft, name })}
+              editable={!readOnly && !isSaving}
+              placeholder="Nome della scheda"
+              placeholderTextColor={colors.text}
+              accessibilityLabel="Nome della scheda"
+              style={[
+                styles.name,
+                !readOnly && styles.nameEditable,
+                fontForWeight(styles.name),
+              ]}
+            />
+            {!readOnly && hasUnsavedChanges ? <Meta>{draftStatus}</Meta> : null}
+          </View>
         </View>
-      </View>
-      {readOnly ? <Body style={styles.readOnlyNote}>{readOnlyLine}</Body> : null}
+        {readOnly ? <Body style={styles.readOnlyNote}>{readOnlyLine}</Body> : null}
 
-      <View>
+        <View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tabs}
+            keyboardShouldPersistTaps="handled"
+          >
+            {draft.days.map((day) => (
+              <DayTab
+                key={day.key}
+                day={day}
+                isActive={day.key === activeDay.key}
+                onPress={() => openDay(day.key)}
+              />
+            ))}
+            {readOnly ? null : (
+              <Pressable
+                onPress={addDay}
+                accessibilityRole="button"
+                accessibilityLabel="Aggiungi allenamento"
+                style={styles.addTab}
+              >
+                <AppText tone="accent" style={styles.addTabLabel}>
+                  +
+                </AppText>
+              </Pressable>
+            )}
+          </ScrollView>
+        </View>
+
         <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabs}
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          {draft.days.map((day) => (
-            <DayTab
-              key={day.key}
-              day={day}
-              isActive={day.key === activeDay.key}
-              onPress={() => openDay(day.key)}
-            />
-          ))}
+          <View style={styles.dayBar}>
+            <Meta style={styles.daySummary}>{describeDay(activeDay)}</Meta>
+            {!readOnly && activeDay.exercises.length > 1 ? (
+              <TextAction
+                label={isReordering ? "Fine" : "Riordina"}
+                onPress={() => setIsReordering(!isReordering)}
+              />
+            ) : null}
+            {readOnly ? null : (
+              <TextAction
+                label="Giorni"
+                accessibilityLabel={`Nome e giorni di ${activeDay.name}`}
+                onPress={() => setOpenPanel({ kind: "day" })}
+              />
+            )}
+          </View>
+
+          {activeDay.exercises.length === 0 && !readOnly ? (
+            <Body style={styles.empty}>
+              Scegli gli esercizi di questo allenamento. Puoi selezionarne più di uno insieme.
+            </Body>
+          ) : null}
+
+          {activeDay.exercises.map((exercise, index) =>
+            readOnly ? (
+              <ProgramExerciseCard
+                key={exercise.key}
+                exercise={exercise}
+                index={index + 1}
+                prescriptions={exercise.prescriptions}
+              >
+                {exercise.notes ? <Body>{exercise.notes}</Body> : null}
+              </ProgramExerciseCard>
+            ) : (
+              <ProgramExerciseRow
+                key={exercise.key}
+                exercise={exercise}
+                isReordering={isReordering}
+                isFirst={index === 0}
+                isLast={index === activeDay.exercises.length - 1}
+                onPress={() => setOpenPanel({ kind: "exercise", exerciseKey: exercise.key })}
+                onMove={(direction) =>
+                  changeActiveDay((day) => withMovedExercise(day, exercise.key, direction))
+                }
+              />
+            ),
+          )}
+
           {readOnly ? null : (
             <Pressable
-              onPress={addDay}
+              onPress={() => setOpenPanel({ kind: "picker" })}
               accessibilityRole="button"
-              accessibilityLabel="Aggiungi allenamento"
-              style={styles.addTab}
+              style={styles.addExercises}
             >
-              <AppText tone="accent" style={styles.addTabLabel}>
-                +
+              <AppText tone="accent" style={styles.strong}>
+                + Aggiungi esercizi
               </AppText>
             </Pressable>
           )}
         </ScrollView>
-      </View>
 
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        {error ? <ErrorBanner message={error} /> : null}
-        <View style={styles.dayBar}>
-          <Meta style={styles.daySummary}>{describeDay(activeDay)}</Meta>
-          {!readOnly && activeDay.exercises.length > 1 ? (
-            <TextAction
-              label={isReordering ? "Fine" : "Riordina"}
-              onPress={() => setIsReordering(!isReordering)}
-            />
-          ) : null}
-          {readOnly ? null : (
-            <TextAction
-              label="Giorni"
-              accessibilityLabel={`Nome e giorni di ${activeDay.name}`}
-              onPress={() => setOpenPanel({ kind: "day" })}
-            />
-          )}
-        </View>
-
-        {activeDay.exercises.length === 0 && !readOnly ? (
-          <Body style={styles.empty}>
-            Scegli gli esercizi di questo allenamento. Puoi selezionarne più di uno insieme.
-          </Body>
+        {undo ? (
+          <View style={styles.undo} accessibilityLiveRegion="polite">
+            <AppText style={styles.undoMessage}>{undo.message}</AppText>
+            <Pressable
+              onPress={() => changeDraft(undo.draft)}
+              accessibilityRole="button"
+              style={styles.undoAction}
+            >
+              <AppText style={styles.undoLabel}>Annulla</AppText>
+            </Pressable>
+          </View>
         ) : null}
 
-        {activeDay.exercises.map((exercise, index) =>
-          readOnly ? (
-            <ProgramExerciseCard
-              key={exercise.key}
-              exercise={exercise}
-              index={index + 1}
-              prescriptions={exercise.prescriptions}
-            >
-              {exercise.notes ? <Body>{exercise.notes}</Body> : null}
-            </ProgramExerciseCard>
-          ) : (
-            <ProgramExerciseRow
-              key={exercise.key}
-              exercise={exercise}
-              isReordering={isReordering}
-              isFirst={index === 0}
-              isLast={index === activeDay.exercises.length - 1}
-              onPress={() => setOpenPanel({ kind: "exercise", exerciseKey: exercise.key })}
-              onMove={(direction) =>
-                changeActiveDay((day) => withMovedExercise(day, exercise.key, direction))
-              }
-            />
-          ),
-        )}
-
-        {readOnly ? null : (
-          <Pressable
-            onPress={() => setOpenPanel({ kind: "picker", replacedKey: null })}
-            accessibilityRole="button"
-            style={styles.addExercises}
-          >
-            <AppText tone="accent" style={styles.strong}>
-              + Aggiungi esercizi
-            </AppText>
-          </Pressable>
-        )}
-      </ScrollView>
-
-      {undo ? (
-        <View style={styles.undo} accessibilityLiveRegion="polite">
-          <AppText style={styles.undoMessage}>{undo.message}</AppText>
-          <Pressable
-            onPress={() => changeDraft(undo.draft)}
-            accessibilityRole="button"
-            style={styles.undoAction}
-          >
-            <AppText style={styles.undoLabel}>Annulla</AppText>
-          </Pressable>
-        </View>
-      ) : null}
+        {error ? (
+          <View style={styles.error} accessibilityLiveRegion="assertive">
+            <ErrorBanner message={error} />
+          </View>
+        ) : null}
+      </View>
 
       {readOnly || isKeyboardVisible ? null : (
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
@@ -342,7 +367,8 @@ export function WorkoutBuilder({
           key={openExercise.key}
           exercise={openExercise}
           onChange={(exercise) => changeActiveDay((day) => withExercise(day, exercise))}
-          onReplace={() => setOpenPanel({ kind: "picker", replacedKey: openExercise.key })}
+          defaultRestSec={draft.defaultRestSec}
+          onReplace={(replacement) => replaceExercise(openExercise, replacement)}
           onDuplicate={() => {
             changeActiveDay((day) => withExerciseCopy(day, openExercise.key));
             setOpenPanel(null);
@@ -354,7 +380,6 @@ export function WorkoutBuilder({
 
       {openPanel?.kind === "day" ? (
         <WorkoutDaySheet
-          key={activeDay.key}
           day={activeDay}
           otherDays={draft.days.filter((day) => day.key !== activeDay.key)}
           onRename={(name) => changeActiveDay((day) => ({ ...day, name }))}
@@ -369,10 +394,10 @@ export function WorkoutBuilder({
 
       {openPanel?.kind === "picker" ? (
         <ExercisePicker
-          title={openPanel.replacedKey ? "Cambia esercizio" : `Aggiungi a ${activeDay.name}`}
-          isReplacing={openPanel.replacedKey !== null}
+          title={`Aggiungi a ${activeDay.name}`}
+          isReplacing={false}
           defaultRestSec={draft.defaultRestSec}
-          onConfirm={(exercises) => confirmPicker(openPanel.replacedKey, exercises)}
+          onConfirm={addExercises}
           onClose={() => setOpenPanel(null)}
         />
       ) : null}
@@ -416,6 +441,12 @@ function DayTab({ day, isActive, onPress }: DayTabProps) {
 }
 
 const styles = StyleSheet.create({
+  body: {
+    flex: 1,
+  },
+  error: {
+    paddingHorizontal: spacing.lg,
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",

@@ -37,7 +37,7 @@ export type WorkoutDraftExercise = {
   nameEn: string | null;
   imageUrl: string | null;
   imageUrlEnd: string | null;
-  /** Coach notes; edited on the web builder, kept as-is here. */
+  /** Shown to the athlete during the workout. */
   notes: string | null;
   prescriptions: DraftPrescription[];
 };

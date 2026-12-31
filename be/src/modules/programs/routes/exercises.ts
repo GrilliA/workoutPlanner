@@ -178,7 +178,7 @@ exerciseByIdRouter.patch("/:id", async (req, res) => {
     return;
   }
 
-  const updated = await updateExerciseWithSets(id, parsed.value);
+  const updated = await updateExerciseWithSets(exercise, parsed.value);
   const [enriched] = await enrichExercises([updated]);
   res.json(enriched);
 });

@@ -17,6 +17,8 @@ type BottomSheetProps = {
   visible: boolean;
   onClose: () => void;
   title?: string;
+  /** What a tap outside does, for screen readers. */
+  closeLabel?: string;
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -28,6 +30,7 @@ export function BottomSheet({
   visible,
   onClose,
   title,
+  closeLabel = "Chiudi",
   children,
   style,
 }: BottomSheetProps) {
@@ -71,7 +74,7 @@ export function BottomSheet({
             style={StyleSheet.absoluteFill}
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel="Chiudi"
+            accessibilityLabel={closeLabel}
           />
         </Animated.View>
         <Animated.View

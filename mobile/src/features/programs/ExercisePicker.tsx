@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -187,10 +186,10 @@ export function ExercisePicker({
   );
 
   return (
-    <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible animationType="slide" statusBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={[styles.screen, Platform.OS === "android" && { paddingTop: insets.top }]}
+        behavior="padding"
+        style={[styles.screen, { paddingTop: insets.top }]}
       >
         <View style={styles.header}>
           <Heading numberOfLines={1} style={styles.title}>

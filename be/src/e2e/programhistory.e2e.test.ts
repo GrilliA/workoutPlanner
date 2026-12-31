@@ -226,13 +226,48 @@ describe("program edits keep the history", { concurrency: false }, () => {
     assert.equal(Number(workout?.exerciseCount), 1);
   });
 
-  it("refuses to save an exercise that is no longer in the program", async () => {
-    await request(
-      "PUT",
-      `/api/workouts/${workoutId}/program`,
-      400,
-      programBody([existing("Stacco")], { id: dayId, name: "Tutto" }),
-    );
+  it("puts a removed exercise back with its own history", async () => {
+    await saveExercises([existing("Squat"), existing("Stacco")]);
+    assert.deepEqual(await programNames(), ["Squat", "Stacco"]);
+
+    const rows = (await request(
+      "GET",
+      `/api/workouts/${workoutId}/days/${dayId}/exercises`,
+      200,
+    )) as JsonObject[];
+    assert.equal(Number(rows[1]?.id), idByName.get("Stacco"));
+  });
+
+  it("accepts the same save twice, when the first answer was lost", async () => {
+    const save = [{ id: idByName.get("Stacco"), name: "Affondi" }, existing("Squat")];
+    await saveExercises(save);
+    await saveExercises(save);
+    assert.deepEqual(await programNames(), ["Affondi", "Squat"]);
+    assert.equal((await loggedWeights()).size, 3);
+  });
+
+  it("follows the same rule when one exercise is edited or deleted alone", async () => {
+    const body = { name: "Hack squat", setPrescriptions: [{ setNumber: 1, reps: 5, restSec: 90 }] };
+    const squatId = Number(idByName.get("Squat"));
+    const replaced = asObject(await request("PATCH", `/api/exercises/${squatId}`, 200, body));
+    assert.notEqual(Number(replaced.id), squatId);
+    assert.deepEqual(await programNames(), ["Affondi", "Hack squat"]);
+
+    await request("DELETE", `/api/exercises/${Number(replaced.id)}`, 204);
+    assert.deepEqual(await programNames(), ["Affondi"]);
+    assert.equal((await loggedWeights()).size, 3);
+    assert.deepEqual((await sessionNames()).sort(), ["Panca", "Squat", "Stacco"]);
+  });
+
+  it("does not show a session to another user", async () => {
+    const other = await api(baseUrl, "POST", "/api/auth/register", {
+      body: { email: `history.other.${suffix}@example.com`, password: PASSWORD },
+    });
+    const otherToken = String(asObject(other.body).accessToken);
+    const response = await api(baseUrl, "GET", `/api/sessions/${sessionId}/exercises`, {
+      token: otherToken,
+    });
+    assert.equal(response.status, 404);
   });
 
   it("keeps the past session when the whole program is written again", async () => {

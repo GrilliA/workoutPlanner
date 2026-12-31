@@ -6,6 +6,7 @@ import { colors, spacing } from "../../theme";
 import { formatDecimal } from "../../utils/decimalInput";
 import { ExerciseMediaFlip } from "../catalog";
 import { exerciseEnglishLine, exerciseHeading } from "./exerciseDisplay";
+import { ExercisePicker } from "./ExercisePicker";
 import { NumberField } from "./NumberField";
 import type { DraftPrescription } from "./prescriptionDraft";
 import {
@@ -25,8 +26,9 @@ import type { WorkoutDraftExercise } from "./workoutDraft";
 
 type ExerciseSheetProps = {
   exercise: WorkoutDraftExercise;
+  defaultRestSec: number;
   onChange: (exercise: WorkoutDraftExercise) => void;
-  onReplace: () => void;
+  onReplace: (replacement: WorkoutDraftExercise) => void;
   onDuplicate: () => void;
   onRemove: () => void;
   onClose: () => void;
@@ -45,6 +47,7 @@ function restingLoad(item: DraftPrescription): string | undefined {
 /** Sets, reps, load and rest of one exercise. Every change is kept at once. */
 export function ExerciseSheet({
   exercise,
+  defaultRestSec,
   onChange,
   onReplace,
   onDuplicate,
@@ -53,6 +56,10 @@ export function ExerciseSheet({
 }: ExerciseSheetProps) {
   const { prescriptions } = exercise;
   const [showsEachSet, setShowsEachSet] = useState(() => !hasEqualSets(prescriptions));
+  // Given back while the sheet is open, when the athlete changes their mind.
+  const [removedSets, setRemovedSets] = useState<DraftPrescription[]>([]);
+  const [differentSets, setDifferentSets] = useState<DraftPrescription[] | null>(null);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [firstSet] = prescriptions;
   const english = exerciseEnglishLine(exercise);
 
@@ -68,8 +75,20 @@ export function ExerciseSheet({
   const onToggleEachSet = (isOn: boolean) => {
     setShowsEachSet(isOn);
     if (!isOn) {
+      setDifferentSets(prescriptions);
       changeSets(withEqualSets(prescriptions));
+      return;
     }
+    if (differentSets) {
+      changeSets(differentSets);
+    }
+  };
+
+  const changeSetCount = (setCount: number) => {
+    const change = withSetCount(prescriptions, removedSets, setCount);
+    setRemovedSets(change.removed);
+    setDifferentSets(null);
+    changeSets(change.prescriptions);
   };
 
   return (
@@ -90,7 +109,7 @@ export function ExerciseSheet({
             <Heading>{exerciseHeading(exercise)}</Heading>
             {english ? <Meta>{english}</Meta> : null}
           </View>
-          <TextAction label="Cambia" onPress={onReplace} />
+          <TextAction label="Cambia" onPress={() => setIsPickerOpen(true)} />
         </View>
 
         <Card style={styles.steppers}>
@@ -98,12 +117,10 @@ export function ExerciseSheet({
             label="Serie"
             value={prescriptions.length}
             isLast={showsEachSet}
-            onStep={(direction) =>
-              changeSets(withSetCount(prescriptions, prescriptions.length + direction))
-            }
+            onStep={(direction) => changeSetCount(prescriptions.length + direction)}
             onType={(setCount) => {
               if (setCount !== null) {
-                changeSets(withSetCount(prescriptions, Math.trunc(setCount)));
+                changeSetCount(setCount);
               }
             }}
           />
@@ -205,6 +222,21 @@ export function ExerciseSheet({
           </View>
         </View>
       </ScrollView>
+
+      {/* Inside the sheet: iOS does not show a modal opened while another one closes. */}
+      {isPickerOpen ? (
+        <ExercisePicker
+          title="Cambia esercizio"
+          isReplacing
+          defaultRestSec={defaultRestSec}
+          onConfirm={([replacement]) => {
+            if (replacement) {
+              onReplace(replacement);
+            }
+          }}
+          onClose={() => setIsPickerOpen(false)}
+        />
+      ) : null}
     </BottomSheet>
   );
 }
