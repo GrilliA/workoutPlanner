@@ -22,10 +22,10 @@ import type { SetPosition, SetSummary } from "../../src/api/schemas";
 import { ApiError } from "../../src/api/client";
 import { useAuth } from "../../src/features/auth";
 import {
+  Button,
   ErrorBanner,
   LoadingBlock,
   Screen,
-  useTabBarInset,
 } from "../../src/components";
 import {
   changeOfflineSession,
@@ -34,6 +34,8 @@ import {
   ExerciseCard,
   ExercisePager,
   type ExerciseSegment,
+  findNextIncompleteIndex,
+  FinishWorkoutSheet,
   formatWeightKg,
   getOfflineSession,
   getRestSecForSet,
@@ -44,10 +46,12 @@ import {
   isExerciseComplete,
   isSameSet,
   isValidRir,
+  listIncompleteExercises,
   loadPreviousSetsByExercise,
   OfflineSessionError,
   type OfflineSessionLog,
   openOfflineSession,
+  parseWeightInput,
   readSessionBundle,
   recordClose,
   recordSet,
@@ -62,17 +66,6 @@ import {
   useRestTimer,
 } from "../../src/features/sessions";
 import { colors, spacing } from "../../src/theme";
-
-function firstIncompleteIndex(
-  exercises: Exercise[],
-  setsByExercise: Map<number, SetSummary[]>,
-): number {
-  const index = exercises.findIndex(
-    (exercise) =>
-      !isExerciseComplete(exercise, (setsByExercise.get(exercise.id) ?? []).length),
-  );
-  return index >= 0 ? index : 0;
-}
 
 /** API errors in Italian; errors of the log on the phone already are. */
 function errorMessage(err: unknown, fallback: string): string {
@@ -131,8 +124,7 @@ export default function SessionScreen() {
   const [fetchId, setFetchId] = useState(0);
   const [focusIndex, setFocusIndex] = useState(0);
   const timer = useRestTimer(sessionId);
-  // Stessa pill della tab bar: stesso spazio sotto il contenuto.
-  const actionBarInset = useTabBarInset();
+  const [isFinishSheetOpen, setIsFinishSheetOpen] = useState(false);
   const userId = useAuth().user?.id ?? null;
   const offlineSession = useSyncExternalStore(
     subscribeOfflineSession,
@@ -213,7 +205,7 @@ export default function SessionScreen() {
           ]),
         ),
       );
-      setFocusIndex(firstIncompleteIndex(bundle.exercises, grouped));
+      setFocusIndex(Math.max(0, findNextIncompleteIndex(bundle.exercises, grouped, -1)));
     };
 
     const load = async () => {
@@ -247,7 +239,7 @@ export default function SessionScreen() {
               )
             : getExercisesByWorkout(nextSession.workoutId)
           ).then(hydrateExercisesFromCatalog),
-          loadPreviousSetsByExercise(nextSession.workoutId, nextSession.id),
+          loadPreviousSetsByExercise(nextSession),
         ]);
 
         if (cancelled) {
@@ -376,8 +368,7 @@ export default function SessionScreen() {
       repsRaw === ""
         ? getTargetRepsForSet(exercise, setNumber)
         : Number(repsRaw);
-    const weightRaw = weightByExercise[exercise.id]?.trim() ?? "";
-    const weightKg = weightRaw === "" ? null : Number(weightRaw);
+    const weightKg = parseWeightInput(weightByExercise[exercise.id] ?? "");
     const rirRaw = rirByExercise[exercise.id]?.trim() ?? "";
     const rir = rirRaw === "" ? null : Number(rirRaw);
 
@@ -386,7 +377,7 @@ export default function SessionScreen() {
       return;
     }
 
-    if (weightKg !== null && (!Number.isFinite(weightKg) || weightKg < 0)) {
+    if (weightKg !== null && !Number.isFinite(weightKg)) {
       setError("Peso non valido");
       return;
     }
@@ -441,11 +432,12 @@ export default function SessionScreen() {
       return;
     }
 
-    const nextIndex = exercises.findIndex((item, index) => {
-      const loggedCount = (setsByExercise.get(item.id) ?? []).length;
-      const countWithNewSet = item.id === exercise.id ? setNumber : loggedCount;
-      return index > safeFocusIndex && !isExerciseComplete(item, countWithNewSet);
-    });
+    const loggedWithNewSet = [...loggedForExercise, { ...position, ...values }];
+    const nextIndex = findNextIncompleteIndex(
+      exercises,
+      new Map(setsByExercise).set(exercise.id, loggedWithNewSet),
+      safeFocusIndex,
+    );
 
     if (nextIndex >= 0) {
       setFocusIndex(nextIndex);
@@ -560,6 +552,43 @@ export default function SessionScreen() {
     } as unknown as Href);
   };
 
+  const incompleteExercises = listIncompleteExercises(exercises, setsByExercise);
+
+  const onFinishPress = () => {
+    if (incompleteExercises.length > 0) {
+      setIsFinishSheetOpen(true);
+      return;
+    }
+    finish();
+  };
+
+  /** Log the next set; with this exercise done, the next one; with all done, the end. */
+  const mainAction = (exercise: Exercise) => {
+    if (incompleteExercises.length === 0) {
+      return { label: "Termina allenamento", onPress: finish };
+    }
+
+    if (!incompleteExercises.includes(exercise)) {
+      return {
+        label: "Prossimo esercizio",
+        onPress: () =>
+          setFocusIndex(findNextIncompleteIndex(exercises, setsByExercise, safeFocusIndex)),
+      };
+    }
+
+    const setNumber = (setsByExercise.get(exercise.id) ?? []).length + 1;
+    const weight = weightByExercise[exercise.id]?.trim() || "—";
+    const reps = repsByExercise[exercise.id]?.trim() || getTargetRepsForSet(exercise, setNumber);
+    const rir = rirByExercise[exercise.id]?.trim() ?? "";
+    const rirSuffix = rir === "" ? "" : ` · RIR ${rir}`;
+
+    return {
+      label: `Serie ${setNumber} fatta`,
+      detail: `${weight} kg × ${reps}${rirSuffix}`,
+      onPress: () => onLogSet(exercise),
+    };
+  };
+
   const onBack = () => {
     router.back();
   };
@@ -603,10 +632,7 @@ export default function SessionScreen() {
 
         <ScrollView
           style={styles.scroll}
-          contentContainerStyle={[
-            styles.content,
-            !readOnly && { paddingBottom: actionBarInset },
-          ]}
+          contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
           {error ? <ErrorBanner message={error} /> : null}
@@ -628,7 +654,6 @@ export default function SessionScreen() {
                 onChangeWeight={() => undefined}
                 onChangeReps={() => undefined}
                 onChangeRir={() => undefined}
-                onLog={() => undefined}
                 onUndoLast={() => undefined}
                 onEditSet={() => undefined}
               />
@@ -666,7 +691,6 @@ export default function SessionScreen() {
                     [focusedExercise.id]: value,
                   }))
                 }
-                onLog={() => onLogSet(focusedExercise)}
                 onUndoLast={() => onUndoLastSet(focusedExercise)}
                 onEditSet={(setNumber, next) =>
                   onEditSet(focusedExercise, setNumber, next)
@@ -687,15 +711,30 @@ export default function SessionScreen() {
                   }
                 />
               ) : null}
+
+              {incompleteExercises.length > 0 ? (
+                <Button
+                  variant="ghost"
+                  label="Termina allenamento"
+                  onPress={onFinishPress}
+                />
+              ) : null}
             </>
           ) : (
             <ErrorBanner message="Nessun esercizio in questa sessione" />
           )}
         </ScrollView>
 
-        {!readOnly ? (
-          <SessionActionBar busy={false} onComplete={finish} />
+        {!readOnly && focusedExercise ? (
+          <SessionActionBar {...mainAction(focusedExercise)} />
         ) : null}
+
+        <FinishWorkoutSheet
+          visible={isFinishSheetOpen}
+          incompleteExercises={incompleteExercises}
+          onFinish={finish}
+          onClose={() => setIsFinishSheetOpen(false)}
+        />
       </KeyboardAvoidingView>
     </Screen>
   );

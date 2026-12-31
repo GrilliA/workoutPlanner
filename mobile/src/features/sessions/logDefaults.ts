@@ -12,22 +12,22 @@ export function formatWeightKg(kg: number): string {
   return String(Math.round(kg * 100) / 100);
 }
 
+/**
+ * The kg the athlete typed: null when empty, NaN when it is not a weight.
+ * An Italian keyboard writes "82,5".
+ */
 export function parseWeightInput(value: string): number | null {
   const trimmed = value.trim();
   if (trimmed === "") {
     return null;
   }
 
-  const parsed = Number(trimmed);
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    return null;
-  }
-
-  return parsed;
+  const parsed = Number(trimmed.replace(",", "."));
+  return parsed >= 0 ? parsed : Number.NaN;
 }
 
 export function stepWeightKg(current: string, direction: 1 | -1): string {
-  const parsed = current.trim() === "" ? 0 : Number(current);
+  const parsed = parseWeightInput(current) ?? 0;
   const base = Number.isFinite(parsed) ? parsed : 0;
   const next = Math.max(0, Math.round((base + direction * WEIGHT_STEP_KG) * 100) / 100);
   return formatWeightKg(next);

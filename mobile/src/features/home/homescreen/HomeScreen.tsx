@@ -28,6 +28,7 @@ import { toRomeDateKey } from "../../../utils/romeCalendar";
 import { ChangeWorkoutSheet } from "../changeworkoutsheet";
 import { CoachingStatusRow } from "../coachingstatus";
 import {
+  findSessionDoneToday,
   formatGreeting,
   formatLastSession,
   formatLongDate,
@@ -43,7 +44,7 @@ import {
 } from "../mappers/homeSelection";
 import { mapHomeWeek } from "../mappers/mapWeekStrip";
 import { RecentRow } from "../recentrow";
-import { RestDayCard, TodayCard } from "../todaycard";
+import { DoneTodayCard, RestDayCard, TodayCard } from "../todaycard";
 import type { WeekStripDay, WorkoutSelection } from "../types";
 import { UpcomingProgramBanner, UpcomingProgramCard } from "../upcomingprogram";
 import { useHomeData } from "../useHomeData";
@@ -131,6 +132,8 @@ export function HomeScreen({ offlineSessionBanner }: HomeScreenProps) {
     setStartError(null);
     setIsStarting(true);
     void startWorkout(selection)
+      // The choice is spent: back from the session the Home shows what was done.
+      .then(() => setChosen(null))
       .catch((err: unknown) => {
         setStartError(ApiError.messageFrom(err, "Impossibile avviare"));
       })
@@ -266,9 +269,37 @@ function HomeBody({
     ? formatNextWorkout(home.nextWorkout, todayKey)
     : null;
   const lastSession = home.lastSession ? formatLastSession(home.lastSession) : null;
+  // A day the athlete picks after training wins over the done card.
+  const doneToday = chosen === null ? findSessionDoneToday(home, todayKey) : null;
   const lastSessionId = home.lastSession?.sessionId ?? null;
   const openLastSession =
     lastSessionId === null ? undefined : () => router.push(`/session/${lastSessionId}`);
+
+  const renderTodayCard = () => {
+    if (doneToday) {
+      return (
+        <DoneTodayCard
+          workoutName={doneToday.workoutDayName ?? "Allenamento"}
+          nextWorkoutLabel={nextWorkoutLabel}
+          onReview={() => router.push(`/session/${doneToday.sessionId}`)}
+          onTrainAgain={onOpenSheet}
+        />
+      );
+    }
+
+    if (selection && selectedWorkout) {
+      return (
+        <TodayCard
+          workout={selectedWorkout}
+          isStarting={isStarting}
+          onStart={() => onStart(selection)}
+          onChange={onOpenSheet}
+        />
+      );
+    }
+
+    return <RestDayCard nextWorkoutLabel={nextWorkoutLabel} onTrainAnyway={onOpenSheet} />;
+  };
 
   return (
     <>
@@ -285,16 +316,7 @@ function HomeBody({
         onDayPress={onWeekDayPress}
       />
 
-      {selection && selectedWorkout ? (
-        <TodayCard
-          workout={selectedWorkout}
-          isStarting={isStarting}
-          onStart={() => onStart(selection)}
-          onChange={onOpenSheet}
-        />
-      ) : (
-        <RestDayCard nextWorkoutLabel={nextWorkoutLabel} onTrainAnyway={onOpenSheet} />
-      )}
+      {renderTodayCard()}
 
       <View style={styles.tiles}>
         <View style={styles.weekTile}>

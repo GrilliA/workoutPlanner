@@ -11,6 +11,7 @@ import {
   resolveLogDefaults,
   stepReps,
   stepRir,
+  parseWeightInput,
   stepWeightKg,
 } from "./logDefaults";
 import type { Exercise, LoggedSet } from "../../api";
@@ -23,7 +24,25 @@ const exercise = (partial: Partial<Exercise> & Pick<Exercise, "id" | "name">): E
   ...partial,
 });
 
+describe("parseWeightInput", () => {
+  it("reads both the comma and the point", () => {
+    assert.equal(parseWeightInput("82,5"), 82.5);
+    assert.equal(parseWeightInput("82.5"), 82.5);
+  });
+
+  it("tells an empty field from a wrong one", () => {
+    assert.equal(parseWeightInput(" "), null);
+    assert.equal(parseWeightInput("abc"), Number.NaN);
+    assert.equal(parseWeightInput("-5"), Number.NaN);
+    assert.equal(parseWeightInput("1,2,3"), Number.NaN);
+  });
+});
+
 describe("stepWeightKg", () => {
+  it("steps from a weight typed with the comma", () => {
+    assert.equal(stepWeightKg("82,5", 1), "83.75");
+  });
+
   it("steps by 1.25 from empty", () => {
     assert.equal(stepWeightKg("", 1), "1.25");
     assert.equal(stepWeightKg("", -1), "0");

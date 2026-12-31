@@ -22,6 +22,7 @@ import {
   getTargetSetCount,
   isExerciseComplete,
   isValidRir,
+  parseWeightInput,
   stepReps,
   stepRir,
   stepWeightKg,
@@ -43,7 +44,6 @@ type ExerciseCardProps = {
   onChangeWeight: (value: string) => void;
   onChangeReps: (value: string) => void;
   onChangeRir: (value: string) => void;
-  onLog: () => void;
   onUndoLast: () => void;
   onEditSet: (
     setNumber: number,
@@ -99,7 +99,6 @@ export function ExerciseCard({
   onChangeWeight,
   onChangeReps,
   onChangeRir,
-  onLog,
   onUndoLast,
   onEditSet,
   focus = false,
@@ -125,7 +124,6 @@ export function ExerciseCard({
   const heading = exerciseHeading(exercise);
   const english = exerciseEnglishLine(exercise);
   const nextRirLabel = rir.trim() === "" ? "—" : rir.trim();
-  const nextRirSuffix = rir.trim() === "" ? "" : ` · RIR ${rir.trim()}`;
   const nextTargetExtras = formatSetTargetExtras(exercise, nextSetNumber);
   const nextTargetLabel = nextTargetExtras
     ? `${formatTargetRepsForSet(exercise, nextSetNumber)} reps · ${nextTargetExtras}`
@@ -200,8 +198,7 @@ export function ExerciseCard({
     }
 
     const nextReps = Number(editDraft.reps);
-    const weightRaw = editDraft.weight.trim();
-    const weightKg = weightRaw === "" ? null : Number(weightRaw);
+    const weightKg = parseWeightInput(editDraft.weight);
     const rirRaw = editDraft.rir.trim();
     const nextRir = rirRaw === "" ? null : Number(rirRaw);
 
@@ -210,7 +207,7 @@ export function ExerciseCard({
       return;
     }
 
-    if (weightKg !== null && (!Number.isFinite(weightKg) || weightKg < 0)) {
+    if (weightKg !== null && !Number.isFinite(weightKg)) {
       rejectEditSave("Inserisci un peso valido (0 o più).");
       return;
     }
@@ -598,9 +595,6 @@ export function ExerciseCard({
     : `Serie ${nextSetNumber} di ${targetSets}`;
   const previousForNext =
     previousSets.find((set) => set.setNumber === nextSetNumber) ?? previousSets.at(-1);
-  const logMeta = `${weight.trim() === "" ? "—" : weight.trim()} kg × ${
-    reps.trim() === "" ? targetReps : reps.trim()
-  }${nextRirSuffix}`;
 
   const closeSetsSheet = () => {
     setEditError(null);
@@ -693,21 +687,6 @@ export function ExerciseCard({
                   onEndEditing={() => setEditing(null)}
                 />
               </View>
-
-              <Pressable
-                style={({ pressed }) => [
-                  styles.logBtn,
-                  (pressed || actionsDisabled) && styles.logBtnPressed,
-                ]}
-                onPress={onLog}
-                disabled={actionsDisabled}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: actionsDisabled }}
-                accessibilityLabel={`Serie ${nextSetNumber} fatta: ${weight || "senza peso"} kg per ${reps || targetReps} reps${nextRirSuffix}`}
-              >
-                <AppText style={styles.logBtnLabel}>Serie fatta</AppText>
-                <AppText style={styles.logBtnMeta}>{logMeta}</AppText>
-              </Pressable>
             </View>
           ) : null}
 
@@ -1177,31 +1156,7 @@ const styles = StyleSheet.create({
     minHeight: 56,
     fontSize: 34,
   },
-  logBtn: {
-    marginTop: spacing.xs,
-    backgroundColor: colors.accent,
-    borderRadius: radii.pill,
-    minHeight: 64,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.sm,
-    gap: 2,
-  },
   logBtnPressed: {
     opacity: 0.85,
-  },
-  logBtnLabel: {
-    color: colors.onAccent,
-    fontWeight: "800",
-    fontSize: 18,
-    lineHeight: 22,
-    textAlign: "center",
-  },
-  logBtnMeta: {
-    color: colors.onAccent,
-    fontSize: 13,
-    lineHeight: 16,
-    fontWeight: "600",
   },
 });

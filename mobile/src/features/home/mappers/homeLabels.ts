@@ -1,6 +1,18 @@
 import type { AthleteHome } from "../../../api";
-import { addRomeDays, dateFromRomeDateKey } from "../../../utils/romeCalendar";
+import { addRomeDays, dateFromRomeDateKey, toRomeDateKey } from "../../../utils/romeCalendar";
 import { formatKgValue } from "./mapHomeStats";
+
+/** The last session, when the athlete closed it today (Rome): the workout of the day is done. */
+export const findSessionDoneToday = (
+  home: Pick<AthleteHome, "lastSession">,
+  todayKey: string,
+): LastSession | null => {
+  const lastSession = home.lastSession;
+  if (!lastSession || toRomeDateKey(lastSession.completedAt) !== todayKey) {
+    return null;
+  }
+  return lastSession;
+};
 
 type LastSession = NonNullable<AthleteHome["lastSession"]>;
 type NextWorkout = NonNullable<AthleteHome["nextWorkout"]>;

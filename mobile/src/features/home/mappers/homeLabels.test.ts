@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   daysUntil,
+  findSessionDoneToday,
   formatGreeting,
   formatLastSession,
   formatLongDate,
@@ -10,6 +11,29 @@ import {
   formatUpcomingStart,
 } from "./homeLabels";
 import { mapHomeWeek } from "./mapWeekStrip";
+
+describe("findSessionDoneToday", () => {
+  const lastSession = {
+    sessionId: 7,
+    workoutDayName: "Legs",
+    completedAt: new Date("2026-12-30T22:30:00Z"),
+    volumeKg: 3200,
+  };
+
+  it("finds the session closed today", () => {
+    assert.equal(findSessionDoneToday({ lastSession }, "2026-12-30")?.sessionId, 7);
+  });
+
+  it("uses the day in Rome, after midnight it is no longer today", () => {
+    const afterMidnight = { ...lastSession, completedAt: new Date("2026-12-30T23:30:00Z") };
+    assert.equal(findSessionDoneToday({ lastSession: afterMidnight }, "2026-12-30"), null);
+  });
+
+  it("is null for an older session or none", () => {
+    assert.equal(findSessionDoneToday({ lastSession }, "2026-12-31"), null);
+    assert.equal(findSessionDoneToday({ lastSession: null }, "2026-12-30"), null);
+  });
+});
 
 describe("formatGreeting", () => {
   it("uses the first name only", () => {
