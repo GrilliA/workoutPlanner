@@ -1,7 +1,7 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "../../../db";
 import { exercises, workoutDayWeekdays, workoutDays, workouts } from "../../../db/schema";
-import { enrichExercises } from "./exerciseAccess";
+import { enrichExercises, listExercisesOfDay } from "./exerciseAccess";
 import type { Weekday } from "../../../utils/romeCalendar";
 
 export type WorkoutDayRow = typeof workoutDays.$inferSelect;
@@ -84,10 +84,17 @@ export async function findWorkoutDayForUser(
       workoutId: workoutDays.workoutId,
       name: workoutDays.name,
       sortOrder: workoutDays.sortOrder,
+      archivedAt: workoutDays.archivedAt,
     })
     .from(workoutDays)
     .innerJoin(workouts, eq(workoutDays.workoutId, workouts.id))
-    .where(and(eq(workoutDays.id, workoutDayId), eq(workouts.userId, userId)));
+    .where(
+      and(
+        eq(workoutDays.id, workoutDayId),
+        eq(workouts.userId, userId),
+        isNull(workoutDays.archivedAt),
+      ),
+    );
 
   return row ?? null;
 }
@@ -98,7 +105,7 @@ export async function listWorkoutDaysForWorkout(
   return db
     .select()
     .from(workoutDays)
-    .where(eq(workoutDays.workoutId, workoutId))
+    .where(and(eq(workoutDays.workoutId, workoutId), isNull(workoutDays.archivedAt)))
     .orderBy(asc(workoutDays.sortOrder), asc(workoutDays.id));
 }
 
@@ -123,7 +130,7 @@ export async function listEnrichedWorkoutDays(workoutId: number) {
       workoutDayId: exercises.workoutDayId,
     })
     .from(exercises)
-    .where(inArray(exercises.workoutDayId, dayIds));
+    .where(and(inArray(exercises.workoutDayId, dayIds), isNull(exercises.archivedAt)));
 
   const weekdaysByDay = groupWeekdaysByDayId(weekdayRows);
   const exerciseCountsByDay = countExercisesByDayId(exerciseRows);
@@ -140,10 +147,7 @@ export async function listProgramDaysWithExercises(workoutId: number) {
 
   return Promise.all(
     days.map(async (day) => {
-      const rows = await db
-        .select()
-        .from(exercises)
-        .where(eq(exercises.workoutDayId, day.id));
+      const rows = await listExercisesOfDay(day.id);
       const enriched = await enrichExercises(rows);
 
       return {

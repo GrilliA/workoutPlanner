@@ -6,6 +6,7 @@ import { loggedSets, workoutSessions, workouts } from "../../../db/schema";
 import { requireAuth } from "../../../middleware/requireAuth";
 import { sessionStartRateLimit } from "../../../middleware/sessionStartRateLimit";
 import {
+  enrichExercises,
   findWorkoutDayForUser,
   validateStartSessionInput,
   findWorkoutForUser,
@@ -17,6 +18,7 @@ import {
   findActiveSessionForUser,
   findExerciseInWorkout,
   findSessionForUser,
+  listExercisesOfSession,
 } from "../services/sessionAccess";
 import {
   clampToSessionWindow,
@@ -226,6 +228,25 @@ sessionsRouter.get("/:id", async (req, res) => {
   }
 
   res.json(session);
+});
+
+sessionsRouter.get("/:id/exercises", async (req, res) => {
+  const user = getAuthUser(req);
+  const id = Number(req.params.id);
+
+  if (Number.isNaN(id)) {
+    res.status(400).json({ error: "Invalid session id" });
+    return;
+  }
+
+  const session = await findSessionForUser(id, user.id);
+
+  if (!session) {
+    res.status(404).json({ error: "Session not found" });
+    return;
+  }
+
+  res.json(await enrichExercises(await listExercisesOfSession(session)));
 });
 
 sessionsRouter.patch("/:id", async (req, res) => {

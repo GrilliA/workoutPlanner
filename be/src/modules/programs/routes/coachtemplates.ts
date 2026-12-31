@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { db } from "../../../db";
 import { exercises, workouts } from "../../../db/schema";
 import { getAuthUser } from "../../../types/auth";
@@ -43,7 +43,10 @@ coachTemplatesRouter.get("/templates", async (req, res) => {
       exerciseCount: count(exercises.id),
     })
     .from(workouts)
-    .leftJoin(exercises, eq(workouts.id, exercises.workoutId))
+    .leftJoin(
+      exercises,
+      and(eq(workouts.id, exercises.workoutId), isNull(exercises.archivedAt)),
+    )
     .where(and(eq(workouts.userId, coach.id), eq(workouts.kind, "template")))
     .groupBy(...templateGroupBy);
 
@@ -132,7 +135,10 @@ coachTemplatesRouter.get("/templates/:id", async (req, res) => {
       exerciseCount: count(exercises.id),
     })
     .from(workouts)
-    .leftJoin(exercises, eq(workouts.id, exercises.workoutId))
+    .leftJoin(
+      exercises,
+      and(eq(workouts.id, exercises.workoutId), isNull(exercises.archivedAt)),
+    )
     .where(
       and(
         eq(workouts.id, id),

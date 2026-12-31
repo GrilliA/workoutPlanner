@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, max } from "drizzle-orm";
 import { db } from "../../../db";
 import { exerciseCatalog, exercises, exerciseSets } from "../../../db/schema";
 import {
@@ -73,12 +73,26 @@ export async function enrichExercises<T extends { id: number; catalogId?: string
   });
 }
 
+/** The exercises of a day as the program is now, in the order the author gave them. */
+export async function listExercisesOfDay(workoutDayId: number): Promise<ExerciseRow[]> {
+  return db
+    .select()
+    .from(exercises)
+    .where(and(eq(exercises.workoutDayId, workoutDayId), isNull(exercises.archivedAt)))
+    .orderBy(asc(exercises.sortOrder), asc(exercises.id));
+}
+
 export async function createExerciseWithSets(
   input: ExerciseInput,
 ): Promise<ExerciseRow & { setPrescriptions: SetPrescription[] }> {
   const summary = summarizeSetPrescriptions(input.setPrescriptions);
 
   return db.transaction(async (tx) => {
+    const [lastExercise] = await tx
+      .select({ sortOrder: max(exercises.sortOrder) })
+      .from(exercises)
+      .where(and(eq(exercises.workoutDayId, input.workoutDayId), isNull(exercises.archivedAt)));
+    const lastSortOrder = lastExercise?.sortOrder ?? -1;
     const [created] = await tx
       .insert(exercises)
       .values({
@@ -89,6 +103,7 @@ export async function createExerciseWithSets(
         workoutDayId: input.workoutDayId,
         catalogId: input.catalogId ?? null,
         notes: input.notes,
+        sortOrder: lastSortOrder + 1,
       })
       .returning();
 

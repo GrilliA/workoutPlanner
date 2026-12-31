@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { eq } from "drizzle-orm";
 import { db } from "../../../db";
-import { exercises, workoutDays, workouts } from "../../../db/schema";
+import { workoutDays, workouts } from "../../../db/schema";
 import {
   createExerciseWithSets,
   enrichExercises,
+  listExercisesOfDay,
   parseExerciseBody,
 } from "../services/exerciseAccess";
 import {
@@ -20,6 +21,7 @@ import {
   validateSetWeekdaysInput,
   validateUpdateWorkoutDayInput,
 } from "../services/workoutDayValidation";
+import { archiveWorkoutDays } from "../services/programArchive";
 import { findWorkoutForUser } from "../services/workoutAccess";
 import { getAuthUser } from "../../../types/auth";
 import { hasUnknownCatalogId, UNKNOWN_CATALOG_EXERCISE } from "../../catalog";
@@ -182,7 +184,7 @@ workoutDaysRouter.delete("/:dayId", async (req, res) => {
     return;
   }
 
-  await db.delete(workoutDays).where(eq(workoutDays.id, dayId));
+  await db.transaction((tx) => archiveWorkoutDays(tx, [dayId]));
 
   res.status(204).send();
 });
@@ -246,7 +248,7 @@ workoutDaysRouter.get("/:dayId/exercises", async (req, res) => {
     return;
   }
 
-  const rows = await db.select().from(exercises).where(eq(exercises.workoutDayId, dayId));
+  const rows = await listExercisesOfDay(dayId);
 
   res.json(await enrichExercises(rows));
 });

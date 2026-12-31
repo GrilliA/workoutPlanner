@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { db } from "../../../db";
 import { exercises, workouts } from "../../../db/schema";
 import { requireAuth } from "../../../middleware/requireAuth";
@@ -100,7 +100,10 @@ workoutsRouter.get("/", async (req, res) => {
       exerciseCount: count(exercises.id),
     })
     .from(workouts)
-    .leftJoin(exercises, eq(workouts.id, exercises.workoutId))
+    .leftJoin(
+      exercises,
+      and(eq(workouts.id, exercises.workoutId), isNull(exercises.archivedAt)),
+    )
     .where(eq(workouts.userId, user.id))
     .groupBy(...workoutGroupBy);
 
@@ -170,7 +173,10 @@ workoutsRouter.get("/:id", async (req, res) => {
       exerciseCount: count(exercises.id),
     })
     .from(workouts)
-    .leftJoin(exercises, eq(workouts.id, exercises.workoutId))
+    .leftJoin(
+      exercises,
+      and(eq(workouts.id, exercises.workoutId), isNull(exercises.archivedAt)),
+    )
     .where(and(eq(workouts.id, id), eq(workouts.userId, user.id)))
     .groupBy(...workoutGroupBy);
 
@@ -260,7 +266,10 @@ workoutsRouter.patch("/:id", async (req, res) => {
       exerciseCount: count(exercises.id),
     })
     .from(workouts)
-    .leftJoin(exercises, eq(workouts.id, exercises.workoutId))
+    .leftJoin(
+      exercises,
+      and(eq(workouts.id, exercises.workoutId), isNull(exercises.archivedAt)),
+    )
     .where(eq(workouts.id, id))
     .groupBy(...workoutGroupBy);
 

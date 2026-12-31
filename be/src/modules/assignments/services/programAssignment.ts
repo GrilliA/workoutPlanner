@@ -179,7 +179,7 @@ const copyWorkoutTree = async (
   const days = await tx
     .select()
     .from(workoutDays)
-    .where(eq(workoutDays.workoutId, sourceWorkoutId))
+    .where(and(eq(workoutDays.workoutId, sourceWorkoutId), isNull(workoutDays.archivedAt)))
     .orderBy(asc(workoutDays.sortOrder), asc(workoutDays.id));
 
   for (const day of days) {
@@ -209,7 +209,8 @@ const copyWorkoutTree = async (
     const dayExercises = await tx
       .select()
       .from(exercises)
-      .where(eq(exercises.workoutDayId, day.id));
+      .where(and(eq(exercises.workoutDayId, day.id), isNull(exercises.archivedAt)))
+      .orderBy(asc(exercises.sortOrder), asc(exercises.id));
 
     for (const exercise of dayExercises) {
       const [newExercise] = await tx
@@ -222,6 +223,7 @@ const copyWorkoutTree = async (
           reps: exercise.reps,
           catalogId: exercise.catalogId,
           notes: exercise.notes,
+          sortOrder: exercise.sortOrder,
         })
         .returning();
 

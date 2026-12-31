@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "../../../db";
 import { exercises, workouts } from "../../../db/schema";
 import { requireAuth } from "../../../middleware/requireAuth";
@@ -14,6 +14,8 @@ import { isAthleteEditableProgram } from "../services/programOwnership";
 import { findExerciseForUser, findWorkoutForUser } from "../services/workoutAccess";
 import { getAuthUser } from "../../../types/auth";
 import { hasUnknownCatalogId, UNKNOWN_CATALOG_EXERCISE } from "../../catalog";
+
+import { archiveExercises } from "../services/programArchive";
 
 export const exercisesRouter = Router({ mergeParams: true });
 
@@ -41,7 +43,8 @@ exercisesRouter.get("/", async (req, res) => {
   const rows = await db
     .select()
     .from(exercises)
-    .where(eq(exercises.workoutId, workoutId));
+    .where(and(eq(exercises.workoutId, workoutId), isNull(exercises.archivedAt)))
+    .orderBy(asc(exercises.workoutDayId), asc(exercises.sortOrder), asc(exercises.id));
 
   res.json(await enrichExercises(rows));
 });
@@ -196,6 +199,6 @@ exerciseByIdRouter.delete("/:id", async (req, res) => {
     return;
   }
 
-  await db.delete(exercises).where(eq(exercises.id, id));
+  await db.transaction((tx) => archiveExercises(tx, [id]));
   res.status(204).send();
 });

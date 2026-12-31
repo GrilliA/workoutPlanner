@@ -1,4 +1,4 @@
-import { integer, pgTable, serial, text } from "drizzle-orm/pg-core";
+import { integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 import { workouts } from "./workouts";
 
 export const workoutDays = pgTable("workout_days", {
@@ -8,4 +8,6 @@ export const workoutDays = pgTable("workout_days", {
     .references(() => workouts.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
+  /** Taken out of the program. The row stays, because the past sessions point to it. */
+  archivedAt: timestamp("archived_at"),
 });
