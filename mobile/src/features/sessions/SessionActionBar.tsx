@@ -1,73 +1,95 @@
+import { useRef } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-  AppText,
-  TAB_BAR_HEIGHT,
-  TAB_BAR_MIN_BOTTOM_OFFSET,
-} from "../../components";
-import { colors, radii, shadows, spacing } from "../../theme";
+import { AppText, TAB_BAR_MIN_BOTTOM_OFFSET } from "../../components";
+import { colors, radii, spacing } from "../../theme";
 import { useKeyboardVisible } from "../../utils/useKeyboardVisible";
 
 type SessionActionBarProps = {
-  busy?: boolean;
-  onComplete: () => void;
+  label: string;
+  /** What the tap saves, under the label: "82.5 kg × 8". */
+  detail?: string;
+  /** Read by screen readers in place of `detail`. */
+  spokenDetail?: string;
+  onPress: () => void;
 };
 
-/** Pill flottante, stesso guscio della tab bar: bianco, ombra, niente fascia a tutta larghezza. */
+/** The label changes in place after a tap: a double tap must not trigger the next action. */
+const DOUBLE_TAP_WINDOW_MS = 600;
+
+/** The one main action of the session, always in reach below the exercise. */
 export function SessionActionBar({
-  busy = false,
-  onComplete,
+  label,
+  detail,
+  spokenDetail,
+  onPress,
 }: SessionActionBarProps) {
   const insets = useSafeAreaInsets();
   const keyboardVisible = useKeyboardVisible();
 
-  // La pill è assoluta: con la tastiera aperta coprirebbe il campo in modifica.
-  if (keyboardVisible) {
-    return null;
-  }
+  const lastPressAt = useRef(0);
+  const accessibleDetail = spokenDetail ?? detail;
+  const restingPadding = Math.max(insets.bottom, TAB_BAR_MIN_BOTTOM_OFFSET);
+
+  const onSinglePress = () => {
+    const pressedAt = Date.now();
+    const isDoubleTap = pressedAt - lastPressAt.current < DOUBLE_TAP_WINDOW_MS;
+    if (isDoubleTap) {
+      return;
+    }
+    lastPressAt.current = pressedAt;
+    onPress();
+  };
 
   return (
     <View
-      pointerEvents="box-none"
-      style={[styles.wrap, { bottom: Math.max(insets.bottom, TAB_BAR_MIN_BOTTOM_OFFSET) }]}
+      style={[
+        styles.bar,
+        { paddingBottom: keyboardVisible ? spacing.sm : restingPadding },
+      ]}
     >
       <Pressable
-        onPress={onComplete}
-        disabled={busy}
+        onPress={onSinglePress}
         accessibilityRole="button"
-        accessibilityLabel="Termina allenamento"
-        style={({ pressed }) => [
-          styles.completeBtn,
-          (busy || pressed) && styles.dimmed,
-        ]}
+        accessibilityLabel={accessibleDetail ? `${label}: ${accessibleDetail}` : label}
+        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
-        <AppText style={styles.completeLabel}>Termina allenamento</AppText>
+        <AppText style={styles.label}>{label}</AppText>
+        {detail ? <AppText style={styles.detail}>{detail}</AppText> : null}
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    position: "absolute",
-    left: spacing.md,
-    right: spacing.md,
-    zIndex: 15,
+  bar: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    backgroundColor: colors.bg,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
-  completeBtn: {
-    height: TAB_BAR_HEIGHT,
-    backgroundColor: colors.surface,
+  button: {
+    minHeight: 64,
     borderRadius: radii.pill,
+    backgroundColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
-    ...shadows.tabBar,
+    gap: 2,
   },
-  completeLabel: {
-    color: colors.textHeading,
+  pressed: {
+    opacity: 0.85,
+  },
+  label: {
+    color: colors.onAccent,
+    fontSize: 18,
+    lineHeight: 22,
     fontWeight: "800",
-    fontSize: 16,
   },
-  dimmed: {
-    opacity: 0.55,
+  detail: {
+    color: colors.onAccent,
+    fontSize: 13,
+    lineHeight: 16,
+    fontWeight: "600",
   },
 });

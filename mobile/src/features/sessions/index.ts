@@ -2,6 +2,7 @@
 
 // Live session screen
 export { ExerciseCard } from "./ExerciseCard";
+export { FinishWorkoutSheet } from "./FinishWorkoutSheet";
 export { ExercisePager } from "./ExercisePager";
 export { RestTimerCard } from "./RestTimerCard";
 export { SessionActionBar } from "./SessionActionBar";
@@ -17,8 +18,11 @@ export {
   getTargetSetCount,
   isExerciseComplete,
   isValidRir,
+  parseWeightInput,
   resolveLogDefaults,
 } from "./logDefaults";
+
+export { findNextIncompleteIndex, listIncompleteExercises } from "./sessionProgress";
 
 // End of session
 export { CelebrationView } from "./CelebrationView";

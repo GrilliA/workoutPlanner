@@ -28,6 +28,7 @@ import { toRomeDateKey } from "../../../utils/romeCalendar";
 import { ChangeWorkoutSheet } from "../changeworkoutsheet";
 import { CoachingStatusRow } from "../coachingstatus";
 import {
+  findSessionDoneToday,
   formatGreeting,
   formatLastSession,
   formatLongDate,
@@ -43,7 +44,7 @@ import {
 } from "../mappers/homeSelection";
 import { mapHomeWeek } from "../mappers/mapWeekStrip";
 import { RecentRow } from "../recentrow";
-import { RestDayCard, TodayCard } from "../todaycard";
+import { DoneTodayCard, RestDayCard, TodayCard } from "../todaycard";
 import type { WeekStripDay, WorkoutSelection } from "../types";
 import { UpcomingProgramBanner, UpcomingProgramCard } from "../upcomingprogram";
 import { useHomeData } from "../useHomeData";
@@ -89,13 +90,15 @@ type ChosenDay = {
 type HomeScreenProps = {
   /** Riga della sessione salvata sul telefono (feature session, montata dalla route). */
   offlineSessionBanner?: React.ReactNode;
+  /** A finished session is still on its way to the server: the Home reloads once it is there. */
+  isSessionSyncing?: boolean;
 };
 
 /** Home atleta "Sole": cosa c'è oggi e un solo bottone per iniziare. */
-export function HomeScreen({ offlineSessionBanner }: HomeScreenProps) {
+export function HomeScreen({ offlineSessionBanner, isSessionSyncing = false }: HomeScreenProps) {
   const { user } = useAuth();
   const tabBarInset = useTabBarInset();
-  const { home, loading, refreshing, error, refresh, retry } = useHomeData();
+  const { home, loading, refreshing, error, refresh, retry } = useHomeData(isSessionSyncing);
   const [chosen, setChosen] = useState<ChosenDay | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
@@ -130,7 +133,9 @@ export function HomeScreen({ offlineSessionBanner }: HomeScreenProps) {
   const onStart = (selection: WorkoutSelection) => {
     setStartError(null);
     setIsStarting(true);
-    void startWorkout(selection)
+    // The choice is spent: back from the session the Home shows what was done.
+    const onStarted = () => setChosen(null);
+    void startWorkout(selection, onStarted)
       .catch((err: unknown) => {
         setStartError(ApiError.messageFrom(err, "Impossibile avviare"));
       })
@@ -266,9 +271,37 @@ function HomeBody({
     ? formatNextWorkout(home.nextWorkout, todayKey)
     : null;
   const lastSession = home.lastSession ? formatLastSession(home.lastSession) : null;
+  // A day the athlete picks after training wins over the done card.
+  const doneToday = chosen === null ? findSessionDoneToday(home, todayKey) : null;
   const lastSessionId = home.lastSession?.sessionId ?? null;
   const openLastSession =
     lastSessionId === null ? undefined : () => router.push(`/session/${lastSessionId}`);
+
+  const renderTodayCard = () => {
+    if (doneToday) {
+      return (
+        <DoneTodayCard
+          workoutName={doneToday.workoutDayName ?? "Allenamento"}
+          nextWorkoutLabel={nextWorkoutLabel}
+          onReview={() => router.push(`/session/${doneToday.sessionId}`)}
+          onTrainAgain={onOpenSheet}
+        />
+      );
+    }
+
+    if (selection && selectedWorkout) {
+      return (
+        <TodayCard
+          workout={selectedWorkout}
+          isStarting={isStarting}
+          onStart={() => onStart(selection)}
+          onChange={onOpenSheet}
+        />
+      );
+    }
+
+    return <RestDayCard nextWorkoutLabel={nextWorkoutLabel} onTrainAnyway={onOpenSheet} />;
+  };
 
   return (
     <>
@@ -285,16 +318,7 @@ function HomeBody({
         onDayPress={onWeekDayPress}
       />
 
-      {selection && selectedWorkout ? (
-        <TodayCard
-          workout={selectedWorkout}
-          isStarting={isStarting}
-          onStart={() => onStart(selection)}
-          onChange={onOpenSheet}
-        />
-      ) : (
-        <RestDayCard nextWorkoutLabel={nextWorkoutLabel} onTrainAnyway={onOpenSheet} />
-      )}
+      {renderTodayCard()}
 
       <View style={styles.tiles}>
         <View style={styles.weekTile}>
@@ -334,9 +358,13 @@ function NoProgramState({ reason }: { reason: NoProgramReason }) {
  * Avvia la sessione. Con una sessione già aperta (409) chiede se riprenderla
  * o abbandonarla e avviarne una nuova.
  */
-async function startWorkout(selection: WorkoutSelection): Promise<void> {
+async function startWorkout(
+  selection: WorkoutSelection,
+  onStarted: () => void,
+): Promise<void> {
   try {
     await openNewSession(selection);
+    onStarted();
   } catch (err) {
     const isSessionOpen = err instanceof ApiError && err.status === 409;
     if (!isSessionOpen) {
@@ -347,7 +375,7 @@ async function startWorkout(selection: WorkoutSelection): Promise<void> {
     if (!openSession) {
       throw err;
     }
-    askResumeOrRestart(openSession.id, selection);
+    askResumeOrRestart(openSession.id, selection, onStarted);
   }
 }
 
@@ -358,11 +386,16 @@ async function openNewSession(selection: WorkoutSelection): Promise<void> {
   router.push(`/session/${session.id}`);
 }
 
-function askResumeOrRestart(openSessionId: number, selection: WorkoutSelection) {
+function askResumeOrRestart(
+  openSessionId: number,
+  selection: WorkoutSelection,
+  onStarted: () => void,
+) {
   const abandonAndStart = async () => {
     try {
       await abandonSession(openSessionId);
       await openNewSession(selection);
+      onStarted();
     } catch (err) {
       Alert.alert("Impossibile avviare", ApiError.messageFrom(err, "Riprova tra poco."));
     }

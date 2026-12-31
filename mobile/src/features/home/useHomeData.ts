@@ -10,8 +10,8 @@ type HomeDataState = {
   error: string | null;
 };
 
-/** `GET /athlete/home`: al montaggio, al ritorno sulla tab e al pull-to-refresh. */
-export function useHomeData() {
+/** `GET /athlete/home`: al montaggio, al ritorno sulla tab, al pull-to-refresh e a sessione sincronizzata. */
+export function useHomeData(isSessionSyncing: boolean) {
   const [fetchId, setFetchId] = useState(0);
   const [state, setState] = useState<HomeDataState>({
     home: null,
@@ -20,6 +20,16 @@ export function useHomeData() {
     error: null,
   });
   const skipNextFocusRefresh = useRef(true);
+  const wasSessionSyncing = useRef(isSessionSyncing);
+
+  useEffect(() => {
+    const syncJustEnded = wasSessionSyncing.current && !isSessionSyncing;
+    wasSessionSyncing.current = isSessionSyncing;
+    if (syncJustEnded) {
+      clearApiCache();
+      setFetchId((id) => id + 1);
+    }
+  }, [isSessionSyncing]);
 
   // useFocusEffect rilancia l'effetto a ogni nuova identità: serve una callback stabile.
   useFocusEffect(

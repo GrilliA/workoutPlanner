@@ -2,26 +2,18 @@ import {
   getSession,
   getSessionsByWorkout,
   type LoggedSet,
+  type WorkoutSession,
 } from "../../api";
+import { findPreviousSession } from "./findPreviousSession";
 import { groupSetsByExercise } from "./groupSetsByExercise";
 
-/** Serie della sessione completata più recente dello stesso workout. */
+/** Serie dell'ultima volta che l'atleta ha fatto lo stesso giorno della scheda. */
 export async function loadPreviousSetsByExercise(
-  workoutId: number,
-  currentSessionId: number,
+  current: WorkoutSession,
 ): Promise<Map<number, LoggedSet[]>> {
   try {
-    const sessions = await getSessionsByWorkout(workoutId);
-    const previous = [...sessions]
-      .filter(
-        (session) =>
-          session.status === "completed" && session.id !== currentSessionId,
-      )
-      .sort((a, b) => {
-        const aTime = a.completedAt?.getTime() ?? a.startedAt.getTime();
-        const bTime = b.completedAt?.getTime() ?? b.startedAt.getTime();
-        return bTime - aTime;
-      })[0];
+    const sessions = await getSessionsByWorkout(current.workoutId);
+    const previous = findPreviousSession(sessions, current);
 
     if (!previous) {
       return new Map();
