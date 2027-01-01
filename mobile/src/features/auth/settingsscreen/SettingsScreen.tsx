@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { getAthleteCoach } from "../../../api";
+import { openPrivacyPolicy } from "../privacyPolicy";
 import { useAuth } from "../useAuth";
 import { AppText, Meta, Screen, useTabBarInset } from "../../../components";
 import { colors, radii, shadows, spacing } from "../../../theme";
@@ -77,6 +78,15 @@ export function SettingsScreen() {
             tone="warning"
             title={t("settings.password")}
             onPress={() => router.push("/(app)/settings/password")}
+          />
+          <View style={styles.separator} />
+          <SettingsRow
+            icon="shield"
+            tone="data"
+            title={t("settings.privacy")}
+            onPress={() => {
+              void openPrivacyPolicy();
+            }}
           />
         </View>
 
