@@ -110,7 +110,13 @@ const listActiveAssignmentDayCounts = (coachId: number, today: string) =>
       expiresAt: programAssignments.expiresAt,
     })
     .from(programAssignments)
-    .leftJoin(workoutDays, eq(workoutDays.workoutId, programAssignments.workoutId))
+    .leftJoin(
+      workoutDays,
+      and(
+        eq(workoutDays.workoutId, programAssignments.workoutId),
+        isNull(workoutDays.archivedAt),
+      ),
+    )
     .where(
       and(
         eq(programAssignments.coachId, coachId),

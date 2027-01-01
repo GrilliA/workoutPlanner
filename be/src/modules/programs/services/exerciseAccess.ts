@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, max } from "drizzle-orm";
 import { db } from "../../../db";
 import { exerciseCatalog, exercises, exerciseSets } from "../../../db/schema";
 import {
@@ -10,6 +10,8 @@ import {
   validateSetPrescriptions,
   type SetPrescription,
 } from "./exerciseSetValidation";
+import { isSameExercise } from "./exerciseIdentity";
+import { archiveExercises } from "./programArchive";
 import { deriveImageUrlEnd } from "../../catalog";
 import { MAX_SETS_PER_EXERCISE } from "./exerciseSetValidation";
 
@@ -73,12 +75,26 @@ export async function enrichExercises<T extends { id: number; catalogId?: string
   });
 }
 
+/** The exercises of a day as the program is now, in the order the author gave them. */
+export async function listExercisesOfDay(workoutDayId: number): Promise<ExerciseRow[]> {
+  return db
+    .select()
+    .from(exercises)
+    .where(and(eq(exercises.workoutDayId, workoutDayId), isNull(exercises.archivedAt)))
+    .orderBy(asc(exercises.sortOrder), asc(exercises.id));
+}
+
 export async function createExerciseWithSets(
   input: ExerciseInput,
 ): Promise<ExerciseRow & { setPrescriptions: SetPrescription[] }> {
   const summary = summarizeSetPrescriptions(input.setPrescriptions);
 
   return db.transaction(async (tx) => {
+    const [lastExercise] = await tx
+      .select({ sortOrder: max(exercises.sortOrder) })
+      .from(exercises)
+      .where(and(eq(exercises.workoutDayId, input.workoutDayId), isNull(exercises.archivedAt)));
+    const lastSortOrder = lastExercise?.sortOrder ?? -1;
     const [created] = await tx
       .insert(exercises)
       .values({
@@ -89,6 +105,7 @@ export async function createExerciseWithSets(
         workoutDayId: input.workoutDayId,
         catalogId: input.catalogId ?? null,
         notes: input.notes,
+        sortOrder: lastSortOrder + 1,
       })
       .returning();
 
@@ -106,8 +123,12 @@ export async function createExerciseWithSets(
   });
 }
 
+/**
+ * Turned into another exercise, the old row is archived with its logged sets
+ * and the answer carries a new id.
+ */
 export async function updateExerciseWithSets(
-  exerciseId: number,
+  before: ExerciseRow,
   input: {
     name: string;
     setPrescriptions: SetPrescription[];
@@ -117,18 +138,32 @@ export async function updateExerciseWithSets(
 ): Promise<ExerciseRow & { setPrescriptions: SetPrescription[] }> {
   const summary = summarizeSetPrescriptions(input.setPrescriptions);
 
+  const values = {
+    name: input.name,
+    sets: summary.sets,
+    reps: summary.reps,
+    notes: input.notes,
+    catalogId: input.catalogId === undefined ? before.catalogId : input.catalogId,
+  };
+
   return db.transaction(async (tx) => {
-    const [updated] = await tx
-      .update(exercises)
-      .set({
-        name: input.name,
-        sets: summary.sets,
-        reps: summary.reps,
-        notes: input.notes,
-        ...(input.catalogId !== undefined ? { catalogId: input.catalogId } : {}),
-      })
-      .where(eq(exercises.id, exerciseId))
-      .returning();
+    const isKept = isSameExercise(before, values);
+    if (!isKept) {
+      await archiveExercises(tx, [before.id]);
+    }
+
+    const [updated] = isKept
+      ? await tx.update(exercises).set(values).where(eq(exercises.id, before.id)).returning()
+      : await tx
+          .insert(exercises)
+          .values({
+            ...values,
+            workoutId: before.workoutId,
+            workoutDayId: before.workoutDayId,
+            sortOrder: before.sortOrder,
+          })
+          .returning();
+    const exerciseId = updated.id;
 
     await tx.delete(exerciseSets).where(eq(exerciseSets.exerciseId, exerciseId));
     await tx.insert(exerciseSets).values(

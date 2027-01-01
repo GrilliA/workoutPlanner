@@ -18,6 +18,7 @@ import {
 } from "../../api/catalogMedia";
 import type { ParsedScheda } from "@shared/schedaTxt";
 import { exerciseHeading } from "./exerciseDisplay";
+import { WEEKDAY_LABELS_SHORT } from "./weekdays";
 import {
   prescriptionsFromServer,
   prescriptionsFromUniform,
@@ -36,7 +37,7 @@ export type WorkoutDraftExercise = {
   nameEn: string | null;
   imageUrl: string | null;
   imageUrlEnd: string | null;
-  /** Coach notes; edited on the web builder, kept as-is here. */
+  /** Shown to the athlete during the workout. */
   notes: string | null;
   prescriptions: DraftPrescription[];
 };
@@ -56,46 +57,11 @@ export type WorkoutDraft = {
   days: WorkoutDraftDay[];
 };
 
-/** Monday = 0 … Sunday = 6 (Europe/Rome, same as BE). */
-export const WEEKDAY_LABELS_SHORT = [
-  "Lun",
-  "Mar",
-  "Mer",
-  "Gio",
-  "Ven",
-  "Sab",
-  "Dom",
-] as const;
-
-export type WeekdayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-
-const newDraftKey = (prefix: string): string =>
+export const newDraftKey = (prefix: string): string =>
   `${prefix}-${Date.now()}-${Math.random()}`;
 
-const DEFAULT_WORKOUT_TYPE: WorkoutSettings["workoutType"] =
+export const DEFAULT_WORKOUT_TYPE: WorkoutSettings["workoutType"] =
   "Forza + Ipertrofia";
-
-export function newWorkoutDraftDay(
-  existingDays: WorkoutDraftDay[],
-): WorkoutDraftDay {
-  const used = new Set(existingDays.flatMap((day) => day.weekdays));
-  const free = [0, 1, 2, 3, 4, 5, 6].find((weekday) => !used.has(weekday));
-  return {
-    key: newDraftKey("day"),
-    name: `Giorno ${existingDays.length + 1}`,
-    weekdays: free !== undefined ? [free] : [],
-    exercises: [],
-  };
-}
-
-export function emptyWorkoutDraft(): WorkoutDraft {
-  return {
-    name: "",
-    defaultRestSec: DEFAULT_REST_SEC,
-    workoutType: DEFAULT_WORKOUT_TYPE,
-    days: [newWorkoutDraftDay([])],
-  };
-}
 
 function restSecOrDefault(value: number): WorkoutSettings["defaultRestSec"] {
   return (REST_SEC_OPTIONS as readonly number[]).includes(value)
@@ -183,8 +149,32 @@ export function workoutDraftFromSchedaTxt(parsed: ParsedScheda): WorkoutDraft {
   };
 }
 
+/** What a draft needs of a catalog exercise. */
+export type PickableExercise = Pick<
+  CatalogExercise,
+  "id" | "name" | "nameIt" | "imageUrl" | "imageUrlEnd"
+>;
+
+/** An exercise that is not in the catalog: only the name the athlete typed. */
+export function customWorkoutDraftExercise(
+  name: string,
+  restSec: number,
+): WorkoutDraftExercise {
+  return {
+    key: newDraftKey("ex"),
+    catalogId: null,
+    name,
+    nameIt: null,
+    nameEn: null,
+    imageUrl: null,
+    imageUrlEnd: null,
+    notes: null,
+    prescriptions: prescriptionsFromUniform(3, 10, restSec),
+  };
+}
+
 export function workoutDraftExerciseFromCatalog(
-  item: CatalogExercise,
+  item: PickableExercise,
   restSec: number,
 ): WorkoutDraftExercise {
   return {
@@ -216,11 +206,16 @@ function validateDraftExercise(exercise: WorkoutDraftExercise): string | null {
 /** Controlli di un giorno: il nome della scheda si chiede solo al salvataggio. */
 export function validateWorkoutDay(day: WorkoutDraftDay): string | null {
   if (day.name.trim().length === 0) {
-    return "Ogni giorno deve avere un nome";
+    return "Ogni allenamento deve avere un nome";
   }
 
   const exerciseErrors = day.exercises.map(validateDraftExercise);
   return exerciseErrors.find((error) => error !== null) ?? null;
+}
+
+/** The first day that stops the save, so the screen can show it. */
+export function findInvalidDay(draft: WorkoutDraft): WorkoutDraftDay | undefined {
+  return draft.days.find((day) => validateWorkoutDay(day) !== null);
 }
 
 export function validateWorkoutDraft(draft: WorkoutDraft): string | null {
@@ -229,7 +224,7 @@ export function validateWorkoutDraft(draft: WorkoutDraft): string | null {
   }
 
   if (draft.days.length === 0) {
-    return "Aggiungi almeno un giorno";
+    return "Aggiungi almeno un allenamento";
   }
 
   const assignedWeekdays = new Set<number>();
@@ -241,7 +236,7 @@ export function validateWorkoutDraft(draft: WorkoutDraft): string | null {
 
     for (const weekday of day.weekdays) {
       if (assignedWeekdays.has(weekday)) {
-        return `${WEEKDAY_LABELS_SHORT[weekday] ?? "Giorno"} è assegnato a più giorni`;
+        return `${WEEKDAY_LABELS_SHORT[weekday] ?? "Giorno"} è assegnato a più allenamenti`;
       }
       assignedWeekdays.add(weekday);
     }

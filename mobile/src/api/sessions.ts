@@ -1,12 +1,14 @@
 import { apiRequest } from "./client";
 import { CACHE_SHORT } from "./responseCache";
 import {
+  exercisesSchema,
   patchSessionRequestSchema,
   sessionHistoryResponseSchema,
   startSessionRequestSchema,
   workoutSessionSummariesSchema,
   workoutSessionWithSetsSchema,
   workoutSessionsSchema,
+  type Exercise,
   type PatchSessionInput,
   type StartSessionInput,
   type WorkoutSession,
@@ -40,6 +42,11 @@ export async function getSessions(): Promise<WorkoutSessionSummary[]> {
 
 export async function getSession(id: number): Promise<WorkoutSessionWithSets> {
   return apiRequest(`/sessions/${id}`, { schema: workoutSessionWithSetsSchema });
+}
+
+/** The exercises as they were when the session started, whatever the program is now. */
+export async function getSessionExercises(id: number): Promise<Exercise[]> {
+  return apiRequest(`/sessions/${id}/exercises`, { schema: exercisesSchema });
 }
 
 export async function getSessionHistory(

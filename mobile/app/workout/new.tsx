@@ -1,10 +1,7 @@
-import { useState } from "react";
-import {
-  emptyWorkoutDraft,
-  WorkoutBuilder,
-} from "../../src/features/programs";
+import { useAuth } from "../../src/features/auth";
+import { NewProgramScreen } from "../../src/features/programs";
 
-export default function NewWorkoutScreen() {
-  const [initialDraft] = useState(emptyWorkoutDraft);
-  return <WorkoutBuilder initialDraft={initialDraft} />;
+export default function NewWorkoutRoute() {
+  const { user } = useAuth();
+  return user ? <NewProgramScreen key={user.id} userId={user.id} /> : null;
 }

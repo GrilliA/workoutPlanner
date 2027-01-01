@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { db, type Tx } from "../../../db";
 import { workoutDayWeekdays, workoutDays, workoutScheduleOverrides } from "../../../db/schema";
 import { listWorkoutDaysForWorkout } from "../../programs";
@@ -24,6 +24,7 @@ export async function resolveWorkoutDayForDate(
         eq(workoutScheduleOverrides.userId, userId),
         eq(workoutScheduleOverrides.workoutId, workoutId),
         eq(workoutScheduleOverrides.scheduledDate, dateKey),
+        isNull(workoutDays.archivedAt),
       ),
     );
 
@@ -99,6 +100,7 @@ export async function resolveWorkoutDaysForWeek(
           eq(workoutScheduleOverrides.userId, userId),
           eq(workoutScheduleOverrides.workoutId, workoutId),
           inArray(workoutScheduleOverrides.scheduledDate, dateKeys),
+          isNull(workoutDays.archivedAt),
         ),
       ),
     db

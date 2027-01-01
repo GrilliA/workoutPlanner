@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db, type Tx } from "../../../db";
 import {
   exercises,
@@ -10,6 +10,8 @@ import {
 import { COMMON_ERRORS } from "../../../utils/commonErrors";
 import { lockActiveUser } from "../../auth";
 import { parseExerciseBody } from "./exerciseAccess";
+import { isSameExercise } from "./exerciseIdentity";
+import { archiveExercises, archiveWorkoutDays } from "./programArchive";
 import { summarizeSetPrescriptions, type SetPrescription } from "./exerciseSetValidation";
 import {
   validateCreateWorkoutDayInput,
@@ -194,8 +196,13 @@ export const saveWorkoutProgram = async (
     }
 
     const existingDays = workoutId
-      ? await tx.select().from(workoutDays).where(eq(workoutDays.workoutId, workoutId))
+      ? await tx
+          .select()
+          .from(workoutDays)
+          .where(and(eq(workoutDays.workoutId, workoutId), isNull(workoutDays.archivedAt)))
       : [];
+    // The archived ones too: a client whose first save got through but lost the answer
+    // sends the old ids again, and that save must not be refused.
     const existingExercises = workoutId
       ? await tx.select().from(exercises).where(eq(exercises.workoutId, workoutId))
       : [];
@@ -270,9 +277,7 @@ export const saveWorkoutProgram = async (
       .filter((day) => !keptDayIds.has(day.id))
       .map((day) => day.id);
 
-    if (removedDayIds.length > 0) {
-      await tx.delete(workoutDays).where(inArray(workoutDays.id, removedDayIds));
-    }
+    await archiveWorkoutDays(tx, removedDayIds);
 
     for (const day of input.days) {
       const [savedDay] = day.id
@@ -303,18 +308,23 @@ export const saveWorkoutProgram = async (
       const currentExercises = existingExercises.filter(
         (exercise) => exercise.workoutDayId === savedDay.id,
       );
+      // An exercise turned into another one is archived too, so its sets keep their name.
+      const isKept = (exercise: WorkoutProgramExercise): boolean => {
+        const before = exercise.id ? validExercisesById.get(exercise.id) : undefined;
+        return before !== undefined && isSameExercise(before, exercise);
+      };
       const keptExerciseIds = new Set(
-        day.exercises.flatMap((exercise) => (exercise.id ? [exercise.id] : [])),
+        day.exercises.flatMap((exercise) =>
+          exercise.id && isKept(exercise) ? [exercise.id] : [],
+        ),
       );
       const removedExerciseIds = currentExercises
         .filter((exercise) => !keptExerciseIds.has(exercise.id))
         .map((exercise) => exercise.id);
 
-      if (removedExerciseIds.length > 0) {
-        await tx.delete(exercises).where(inArray(exercises.id, removedExerciseIds));
-      }
+      await archiveExercises(tx, removedExerciseIds);
 
-      for (const exercise of day.exercises) {
+      for (const [sortOrder, exercise] of day.exercises.entries()) {
         const summary = summarizeSetPrescriptions(exercise.setPrescriptions);
         const exerciseValues = {
           name: exercise.name,
@@ -322,11 +332,12 @@ export const saveWorkoutProgram = async (
           reps: summary.reps,
           catalogId: exercise.catalogId ?? null,
           notes: exercise.notes,
+          sortOrder,
         };
-        const [savedExercise] = exercise.id
+        const [savedExercise] = exercise.id && isKept(exercise)
           ? await tx
               .update(exercises)
-              .set(exerciseValues)
+              .set({ ...exerciseValues, archivedAt: null })
               .where(eq(exercises.id, exercise.id))
               .returning()
           : await tx

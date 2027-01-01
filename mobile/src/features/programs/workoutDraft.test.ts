@@ -4,9 +4,8 @@ import type { DraftPrescription } from "./prescriptionDraft";
 import type { Exercise, WorkoutDay, WorkoutDetail } from "../../api/schemas";
 import type { CatalogExercise } from "../../api/schemas/catalog";
 import type { ParsedScheda } from "@shared/schedaTxt";
+import { newDay } from "./programEditing";
 import {
-  emptyWorkoutDraft,
-  newWorkoutDraftDay,
   toWorkoutProgramInput,
   validateWorkoutDay,
   validateWorkoutDraft,
@@ -338,28 +337,10 @@ describe("workoutDraftFromSchedaTxt", () => {
   });
 });
 
-describe("newWorkoutDraftDay", () => {
-  it("picks the first weekday not used by existing days", () => {
-    const day = newWorkoutDraftDay([
-      { key: "d1", name: "G1", weekdays: [0], exercises: [] },
-      { key: "d2", name: "G2", weekdays: [2], exercises: [] },
-    ]);
-    assert.equal(day.name, "Giorno 3");
-    assert.deepEqual(day.weekdays, [1]);
-  });
-
-  it("leaves weekdays empty when all 7 are taken", () => {
-    const day = newWorkoutDraftDay([
-      { key: "d1", name: "G1", weekdays: [0, 1, 2, 3, 4, 5, 6], exercises: [] },
-    ]);
-    assert.deepEqual(day.weekdays, []);
-  });
-});
-
 describe("validateWorkoutDay", () => {
   it("ignores the workout name and accepts a day with exercises", () => {
     const day = {
-      ...newWorkoutDraftDay([]),
+      ...newDay([]),
       exercises: [makeDraftExercise()],
     };
     assert.equal(validateWorkoutDay(day), null);
@@ -367,8 +348,8 @@ describe("validateWorkoutDay", () => {
 
   it("asks for the day name", () => {
     assert.equal(
-      validateWorkoutDay({ ...newWorkoutDraftDay([]), name: " " }),
-      "Ogni giorno deve avere un nome",
+      validateWorkoutDay({ ...newDay([]), name: " " }),
+      "Ogni allenamento deve avere un nome",
     );
   });
 });
@@ -376,7 +357,7 @@ describe("validateWorkoutDay", () => {
 describe("validateWorkoutDraft", () => {
   it("rejects empty workout name", () => {
     assert.equal(
-      validateWorkoutDraft(makeDraft([newWorkoutDraftDay([])], { name: "  " })),
+      validateWorkoutDraft(makeDraft([newDay([])], { name: "  " })),
       "Dai un nome alla scheda",
     );
   });
@@ -384,13 +365,13 @@ describe("validateWorkoutDraft", () => {
   it("rejects zero days and empty day names", () => {
     assert.equal(
       validateWorkoutDraft(makeDraft([])),
-      "Aggiungi almeno un giorno",
+      "Aggiungi almeno un allenamento",
     );
     assert.equal(
       validateWorkoutDraft(
-        makeDraft([{ ...newWorkoutDraftDay([]), name: " " }]),
+        makeDraft([{ ...newDay([]), name: " " }]),
       ),
-      "Ogni giorno deve avere un nome",
+      "Ogni allenamento deve avere un nome",
     );
   });
 
@@ -409,12 +390,12 @@ describe("validateWorkoutDraft", () => {
         exercises: [makeDraftExercise({ key: "ex-2" })],
       },
     ]);
-    assert.equal(validateWorkoutDraft(draft), "Mer è assegnato a più giorni");
+    assert.equal(validateWorkoutDraft(draft), "Mer è assegnato a più allenamenti");
   });
 
   it("rejects a draft where every day has no exercises", () => {
     const draft = makeDraft([
-      newWorkoutDraftDay([]),
+      newDay([]),
       { key: "d2", name: "G2", weekdays: [1], exercises: [] },
     ]);
     assert.equal(validateWorkoutDraft(draft), "Aggiungi almeno un esercizio");
@@ -423,7 +404,7 @@ describe("validateWorkoutDraft", () => {
   it("prefixes prescription errors with the exercise heading", () => {
     const draft = makeDraft([
       {
-        ...newWorkoutDraftDay([]),
+        ...newDay([]),
         exercises: [
           makeDraftExercise({
             nameIt: "Panca piana",
@@ -442,7 +423,7 @@ describe("validateWorkoutDraft", () => {
     assert.equal(
       validateWorkoutDraft(
         makeDraft([
-          newWorkoutDraftDay([]),
+          newDay([]),
           {
             key: "d2",
             name: "G2",
@@ -453,17 +434,5 @@ describe("validateWorkoutDraft", () => {
       ),
       null,
     );
-  });
-});
-
-describe("emptyWorkoutDraft", () => {
-  it("starts with one day on Monday", () => {
-    const draft = emptyWorkoutDraft();
-    assert.equal(draft.name, "");
-    assert.equal(draft.defaultRestSec, 90);
-    assert.equal(draft.workoutType, "Forza + Ipertrofia");
-    assert.equal(draft.days.length, 1);
-    assert.deepEqual(draft.days[0]!.weekdays, [0]);
-    assert.equal(draft.days[0]!.name, "Giorno 1");
   });
 });

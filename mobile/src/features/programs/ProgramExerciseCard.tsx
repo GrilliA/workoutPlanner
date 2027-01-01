@@ -6,6 +6,7 @@ import { ExerciseMediaFlip } from "../catalog";
 import { exerciseEnglishLine, exerciseHeading } from "./exerciseDisplay";
 import { colors, radii, spacing } from "../../theme";
 import type { DraftPrescription } from "./prescriptionDraft";
+import { formatLoad, formatReps } from "./prescriptionEditing";
 
 type ProgramExerciseCardProps = {
   exercise: Pick<
@@ -15,16 +16,6 @@ type ProgramExerciseCardProps = {
   index: number;
   prescriptions: DraftPrescription[];
   children?: ReactNode;
-};
-
-const formatDraftReps = (item: DraftPrescription): string => {
-  const reps = item.reps.trim();
-
-  if (reps === "") {
-    return "—";
-  }
-
-  return item.repsMax ? `${reps}–${item.repsMax}` : reps;
 };
 
 export function ProgramExerciseCard({
@@ -90,8 +81,11 @@ export function ProgramExerciseCard({
                     style={[styles.cell, cellIndex > 0 && styles.cellDivider]}
                   >
                     <AppText tone="heading" style={styles.cellReps}>
-                      {formatDraftReps(item)}
+                      {formatReps(item)}
                     </AppText>
+                    {item.loadValue === null ? null : (
+                      <Meta style={styles.cellRest}>{formatLoad(item)}</Meta>
+                    )}
                     <Meta style={styles.cellRest}>{item.restSec}s</Meta>
                   </View>
                 ))}

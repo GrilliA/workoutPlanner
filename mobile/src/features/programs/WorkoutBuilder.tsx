@@ -1,587 +1,594 @@
 import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-  Alert,
-  BackHandler,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Share,
-  StyleSheet,
-  TextInput,
-  View,
-} from "react-native";
 import { ApiError, saveWorkoutProgram } from "../../api";
 import {
   AppText,
-  BackHeader,
-  BUTTON_MIN_HEIGHT,
+  BackButton,
   Body,
-  DangerButton,
+  BottomSheet,
+  Button,
   ErrorBanner,
-  Field,
   fontForWeight,
-  Heading,
   Meta,
-  PrimaryButton,
   Screen,
-  SecondaryButton,
-  SectionLabel,
 } from "../../components";
-import {
-  parseSchedaTxt,
-  SCHEDA_TXT_AI_PROMPT,
-  SCHEDA_TXT_EXAMPLE,
-  type ParsedScheda,
-} from "@shared/schedaTxt";
 import { colors, radii, spacing } from "../../theme";
 import { useKeyboardVisible } from "../../utils/useKeyboardVisible";
 import { exerciseHeading } from "./exerciseDisplay";
+import { ExercisePicker } from "./ExercisePicker";
+import { ExerciseSheet } from "./ExerciseSheet";
 import { ProgramExerciseCard } from "./ProgramExerciseCard";
-import { WeekdayChips } from "./WeekdayChips";
+import { ProgramExerciseRow } from "./ProgramExerciseRow";
+import { useLeaveConfirmation } from "./useLeaveConfirmation";
 import {
-  newWorkoutDraftDay,
-  WEEKDAY_LABELS_SHORT,
+  copyDay,
+  describeDay,
+  newDay,
+  toggleDayWeekday,
+  withDay,
+  withExercise,
+  withExerciseCopy,
+  withMovedExercise,
+  withoutExercise,
+  withReplacedExercise,
+} from "./programEditing";
+import { TextAction } from "./TextAction";
+import { describeWeekdays } from "./weekdays";
+import { WorkoutDaySheet } from "./WorkoutDaySheet";
+import {
+  findInvalidDay,
   toWorkoutProgramInput,
-  validateWorkoutDay,
   validateWorkoutDraft,
-  workoutDraftFromSchedaTxt,
   type WorkoutDraft,
   type WorkoutDraftDay,
   type WorkoutDraftExercise,
 } from "./workoutDraft";
-import {
-  WorkoutExerciseSheet,
-  type ExerciseSheetTarget,
-} from "./WorkoutExerciseSheet";
+
+type OpenPanel =
+  | { kind: "exercise"; exerciseKey: string }
+  | { kind: "day" }
+  | { kind: "picker" };
+
+type Undo = { message: string; draft: WorkoutDraft };
 
 type WorkoutBuilderProps = {
   initialDraft: WorkoutDraft;
   workoutId?: number;
   readOnly?: boolean;
-  /** Sostituisce la riga "sola lettura" (es. scheda che parte più avanti). */
+  /** In place of the "sola lettura" line, for a program that starts later. */
   readOnlyNote?: string;
-  /** Giorno da aprire subito (tap su un giorno dalla Home). */
+  /** Workout to show first (a day tapped on the Home). */
   initialDayId?: number;
+  /** Keeps an unsaved new program on the phone; false when it could not. */
+  onKeepDraft?: (draft: WorkoutDraft) => boolean;
+  /** Right after the server stored it, even if the screen is going away. */
+  onStored?: () => void;
+  /** The way out of the screen, once saved. */
+  onSaved: (draft: WorkoutDraft) => void;
 };
 
-function dayMeta(day: WorkoutDraftDay): string {
-  const weekdays =
-    day.weekdays.length > 0
-      ? day.weekdays.map((weekday) => WEEKDAY_LABELS_SHORT[weekday] ?? "").join(" · ")
-      : "Nessun giorno in calendario";
-  const count = day.exercises.length;
-  const exercises =
-    count === 0 ? "Nessun esercizio" : `${count} ${count === 1 ? "esercizio" : "esercizi"}`;
-  return `${weekdays} — ${exercises}`;
-}
-
-type ImportSchedaModalProps = {
-  onClose: () => void;
-  onApply: (parsed: ParsedScheda) => void;
-};
-
-function ImportSchedaModal({ onClose, onApply }: ImportSchedaModalProps) {
-  const [text, setText] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  const onSharePrompt = async () => {
-    try {
-      await Share.share({ message: SCHEDA_TXT_AI_PROMPT });
-    } catch {
-      setError("Impossibile condividere/copiare il prompt");
-    }
-  };
-
-  const onImport = () => {
-    const parsed = parseSchedaTxt(text);
-    if (!parsed.ok) {
-      setError(parsed.error);
-      return;
-    }
-    onApply(parsed.value);
-  };
-
-  return (
-    <Modal
-      visible
-      animationType="slide"
-      presentationStyle="pageSheet"
-      onRequestClose={onClose}
-    >
-      <View style={styles.sheet}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={styles.flex}
-        >
-          <ScrollView
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-          >
-            <Heading>Importa da testo</Heading>
-            {error ? <ErrorBanner message={error} /> : null}
-            <Body>
-              Condividi/copia il prompt (include i nomi del catalogo), usalo in
-              ChatGPT/Claude, poi incolla qui la scheda generata.
-            </Body>
-            <PrimaryButton
-              label="Condividi / copia prompt AI"
-              onPress={() => void onSharePrompt()}
-            />
-            <SecondaryButton
-              label="Carica esempio"
-              onPress={() => setText(SCHEDA_TXT_EXAMPLE)}
-            />
-            <TextInput
-              placeholder="Incolla qui la scheda TXT"
-              placeholderTextColor={colors.text}
-              value={text}
-              onChangeText={setText}
-              multiline
-              style={[styles.txt, fontForWeight(styles.txt)]}
-            />
-            <PrimaryButton
-              label="Importa"
-              onPress={onImport}
-              disabled={text.trim().length < 10}
-            />
-            <SecondaryButton label="Annulla" onPress={onClose} />
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </View>
-    </Modal>
-  );
-}
-
-/** Con un giorno aperto il bottone chiude il giorno, altrimenti salva la scheda. */
-function saveButtonLabel(busy: boolean, hasOpenDay: boolean): string {
-  if (busy) {
-    return "Salvataggio…";
-  }
-  if (hasOpenDay) {
-    return "Salva esercizi";
-  }
-  return "Salva scheda";
-}
-
-/** Builder scheda: bozza locale giorni → esercizi → serie, salvata in un colpo. */
+/** The whole program on one screen: workouts on top, exercises below, one save. */
 export function WorkoutBuilder({
   initialDraft,
   workoutId,
   readOnly = false,
   readOnlyNote,
   initialDayId,
+  onKeepDraft,
+  onStored,
+  onSaved,
 }: WorkoutBuilderProps) {
   const [draft, setDraft] = useState(initialDraft);
-  const [openDayKey, setOpenDayKey] = useState<string | null>(
-    () =>
-      initialDayId === undefined
-        ? null
-        : (initialDraft.days.find((day) => day.id === initialDayId)?.key ?? null),
+  const [activeDayKey, setActiveDayKey] = useState(
+    () => initialDraft.days.find((day) => day.id === initialDayId)?.key ?? null,
   );
-  const [sheet, setSheet] = useState<ExerciseSheetTarget | null>(null);
-  const [importOpen, setImportOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [openPanel, setOpenPanel] = useState<OpenPanel | null>(null);
+  const [isReordering, setIsReordering] = useState(false);
+  const [undo, setUndo] = useState<Undo | null>(null);
+  const [isDraftKept, setIsDraftKept] = useState(() => onKeepDraft?.(initialDraft) ?? false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const scrollRef = useRef<ScrollView>(null);
   const insets = useSafeAreaInsets();
-  const keyboardVisible = useKeyboardVisible();
-  const saveButtonOffset = Math.max(insets.bottom, spacing.md);
+  const isKeyboardVisible = useKeyboardVisible();
 
-  const openDay = draft.days.find((day) => day.key === openDayKey) ?? null;
+  const isNewProgram = workoutId === undefined;
+  const hasUnsavedChanges = isNewProgram || draft !== initialDraft;
+  const losesChanges = !readOnly && !isSaved && hasUnsavedChanges && !isDraftKept;
 
+  const leaveConfirmation = useLeaveConfirmation(losesChanges, isSaving && !isSaved);
+
+  // After the render that turns the leave confirmation off, so it does not stop the way out.
   useEffect(() => {
-    if (error) {
-      scrollRef.current?.scrollTo({ y: 0, animated: true });
+    if (isSaved) {
+      onSaved(draft);
     }
-  }, [error]);
+  }, [isSaved]);
 
-  useEffect(() => {
-    if (openDayKey == null) {
-      return;
-    }
-    const subscription = BackHandler.addEventListener(
-      "hardwareBackPress",
-      () => {
-        setOpenDayKey(null);
-        return true;
-      },
-    );
-    return () => subscription.remove();
-  }, [openDayKey]);
+  const activeDay = draft.days.find((day) => day.key === activeDayKey) ?? draft.days[0];
 
-  const patchDay = (key: string, patch: Partial<WorkoutDraftDay>) => {
-    setDraft((current) => ({
-      ...current,
-      days: current.days.map((day) =>
-        day.key === key ? { ...day, ...patch } : day,
-      ),
-    }));
+  const changeDraft = (nextDraft: WorkoutDraft, nextUndo: Undo | null = null) => {
+    setDraft(nextDraft);
+    setUndo(nextUndo);
+    setIsDraftKept(onKeepDraft?.(nextDraft) ?? false);
   };
 
-  const addDay = () => {
-    setDraft((current) => ({
-      ...current,
-      days: [...current.days, newWorkoutDraftDay(current.days)],
-    }));
-  };
-
-  const onDeleteDay = (day: WorkoutDraftDay) => {
-    Alert.alert("Elimina giorno", `Rimuovere “${day.name}” e i suoi esercizi?`, [
-      { text: "Annulla", style: "cancel" },
-      {
-        text: "Elimina",
-        style: "destructive",
-        onPress: () => {
-          setDraft((current) => ({
-            ...current,
-            days: current.days.filter((item) => item.key !== day.key),
-          }));
-          setOpenDayKey(null);
-        },
-      },
-    ]);
-  };
-
-  const onSheetSave = (exercise: WorkoutDraftExercise) => {
-    if (!sheet) {
-      return;
-    }
-    setDraft((current) => ({
-      ...current,
-      days: current.days.map((day) => {
-        if (day.key !== sheet.dayKey) {
-          return day;
-        }
-        const exists = day.exercises.some(
-          (item) => item.key === exercise.key,
-        );
-        return {
-          ...day,
-          exercises: exists
-            ? day.exercises.map((item) =>
-                item.key === exercise.key ? exercise : item,
-              )
-            : [...day.exercises, exercise],
-        };
-      }),
-    }));
-    setSheet(null);
-  };
-
-  const onSheetRemove = () => {
-    if (!sheet?.exercise) {
-      return;
-    }
-    const removed = sheet.exercise.key;
-    setDraft((current) => ({
-      ...current,
-      days: current.days.map((day) =>
-        day.key === sheet.dayKey
-          ? {
-              ...day,
-              exercises: day.exercises.filter((item) => item.key !== removed),
-            }
-          : day,
-      ),
-    }));
-    setSheet(null);
-  };
-
-  const onImportApply = (parsed: ParsedScheda) => {
-    const apply = () => {
-      setDraft(workoutDraftFromSchedaTxt(parsed));
-      setOpenDayKey(null);
-      setImportOpen(false);
-    };
-    const hasExercises = draft.days.some((day) => day.exercises.length > 0);
-    if (hasExercises) {
-      Alert.alert("Importa da testo", "Sostituire la bozza attuale?", [
-        { text: "Annulla", style: "cancel" },
-        { text: "Sostituisci", style: "destructive", onPress: apply },
-      ]);
-      return;
-    }
-    apply();
-  };
-
-  const saveExercises = () => {
-    if (!openDay) {
-      return;
-    }
-    const invalid = validateWorkoutDay(openDay);
-    if (invalid) {
-      setError(invalid);
-      return;
-    }
-    setError(null);
-    setOpenDayKey(null);
-  };
-
-  const onSave = async () => {
+  const save = async () => {
     const invalid = validateWorkoutDraft(draft);
     if (invalid) {
       setError(invalid);
+      setActiveDayKey(findInvalidDay(draft)?.key ?? activeDayKey);
       return;
     }
-    setBusy(true);
+
+    setIsSaving(true);
     setError(null);
+    setUndo(null);
     try {
       await saveWorkoutProgram(toWorkoutProgramInput(draft), workoutId);
-      if (workoutId != null) {
-        router.back();
-      } else {
-        router.replace("/(app)/workouts");
-      }
+      onStored?.();
+      setIsSaved(true);
     } catch (err) {
       setError(ApiError.messageFrom(err, "Salvataggio fallito"));
-    } finally {
-      setBusy(false);
+      setIsSaving(false);
     }
   };
 
-  const title = readOnly
-    ? "Dettaglio scheda"
-    : workoutId != null
-      ? "Modifica scheda"
-      : "Nuova scheda";
-  const saveLabel = saveButtonLabel(busy, openDay != null);
+  const openDay = (dayKey: string) => {
+    setActiveDayKey(dayKey);
+    setIsReordering(false);
+  };
 
-  const onSaveButtonPress = () => {
-    if (openDay) {
-      saveExercises();
+  const addDay = () => {
+    const day = newDay(draft.days);
+    changeDraft({ ...draft, days: [...draft.days, day] });
+    openDay(day.key);
+    setOpenPanel({ kind: "day" });
+  };
+
+  if (!activeDay) {
+    return (
+      <Screen>
+        <BackButton onPress={() => router.back()} />
+        <ErrorBanner message="Questa scheda non ha allenamenti" />
+      </Screen>
+    );
+  }
+
+  const changeActiveDay = (
+    change: (day: WorkoutDraftDay) => WorkoutDraftDay,
+    nextUndo: Undo | null = null,
+  ) => changeDraft(withDay(draft, activeDay.key, change), nextUndo);
+
+  const duplicateDay = () => {
+    const copy = copyDay(activeDay);
+    changeDraft({ ...draft, days: [...draft.days, copy] });
+    openDay(copy.key);
+    setOpenPanel({ kind: "day" });
+  };
+
+  const removeDay = () => {
+    const days = draft.days.filter((day) => day.key !== activeDay.key);
+    changeDraft({ ...draft, days }, { message: `${activeDay.name} eliminato`, draft });
+    setActiveDayKey(null);
+    setOpenPanel(null);
+  };
+
+  const removeExercise = (exercise: WorkoutDraftExercise) => {
+    const message = `${exerciseHeading(exercise)} tolto`;
+    changeActiveDay((day) => withoutExercise(day, exercise.key), { message, draft });
+    setOpenPanel(null);
+  };
+
+  const replaceExercise = (
+    exercise: WorkoutDraftExercise,
+    replacement: WorkoutDraftExercise,
+  ) => {
+    setOpenPanel(null);
+    const isTheSame =
+      replacement.catalogId !== null && replacement.catalogId === exercise.catalogId;
+    if (isTheSame) {
       return;
     }
-    void onSave();
+    const message = `${exerciseHeading(exercise)} cambiato`;
+    changeActiveDay((day) => withReplacedExercise(day, exercise.key, replacement), {
+      message,
+      draft,
+    });
   };
+
+  const addExercises = (exercises: WorkoutDraftExercise[]) => {
+    changeActiveDay((day) => ({ ...day, exercises: [...day.exercises, ...exercises] }));
+    setOpenPanel(null);
+  };
+
+  const openExercise =
+    openPanel?.kind === "exercise"
+      ? activeDay.exercises.find((exercise) => exercise.key === openPanel.exerciseKey)
+      : undefined;
+  const draftStatus = isDraftKept ? "Bozza salvata sul telefono" : "Non ancora salvata";
+  const readOnlyLine = readOnlyNote ?? "Scheda del coach: sola lettura. Puoi usarla dalla Home.";
 
   return (
     <Screen padded={false}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={styles.flex}
-      >
-        <BackHeader
-          onPress={() =>
-            openDayKey != null ? setOpenDayKey(null) : router.back()
-          }
-        />
+      {/* What is being saved must not change under the request. */}
+      <View style={styles.body} pointerEvents={isSaving ? "none" : "auto"}>
+        <View style={styles.header}>
+          <BackButton onPress={() => router.back()} />
+          <View style={styles.headerText}>
+            <TextInput
+              value={draft.name}
+              onChangeText={(name) => changeDraft({ ...draft, name })}
+              editable={!readOnly && !isSaving}
+              placeholder="Nome della scheda"
+              placeholderTextColor={colors.text}
+              accessibilityLabel="Nome della scheda"
+              style={[
+                styles.name,
+                !readOnly && styles.nameEditable,
+                fontForWeight(styles.name),
+              ]}
+            />
+            {!readOnly && hasUnsavedChanges ? <Meta>{draftStatus}</Meta> : null}
+          </View>
+        </View>
+        {readOnly ? <Body style={styles.readOnlyNote}>{readOnlyLine}</Body> : null}
+
+        <View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.tabs}
+            keyboardShouldPersistTaps="handled"
+          >
+            {draft.days.map((day) => (
+              <DayTab
+                key={day.key}
+                day={day}
+                isActive={day.key === activeDay.key}
+                onPress={() => openDay(day.key)}
+              />
+            ))}
+            {readOnly ? null : (
+              <Pressable
+                onPress={addDay}
+                accessibilityRole="button"
+                accessibilityLabel="Aggiungi allenamento"
+                style={styles.addTab}
+              >
+                <AppText tone="accent" style={styles.addTabLabel}>
+                  +
+                </AppText>
+              </Pressable>
+            )}
+          </ScrollView>
+        </View>
+
         <ScrollView
-          ref={scrollRef}
-          contentContainerStyle={[
-            styles.content,
-            !readOnly && {
-              paddingBottom: BUTTON_MIN_HEIGHT + spacing.xl + saveButtonOffset,
-            },
-          ]}
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          <Heading>{title}</Heading>
-          {readOnly ? (
-            <Body>
-              {readOnlyNote ?? "Scheda del coach: sola lettura. Puoi usarla dalla Home."}
+          <View style={styles.dayBar}>
+            <Meta style={styles.daySummary}>{describeDay(activeDay)}</Meta>
+            {!readOnly && activeDay.exercises.length > 1 ? (
+              <TextAction
+                label={isReordering ? "Fine" : "Riordina"}
+                onPress={() => setIsReordering(!isReordering)}
+              />
+            ) : null}
+            {readOnly ? null : (
+              <TextAction
+                label="Giorni"
+                accessibilityLabel={`Nome e giorni di ${activeDay.name}`}
+                onPress={() => setOpenPanel({ kind: "day" })}
+              />
+            )}
+          </View>
+
+          {activeDay.exercises.length === 0 && !readOnly ? (
+            <Body style={styles.empty}>
+              Scegli gli esercizi di questo allenamento. Puoi selezionarne più di uno insieme.
             </Body>
           ) : null}
-          {error ? <ErrorBanner message={error} /> : null}
 
-          {!openDay ? (
-            <View style={styles.block}>
-              <SectionLabel>Nome scheda</SectionLabel>
-              <Field
-                placeholder="Nome scheda"
-                value={draft.name}
-                onChangeText={(value) =>
-                  setDraft((current) => ({ ...current, name: value }))
+          {activeDay.exercises.map((exercise, index) =>
+            readOnly ? (
+              <ProgramExerciseCard
+                key={exercise.key}
+                exercise={exercise}
+                index={index + 1}
+                prescriptions={exercise.prescriptions}
+              >
+                {exercise.notes ? <Body>{exercise.notes}</Body> : null}
+              </ProgramExerciseCard>
+            ) : (
+              <ProgramExerciseRow
+                key={exercise.key}
+                exercise={exercise}
+                isReordering={isReordering}
+                isFirst={index === 0}
+                isLast={index === activeDay.exercises.length - 1}
+                onPress={() => setOpenPanel({ kind: "exercise", exerciseKey: exercise.key })}
+                onMove={(direction) =>
+                  changeActiveDay((day) => withMovedExercise(day, exercise.key, direction))
                 }
-                editable={!readOnly && !busy}
               />
+            ),
+          )}
 
-              <SectionLabel>Giorni</SectionLabel>
-              {draft.days.map((day) => (
-                <Pressable
-                  key={day.key}
-                  onPress={() => setOpenDayKey(day.key)}
-                  style={styles.dayCard}
-                  accessibilityRole="button"
-                >
-                  <AppText tone="heading" style={styles.dayName}>
-                    {day.name}
-                  </AppText>
-                  <Meta>{dayMeta(day)}</Meta>
-                </Pressable>
-              ))}
-              {!readOnly ? (
-                <>
-                  <SecondaryButton
-                    label="+ Aggiungi giorno"
-                    onPress={addDay}
-                    disabled={busy}
-                  />
-                  <Pressable
-                    onPress={() => setImportOpen(true)}
-                    disabled={busy}
-                    accessibilityRole="button"
-                    style={busy ? styles.dimmed : undefined}
-                  >
-                    <AppText tone="accent" style={styles.importLabel}>
-                      Importa da testo
-                    </AppText>
-                  </Pressable>
-                </>
-              ) : null}
-            </View>
-          ) : (
-            <View style={styles.block}>
-              <Field
-                placeholder="Nome giorno"
-                value={openDay.name}
-                onChangeText={(value) =>
-                  patchDay(openDay.key, { name: value })
-                }
-                editable={!readOnly && !busy}
-              />
-              <Meta>Giorni in calendario</Meta>
-              <WeekdayChips
-                selected={openDay.weekdays}
-                onChange={(weekdays) =>
-                  patchDay(openDay.key, { weekdays })
-                }
-                disabled={readOnly || busy}
-              />
-
-              <SectionLabel>Esercizi</SectionLabel>
-              {openDay.exercises.length === 0 ? (
-                <Body>Nessun esercizio in questo giorno.</Body>
-              ) : (
-                openDay.exercises.map((exercise, index) => (
-                  <Pressable
-                    key={exercise.key}
-                    onPress={() =>
-                      setSheet({ dayKey: openDay.key, exercise })
-                    }
-                    disabled={readOnly}
-                    accessibilityRole="button"
-                    accessibilityLabel={
-                      exercise.prescriptions.length === 0
-                        ? `${exerciseHeading(exercise)}, Senza serie`
-                        : `${exerciseHeading(exercise)}, ${exercise.prescriptions.length} serie: ${exercise.prescriptions
-                            .map(
-                              (item) =>
-                                `${item.reps.trim() || "—"} reps, recupero ${item.restSec} secondi`,
-                            )
-                            .join("; ")}`
-                    }
-                  >
-                    <ProgramExerciseCard
-                      exercise={exercise}
-                      index={index + 1}
-                      prescriptions={exercise.prescriptions}
-                    />
-                  </Pressable>
-                ))
-              )}
-              {!readOnly ? (
-                <>
-                  <SecondaryButton
-                    label="+ Esercizio"
-                    onPress={() =>
-                      setSheet({ dayKey: openDay.key, exercise: null })
-                    }
-                    disabled={busy}
-                  />
-                  <DangerButton
-                    label="Elimina giorno"
-                    onPress={() => onDeleteDay(openDay)}
-                    disabled={busy || draft.days.length <= 1}
-                  />
-                </>
-              ) : null}
-            </View>
+          {readOnly ? null : (
+            <Pressable
+              onPress={() => setOpenPanel({ kind: "picker" })}
+              accessibilityRole="button"
+              style={styles.addExercises}
+            >
+              <AppText tone="accent" style={styles.strong}>
+                + Aggiungi esercizi
+              </AppText>
+            </Pressable>
           )}
         </ScrollView>
 
-        {!readOnly && !keyboardVisible ? (
-          <View
-            pointerEvents="box-none"
-            style={[styles.saveWrap, { bottom: saveButtonOffset }]}
-          >
-            <PrimaryButton
-              label={saveLabel}
-              onPress={onSaveButtonPress}
-              disabled={busy}
-            />
+        {undo ? (
+          <View style={styles.undo} accessibilityLiveRegion="polite">
+            <AppText style={styles.undoMessage}>{undo.message}</AppText>
+            <Pressable
+              onPress={() => changeDraft(undo.draft)}
+              accessibilityRole="button"
+              style={styles.undoAction}
+            >
+              <AppText style={styles.undoLabel}>Annulla</AppText>
+            </Pressable>
           </View>
         ) : null}
-      </KeyboardAvoidingView>
 
-      {sheet ? (
-        <WorkoutExerciseSheet
-          target={sheet}
+        {error ? (
+          <View style={styles.error} accessibilityLiveRegion="assertive">
+            <ErrorBanner message={error} />
+          </View>
+        ) : null}
+      </View>
+
+      {readOnly || isKeyboardVisible ? null : (
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+          <Button
+            label={isSaving ? "Salvataggio…" : "Salva scheda"}
+            onPress={() => void save()}
+            disabled={isSaving || !hasUnsavedChanges}
+          />
+        </View>
+      )}
+
+      {openExercise ? (
+        <ExerciseSheet
+          key={openExercise.key}
+          exercise={openExercise}
+          onChange={(exercise) => changeActiveDay((day) => withExercise(day, exercise))}
           defaultRestSec={draft.defaultRestSec}
-          onCancel={() => setSheet(null)}
-          onSave={onSheetSave}
-          onRemove={sheet.exercise ? onSheetRemove : undefined}
+          onReplace={(replacement) => replaceExercise(openExercise, replacement)}
+          onDuplicate={() => {
+            changeActiveDay((day) => withExerciseCopy(day, openExercise.key));
+            setOpenPanel(null);
+          }}
+          onRemove={() => removeExercise(openExercise)}
+          onClose={() => setOpenPanel(null)}
         />
       ) : null}
-      {importOpen ? (
-        <ImportSchedaModal
-          onClose={() => setImportOpen(false)}
-          onApply={onImportApply}
+
+      {openPanel?.kind === "day" ? (
+        <WorkoutDaySheet
+          day={activeDay}
+          otherDays={draft.days.filter((day) => day.key !== activeDay.key)}
+          onRename={(name) => changeActiveDay((day) => ({ ...day, name }))}
+          onToggleWeekday={(weekday) =>
+            changeDraft(toggleDayWeekday(draft, activeDay.key, weekday))
+          }
+          onDuplicate={duplicateDay}
+          onRemove={removeDay}
+          onClose={() => setOpenPanel(null)}
         />
       ) : null}
+
+      {openPanel?.kind === "picker" ? (
+        <ExercisePicker
+          title={`Aggiungi a ${activeDay.name}`}
+          isReplacing={false}
+          defaultRestSec={draft.defaultRestSec}
+          onConfirm={addExercises}
+          onClose={() => setOpenPanel(null)}
+        />
+      ) : null}
+
+      <BottomSheet
+        visible={leaveConfirmation.isOpen}
+        onClose={leaveConfirmation.stay}
+        title="Uscire senza salvare?"
+      >
+        <Body style={styles.leaveMessage}>Le modifiche alla scheda andranno perse.</Body>
+        <Button label="Resta" onPress={leaveConfirmation.stay} />
+        <Button variant="ghost" label="Esci senza salvare" onPress={leaveConfirmation.leave} />
+      </BottomSheet>
     </Screen>
   );
 }
 
+type DayTabProps = {
+  day: WorkoutDraftDay;
+  isActive: boolean;
+  onPress: () => void;
+};
+
+function DayTab({ day, isActive, onPress }: DayTabProps) {
+  const labelStyle = isActive ? styles.tabLabelActive : styles.tabLabel;
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isActive }}
+      style={[styles.tab, isActive && styles.tabActive]}
+    >
+      <AppText numberOfLines={1} style={[styles.tabName, labelStyle]}>
+        {day.name.trim() || "Senza nome"}
+      </AppText>
+      <AppText numberOfLines={1} style={[styles.tabWeekdays, labelStyle]}>
+        {describeWeekdays(day.weekdays)}
+      </AppText>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  content: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xl,
-    gap: spacing.sm,
-  },
-  block: {
-    gap: spacing.sm,
-  },
-  dayCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-    gap: spacing.xs,
-  },
-  dayName: {
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  importLabel: {
-    fontWeight: "700",
-    paddingVertical: spacing.sm,
-  },
-  dimmed: {
-    opacity: 0.5,
-  },
-  saveWrap: {
-    position: "absolute",
-    left: spacing.lg,
-    right: spacing.lg,
-  },
-  sheet: {
+  body: {
     flex: 1,
-    backgroundColor: colors.bg,
   },
-  txt: {
-    minHeight: 180,
-    textAlignVertical: "top",
-    backgroundColor: colors.surface,
+  error: {
+    paddingHorizontal: spacing.lg,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    paddingTop: spacing.sm,
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.lg,
+  },
+  headerText: {
+    flex: 1,
+  },
+  name: {
+    padding: 0,
+    minHeight: 36,
     color: colors.textHeading,
-    padding: spacing.md,
-    borderRadius: radii.md,
+    fontSize: 22,
+    fontWeight: "800",
+  },
+  nameEditable: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.accentBorder,
+    borderStyle: "dashed",
+  },
+  readOnlyNote: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+  },
+  tabs: {
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
+  },
+  tab: {
+    minWidth: 84,
+    maxWidth: 200,
+    height: 56,
+    paddingHorizontal: spacing.md,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: colors.border,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  tabActive: {
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
+  },
+  tabLabel: {
+    color: colors.textHeading,
+  },
+  tabLabelActive: {
+    color: colors.onInk,
+  },
+  tabName: {
+    fontSize: 15,
+    lineHeight: 19,
+    fontWeight: "700",
+  },
+  tabWeekdays: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  addTab: {
+    width: 56,
+    height: 56,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: colors.accentBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addTabLabel: {
+    fontSize: 24,
+    lineHeight: 28,
+  },
+  scroll: {
+    flex: 1,
+  },
+  content: {
+    gap: 10,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.lg,
+  },
+  dayBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 44,
+    marginRight: -spacing.sm,
+  },
+  daySummary: {
+    flex: 1,
+  },
+  empty: {
+    textAlign: "center",
+    paddingVertical: spacing.lg,
+  },
+  addExercises: {
+    minHeight: 56,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
+    borderColor: colors.accentBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  strong: {
+    fontWeight: "700",
+  },
+  undo: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    paddingLeft: 20,
+    paddingRight: spacing.sm,
+    minHeight: 56,
+    borderRadius: 20,
+    backgroundColor: colors.ink,
+  },
+  undoMessage: {
+    flex: 1,
+    color: colors.onInk,
+  },
+  undoAction: {
+    minHeight: 48,
+    paddingHorizontal: 12,
+    justifyContent: "center",
+  },
+  undoLabel: {
+    color: colors.accentBorder,
+    fontWeight: "800",
+  },
+  footer: {
+    paddingHorizontal: spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  leaveMessage: {
+    textAlign: "center",
   },
 });

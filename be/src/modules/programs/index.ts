@@ -19,6 +19,7 @@ export {
   listProgramDaysWithExercises,
   listWorkoutDaysForWorkout,
 } from "./services/workoutDayAccess";
+export { enrichExercises } from "./services/exerciseAccess";
 export { validateStartSessionInput } from "./services/workoutDayValidation";
 
 // Account deletion step

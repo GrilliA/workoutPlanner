@@ -37,6 +37,7 @@ export {
   getSessionsByWorkout,
   getSessions,
   getSession,
+  getSessionExercises,
   getSessionHistory,
   patchSession,
   abandonSession,

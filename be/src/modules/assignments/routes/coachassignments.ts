@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { and, count, eq } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { db } from "../../../db";
 import { exercises, programAssignments, workouts } from "../../../db/schema";
 import { getCoachAthlete } from "../../coaching";
@@ -274,7 +274,10 @@ coachAssignmentsRouter.get("/clients/:athleteId/programs/:workoutId", async (req
       exerciseCount: count(exercises.id),
     })
     .from(workouts)
-    .leftJoin(exercises, eq(workouts.id, exercises.workoutId))
+    .leftJoin(
+      exercises,
+      and(eq(workouts.id, exercises.workoutId), isNull(exercises.archivedAt)),
+    )
     .where(
       and(
         eq(workouts.id, workoutId),

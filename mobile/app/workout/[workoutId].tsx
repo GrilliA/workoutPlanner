@@ -139,6 +139,7 @@ export default function EditWorkoutScreen() {
       readOnly={readOnly}
       readOnlyNote={upcomingNote(startsAt)}
       initialDayId={initialDayId}
+      onSaved={() => router.back()}
     />
   );
 }

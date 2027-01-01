@@ -6,6 +6,7 @@ import { loggedSets, workoutSessions, workouts } from "../../../db/schema";
 import { requireAuth } from "../../../middleware/requireAuth";
 import { sessionStartRateLimit } from "../../../middleware/sessionStartRateLimit";
 import {
+  enrichExercises,
   findWorkoutDayForUser,
   validateStartSessionInput,
   findWorkoutForUser,
@@ -17,6 +18,8 @@ import {
   findActiveSessionForUser,
   findExerciseInWorkout,
   findSessionForUser,
+  insertSessionOfActiveDay,
+  listExercisesOfSession,
 } from "../services/sessionAccess";
 import {
   clampToSessionWindow,
@@ -146,10 +149,12 @@ workoutSessionsRouter.post("/", async (req, res) => {
   }
 
   try {
-    const [created] = await db
-      .insert(workoutSessions)
-      .values({ workoutId, workoutDayId, userId: user.id })
-      .returning();
+    const created = await insertSessionOfActiveDay({ workoutId, workoutDayId, userId: user.id });
+
+    if (!created) {
+      res.status(400).json({ error: "workoutDayId does not belong to this workout" });
+      return;
+    }
 
     res.status(201).json({ ...created, sets: [] });
   } catch (error) {
@@ -226,6 +231,25 @@ sessionsRouter.get("/:id", async (req, res) => {
   }
 
   res.json(session);
+});
+
+sessionsRouter.get("/:id/exercises", async (req, res) => {
+  const user = getAuthUser(req);
+  const id = Number(req.params.id);
+
+  if (Number.isNaN(id)) {
+    res.status(400).json({ error: "Invalid session id" });
+    return;
+  }
+
+  const session = await findSessionForUser(id, user.id);
+
+  if (!session) {
+    res.status(404).json({ error: "Session not found" });
+    return;
+  }
+
+  res.json(await enrichExercises(await listExercisesOfSession(session)));
 });
 
 sessionsRouter.patch("/:id", async (req, res) => {

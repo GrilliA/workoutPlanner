@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db, type Tx } from "../../../db";
 import { exercises, workouts } from "../../../db/schema";
 
@@ -38,10 +38,19 @@ export async function findExerciseForUser(
       workoutId: exercises.workoutId,
       workoutDayId: exercises.workoutDayId,
       catalogId: exercises.catalogId,
+      sortOrder: exercises.sortOrder,
+      createdAt: exercises.createdAt,
+      archivedAt: exercises.archivedAt,
     })
     .from(exercises)
     .innerJoin(workouts, eq(exercises.workoutId, workouts.id))
-    .where(and(eq(exercises.id, exerciseId), eq(workouts.userId, userId)));
+    .where(
+      and(
+        eq(exercises.id, exerciseId),
+        eq(workouts.userId, userId),
+        isNull(exercises.archivedAt),
+      ),
+    );
 
   return row ?? null;
 }

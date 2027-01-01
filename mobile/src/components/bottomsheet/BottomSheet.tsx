@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Animated,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   StyleSheet,
@@ -16,6 +17,8 @@ type BottomSheetProps = {
   visible: boolean;
   onClose: () => void;
   title?: string;
+  /** What a tap outside does, for screen readers. */
+  closeLabel?: string;
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -27,6 +30,7 @@ export function BottomSheet({
   visible,
   onClose,
   title,
+  closeLabel = "Chiudi",
   children,
   style,
 }: BottomSheetProps) {
@@ -64,13 +68,13 @@ export function BottomSheet({
       animationType="none"
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
         <Animated.View style={[styles.dim, { opacity: progress }]}>
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel="Chiudi"
+            accessibilityLabel={closeLabel}
           />
         </Animated.View>
         <Animated.View
@@ -85,7 +89,7 @@ export function BottomSheet({
           {title ? <Heading style={styles.title}>{title}</Heading> : null}
           {children}
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -104,6 +108,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.scrim,
   },
   sheet: {
+    maxHeight: "92%",
     backgroundColor: colors.surface,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,

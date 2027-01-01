@@ -1,4 +1,4 @@
-import { integer, pgTable, serial, text } from "drizzle-orm/pg-core";
+import { integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 import { exerciseCatalog } from "./exercisecatalog";
 import { workoutDays } from "./workoutdays";
 import { workouts } from "./workouts";
@@ -18,4 +18,9 @@ export const exercises = pgTable("exercises", {
   catalogId: text("catalog_id").references(() => exerciseCatalog.id, {
     onDelete: "set null",
   }),
+  sortOrder: integer("sort_order").notNull().default(0),
+  /** Null for the exercises written before this column: older than any session to come. */
+  createdAt: timestamp("created_at").defaultNow(),
+  /** Taken out of the program. The row stays, because the logged sets point to it. */
+  archivedAt: timestamp("archived_at"),
 });
